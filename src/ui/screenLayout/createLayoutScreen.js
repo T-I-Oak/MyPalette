@@ -5,6 +5,8 @@ import { createDomTransitionSurface } from '../areaTransition/index.js';
 export function createLayoutScreen(viewport, button) {
     const root = document.createElement('div');
     root.className = 'LayoutContent';
+    root.style.setProperty('--atelier-image', `url("${import.meta.env.BASE_URL}assets/backgrounds/atelier-background.webp")`);
+    root.style.setProperty('--cork-board-image', `url("${import.meta.env.BASE_URL}assets/backgrounds/cork-board-background.webp")`);
     viewport.append(root);
     root.append(button);
     const floor = document.createElement('div');

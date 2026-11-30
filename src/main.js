@@ -29,7 +29,7 @@ const [{ button: startButton }] = menuItems;
 
 function setPreparing(preparing) {
     for (const { button } of menuItems) button.disabled = preparing;
-    startButton.classList.toggle('is-preparing', preparing);
+    startButton.classList.toggle('state-preparing', preparing);
 }
 
 const result = document.createElement('section');

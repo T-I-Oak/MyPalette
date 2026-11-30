@@ -1,9 +1,7 @@
-import startPainting from './start-painting.webp';
-import recordsPainting from './records-painting.png';
-import galleryPainting from './gallery-painting.png';
+const artwork = name => `${import.meta.env.BASE_URL}assets/title/${name}`;
 
 export const titleMenuEntries = [
-    { id: 'start', label: 'ゲーム開始', artwork: startPainting, unlocked: true },
-    { id: 'records', label: '記録', artwork: recordsPainting, unlocked: false },
-    { id: 'gallery', label: 'ギャラリー', artwork: galleryPainting, unlocked: false },
+    { id: 'start', label: 'ゲーム開始', artwork: artwork('start-painting.webp'), unlocked: true },
+    { id: 'records', label: '記録', artwork: artwork('records-painting.png'), unlocked: false },
+    { id: 'gallery', label: 'ギャラリー', artwork: artwork('gallery-painting.png'), unlocked: false },
 ];

@@ -16,13 +16,13 @@ export function createIconPopovers({ createPopup, releasePopup }) {
         const index = parentIndex + 1;
         const current = entries[index];
         if (current?.anchor === anchor) {
-            if (pinned) { current.pinned = true; current.popup.classList.add('is-pinned'); }
+            if (pinned) { current.pinned = true; current.popup.classList.add('state-pinned'); }
             return;
         }
         if (!pinned && current?.pinned) return;
         closeFrom(index);
         const popup = createPopup(value);
-        popup.classList.toggle('is-pinned', pinned);
+        popup.classList.toggle('state-pinned', pinned);
         (entries[parentIndex]?.popup || anchor.closest('dialog') || anchor.ownerDocument.body).append(popup);
         entries.push({ anchor, popup, pinned });
         anchor.setAttribute('aria-expanded', 'true');

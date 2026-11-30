@@ -20,7 +20,7 @@
 .EditorDialog .Field { font-size: 13px; }
 .EditorDialog .Row .Field { flex-basis: 130px; }
 .CardIcon[data-goal-condition] { cursor: pointer; }
-.EffectDetails.is-pinned { pointer-events: auto; }
+.EffectDetails.state-pinned { pointer-events: auto; }
 .EffectBody { display: grid; gap: 8px; min-width: 0; }
 .EffectBodyRow { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .EffectBodyRow > .CardIcon { flex-shrink: 0; }
@@ -30,6 +30,6 @@
 .EffectBodyText > .CardIcon { vertical-align: middle; cursor: pointer; margin-inline: 4px; }
 .PaintingBlockLabel[role="button"] { cursor: pointer; }
 .PaintingIconDetails { box-sizing: border-box; max-height: calc(100dvh - 16px); overflow-y: auto; }
-.PaintingIconDetails.is-pinned { pointer-events: auto; }
+.PaintingIconDetails.state-pinned { pointer-events: auto; }
 .PaintingIconDetails .PaintingBlockLabel { flex: 0 0 28px; border: 0; background: none; }
 .PaintingIconDetails .PaintingBlockLabel svg { width: 28px; height: 28px; }

@@ -1,4 +1,4 @@
-// オーナー提供のカード一覧。画材・色の並びはeffectCatalogと同じ。
+// カードの初期定義。画材・色の並びはeffectCatalogと同じ。
 export const INITIAL_CARDS = [
     ['レモンのある静物', '絵筆', '黄'],
     ['すみれの花束', '絵筆', '紫'],

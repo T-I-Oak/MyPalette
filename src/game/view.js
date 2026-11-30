@@ -1,4 +1,5 @@
 import { createGameSession } from './session.js';
+import { FLYER_PROGRESS_PER_FLYER } from './engine.js';
 import { mountRerollControl } from './rerollControl.js';
 import { createDayStartFlow } from './dayStartFlow.js';
 import { matchingDice } from './goals.js';
@@ -13,12 +14,7 @@ import { createEffectNotices } from './effectNotices.js';
 import { cardLocations, changedCardAreas, createGameAreaTransitions } from './areaTransitions.js';
 import './view.css';
 
-const el = (tag, text, className) => {
-    const node = document.createElement(tag); if (tag === 'button') node.tabIndex = -1;
-    if (text !== undefined) node.textContent = text;
-    if (className) node.className = className;
-    return node;
-};
+const el = (tag, text, className) => { const node = document.createElement(tag); if (tag === 'button') node.tabIndex = -1; if (text !== undefined) node.textContent = text; if (className) node.className = className; return node; };
 function button(text, action, disabled = false) {
     const node = el('button', text, 'Button texture-raised'); node.type = 'button'; node.disabled = disabled;
     node.addEventListener('click', action); return node;
@@ -302,7 +298,7 @@ export function mountGame(root, settings, presentation = null, onFinished = null
         scroll.replaceChildren(); const s = game.state;
         const status = section(`${s.day}日目 · ${phaseLabel[s.phase]}${s.pending ? '（効果を選択中）' : ''}`, scroll, 'GameStatus');
         status.append(el('p', `名声 ${s.fame} / 信用 ${s.credit} / リロール権 ${s.rerolls} / 出荷 ${s.shipped.length}枚`),
-            el('p', `チラシ ${s.flyers}枚 · 制作進捗 ${s.progress}/2 · 次回発注 ${s.orderCost}枚`));
+            el('p', `チラシ ${s.flyers}枚 · 制作進捗 ${s.progress}/${FLYER_PROGRESS_PER_FLYER} · 次回発注 ${s.orderCost}枚`));
         if (animationError) {
             const notice = el('p', animationError, 'GameAnimationNotice'); notice.setAttribute('role', 'status'); status.append(notice);
         }

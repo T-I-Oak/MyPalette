@@ -20,7 +20,7 @@ function fameIcon(fame) {
 function icon(kind) {
     const credit = kind === 'credit';
     const image = element('img', credit ? 'InfoIcon' : 'InfoFlyerIcon');
-    image.src = `${import.meta.env.BASE_URL}assets/${credit ? 'icon-credit.webp' : flyerFiles[kind]}`;
+    image.src = `${import.meta.env.BASE_URL}assets/${credit ? 'icons/icon-credit.webp' : flyerFiles[kind]}`;
     image.alt = '';
     if (!credit) {
         image.width = flyerImageSize.width;

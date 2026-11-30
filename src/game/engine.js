@@ -4,6 +4,8 @@ import { initialFaces, shuffle, roll, currentFace } from './dice.js';
 import { satisfiesSelection } from './goals.js';
 import { resolveEffects, stockCards, specialEffects } from './effects.js';
 
+export const FLYER_PROGRESS_PER_FLYER = 2;
+
 export function gameIssues(settings) {
     const issues = validateDocument(settings).map(issue => `${issue.path}：${issue.reason}`);
     if (issues.length) return issues;
@@ -238,7 +240,7 @@ export class Game {
             const step = s.progress, last = index === flyerDice.length - 1;
             yield* this.waitForDayEnd({ kind: 'work', dieId: die.id, step });
             die.used = true;
-            s.progress = (step + 1) % 2;
+            s.progress = (step + 1) % FLYER_PROGRESS_PER_FLYER;
             if (!s.progress) {
                 s.flyers++;
                 made++;
@@ -246,7 +248,7 @@ export class Game {
             if (!s.progress || last) yield* this.waitForDayEnd({ kind: 'return', step: step + 1 });
             if (!s.progress) orders += yield* this.prepareFlyerOrders();
         }
-        this.log(`チラシ制作：${flyerDice.map(d => d.id).join('、') || 'なし'}、完成${made}枚、所持${s.flyers}枚、進捗${s.progress}/2`);
+        this.log(`チラシ制作：${flyerDice.map(d => d.id).join('、') || 'なし'}、完成${made}枚、所持${s.flyers}枚、進捗${s.progress}/${FLYER_PROGRESS_PER_FLYER}`);
         orders += yield* this.prepareFlyerOrders();
         if (loss) yield* this.waitForDayEnd({ kind: 'credit', diceIds: unused.slice(flyerDice.length).map(die => die.id) });
         s.credit = Math.max(0, s.credit - loss); this.log(`未使用ダイス${loss}個：信用−${loss} → ${s.credit}`);

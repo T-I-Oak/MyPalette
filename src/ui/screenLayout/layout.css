@@ -11,7 +11,6 @@ html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; }
 }
 .LayoutContent { position: relative; width: 100%; overflow: hidden; }
 .texture-layout .LayoutContent {
-    --atelier-image: url('./atelier-background.webp');
     --atelier-image-x: center;
     --atelier-wall-ratio: 0.81;
     background: var(--ui-atelier-wall) var(--atelier-image) var(--atelier-image-x) top /
@@ -25,7 +24,7 @@ html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; }
 }
 .LayoutCorkBoard { position: absolute; z-index: 2; }
 .texture-layout .LayoutCorkBoard {
-    background: var(--ui-cork-surface) url('./cork-board-background.webp') center / cover no-repeat;
+    background: var(--ui-cork-surface) var(--cork-board-image) center / cover no-repeat;
     border-radius: 5px;
     box-shadow: 1px 4px 8px var(--ui-cork-shadow);
 }
