@@ -203,13 +203,18 @@ export function createCardScene(screen, play) {
                     }
                     draw();
                 }, signal);
-                if (complete) { activeModel.interrupt(); play.finish(); for (const [id, where] of next) { activeModel.get(id).area = options.areaOnArrival?.(id) ?? where.area; activeModel.get(id).grade = where.grade; } }
+                if (complete && !signal.aborted) { activeModel.interrupt(); play.finish(); for (const [id, where] of next) { activeModel.get(id).area = options.areaOnArrival?.(id) ?? where.area; activeModel.get(id).grade = where.grade; } }
             } finally {
-                if (shipment && activeShipment?.id === shipment.id) activeShipment = undefined;
-                activeModel.interrupt(); movingCards.clear(); draw();
+                if (!signal.aborted) {
+                    if (shipment && activeShipment?.id === shipment.id) activeShipment = undefined;
+                    activeModel.interrupt(); movingCards.clear(); draw();
+                }
             }
         },
-        cancel() { controller.abort(); controller = new AbortController(); model?.interrupt(); },
+        cancel() {
+            controller.abort(); controller = new AbortController(); model?.interrupt();
+            activeShipment = undefined; movingCards.clear(); draw();
+        },
         restoreVisibility() { for (const record of model.cards.values()) record.opacity = 1; draw(); },
         reset() {
             controller.abort(); controller = new AbortController();

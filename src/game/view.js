@@ -25,7 +25,6 @@ function button(text, action, disabled = false) {
 }
 const faceLabel = face => face.special ? `特殊面：${displayLabel(face.special)}` : `${displayLabel(face.color)}・${displayLabel(face.material)}`;
 const phaseLabel = { awaitingStart: '仕事の開始待ち', play: '制作中', start: 'ターン開始処理', end: 'ターン終了処理', betweenDays: '一日の仕事を終了', finished: 'ゲーム終了' };
-
 export function mountGame(root, settings, presentation = null, onFinished = null) {
     const candidateOrigins = new Map();
     let candidateSource;
@@ -104,7 +103,7 @@ export function mountGame(root, settings, presentation = null, onFinished = null
         if (dialog?.isConnected && !dialog.open) dialog.showModal();
     }
     function act(action, source = null, animation = null) {
-        if (moving) return;
+        if (disposed || moving) return;
         presentation?.beginAction(animation, game.state, game.definitions);
         const before = cardLocations(game.state);
         candidateSource = source;
@@ -131,16 +130,15 @@ export function mountGame(root, settings, presentation = null, onFinished = null
         render();
         if (!moving) return;
         if (presentation) {
-            presentation.animate(game.state, render, () => {
-                session.dispatch(() => game.completeAchievement());
-                return game.deckEvents;
-            }, id => {
-                session.dispatch(() => game.completeRecycle(id));
-                return game.deckEvents;
-            }, request => {
-                session.dispatch(() => game.completeDayEndRequest(request));
-                return game.deckEvents;
-            }).catch(async error => {
+            const resume = action => {
+                if (disposed) return [];
+                session.dispatch(action); return game.deckEvents;
+            };
+            presentation.animate(game.state, render,
+                () => resume(() => game.completeAchievement()),
+                id => resume(() => game.completeRecycle(id)),
+                request => resume(() => game.completeDayEndRequest(request))).catch(async error => {
+                if (disposed) return;
                 if (game.state.achievement) session.dispatch(() => game.completeAchievement());
                 while (game.state.dayEndRequest && game.state.dayEndRequest.kind !== 'cleanup') {
                     session.dispatch(() => game.completeDayEndRequest(game.state.dayEndRequest));
@@ -150,10 +148,11 @@ export function mountGame(root, settings, presentation = null, onFinished = null
                 try {
                     if (!disposed) await presentation.recover(game.state, render);
                 } finally {
-                    if (game.state.dayEndRequest?.kind === 'cleanup') {
+                    if (!disposed && game.state.dayEndRequest?.kind === 'cleanup') {
                         session.dispatch(() => game.completeDayEndRequest(game.state.dayEndRequest));
                     }
                 }
+                if (disposed) return;
                 console.error(error);
                 animationError = '演出を表示できなかったため、現在のゲーム状態を表示しました。';
             }).finally(() => {
@@ -286,6 +285,7 @@ export function mountGame(root, settings, presentation = null, onFinished = null
         update();
     }
     function render() {
+        if (disposed) return;
         if (onFinished && !moving && game.state.phase === 'finished') {
             dispose();
             onFinished();
