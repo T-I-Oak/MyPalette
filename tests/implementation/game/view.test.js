@@ -1,0 +1,229 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { installDom, namedButton } from '../../helpers/dom.js';
+import { CardStub } from '../../helpers/cardStub.js';
+import { deferred, flushTasks, loadOrchestrator } from '../../helpers/loadOrchestrator.js';
+
+async function setup(t, { animated = true, onFinished } = {}) {
+    let mounted;
+    t.after(() => mounted?.dispose());
+    const { root } = installDom(t), start = deferred(), animations = [], released = [], presentations = [];
+    const settings = JSON.parse(await readFile(new URL('../../../public/data/cards.json', import.meta.url), 'utf8'));
+    for (const card of settings.cards) for (const step of card.steps) { step.playEffects = []; step.achievementEffects = []; }
+    let handlers, startSignal, animate = false, cleared = 0, reset = 0, cancelled = 0, disposedNotices = false, noticeRefresh;
+    let recover = async () => {};
+    const notices = { busy: false, sync() {}, dispose() { disposedNotices = true; } };
+    const components = new Map(), transitions = { captureCard() {}, captureCandidate() {}, play() { return Promise.resolve(); }, refresh() {}, dispose() {} };
+    const presentation = {
+        initialize(definitions, state) { this.initial = { definitions, state }; },
+        startDay(initial, change, signal) { startSignal = signal; return start.promise.then(() => { if (!signal.aborted) change(); }); },
+        beginAction(...args) { this.action = args; }, hasAnimation: () => animate,
+        animate(state, render, achievement, recycle, dayEnd) {
+            const gate = deferred(); animations.push({ gate, state, render, achievement, recycle, dayEnd }); return gate.promise;
+        },
+        present(scroll, state, callbacks) { handlers = callbacks; presentations.push({ scroll, state, callbacks }); },
+        field: state => state.field, hand: state => state.hand, stock: state => state,
+        cardComponent(id) { if (!components.has(id)) components.set(id, new CardStub(id)); return components.get(id); },
+        setAchievable() {}, searchFaces(goal) { this.searched = goal; },
+        clear() { cleared++; }, reset() { reset++; }, cancelEffects() { cancelled++; },
+        recover: (...args) => recover(...args),
+    };
+    const { mountGame } = await loadOrchestrator(t, new URL('../../../src/game/view.js', import.meta.url), {
+        './Card.js': { Card: CardStub },
+        './cardDetail.js': { showCardDetail() { throw new Error('Card detail belongs to browser verification'); } },
+        '../cardIcons.js': { copyPaintingIconDrawers() {}, dieFaceIcon: () => document.createElement('span'), releasePaintingIcons: node => released.push(node) },
+        './effectNotices.js': { createEffectNotices: (_root, refresh) => { noticeRefresh = refresh; return notices; } },
+        './areaTransitions.js': { ...(await import('../../../src/game/areaTransitions.js')), createGameAreaTransitions: () => transitions },
+    });
+    const retained = document.createElement('aside'); root.append(retained);
+    mounted = mountGame(root, settings, animated ? presentation : null, onFinished);
+    const x = { root, mounted, game: mounted.session.game, presentation, animations, notices, retained, released,
+        get handlers() { return handlers; }, get startSignal() { return startSignal; }, presentations,
+        animate(value) { animate = value; }, noticeRefresh: () => noticeRefresh(),
+        recover(fn) { recover = fn; },
+        cleanupCounts: () => ({ cleared, reset, cancelled, disposedNotices }),
+        async releaseStart() { start.resolve(); await flushTasks(); },
+        async ready() {
+            if (!animated) return;
+            await x.releaseStart();
+            const request = x.game.state.rollRequest;
+            handlers.beginRoll(request.id);
+            handlers.completeRoll(request.id, request.ids.map(id => ({ id, status: 'settled', index: 0 })));
+            await flushTasks(); assert.equal(x.game.state.phase, 'play');
+        } };
+    return x;
+}
+
+test('正式presentationを初期化し、自動日次開始と物理ロール結果をsessionへ接続する', async t => {
+    const x = await setup(t), s = x.game.state;
+    assert.equal(x.presentation.initial.definitions, x.game.definitions);
+    assert.equal(x.presentation.initial.state, s); assert.equal(x.retained.isConnected, true);
+    assert.equal(s.phase, 'awaitingStart'); assert.equal(x.handlers.waiting, true);
+    assert.equal(x.handlers.canStartRoll(), false);
+    await x.ready();
+    assert.equal(x.handlers.waiting, false); assert.equal(s.hand.length, 4);
+    assert.ok(s.dice.every(die => die.current === 0));
+    const goal = document.createElement('span'); goal.dataset.goalCondition = JSON.stringify({ color: 'red' }); x.root.append(goal);
+    const event = await goal.click(); assert.equal(event.defaultPrevented, true);
+    assert.deepEqual(x.presentation.searched, { color: 'red' });
+    assert.equal(x.root.querySelector('[data-game-end-day]').disabled, false);
+});
+
+test('カード操作をdispatchし、演出中の操作をロックして完了後に選択と操作を復帰する', async t => {
+    const x = await setup(t); await x.ready();
+    const s = x.game.state, card = s.hand[0];
+    x.handlers.toggleDie(s.dice[0].id); x.animate(true);
+    const action = x.handlers.cardActions(card.id)[0]; assert.equal(action.run(), true);
+    assert.equal(s.field.at(-1).id, card.id);
+    assert.deepEqual(x.presentation.action[0], { kind: 'play', id: card.id });
+    assert.equal(x.animations.length, 1); assert.equal(x.handlers.waiting, true);
+    assert.deepEqual(x.handlers.selectedDice, []);
+    assert.deepEqual(x.handlers.toggleDie(s.dice[1].id), []);
+    assert.equal(x.handlers.canChangeAll(), false);
+    assert.equal(x.handlers.cardActions(s.hand[0].id)[0].run(), false);
+    assert.ok(x.root.querySelectorAll('[data-game-action]').every(node => node.disabled));
+    x.animations[0].gate.resolve(); await flushTasks();
+    assert.equal(x.handlers.waiting, false);
+    assert.equal(x.root.querySelector('[data-game-end-day]').disabled, false);
+    assert.equal(x.handlers.cardActions(s.hand[0].id)[0].enabled, true);
+});
+
+test('効果の選択待ちを表示し、確定後に後続効果と操作を復帰する', async t => {
+    const x = await setup(t); await x.ready();
+    const s = x.game.state, card = s.hand[0];
+    x.game.definitions[card.id].steps[0].playEffects = [{ type: 'changeColor', color: 'red' }, { type: 'drawCards', count: 1 }];
+    x.handlers.cardActions(card.id)[0].run();
+    assert.equal(s.pending.kind, 'dice');
+    assert.equal(x.root.querySelector('.GameChoice').open, true);
+    assert.equal(x.root.querySelector('[data-game-end-day]').disabled, true);
+    const confirm = namedButton(x.root, '選択を確定'); assert.equal(confirm.disabled, true);
+    const input = x.root.querySelector('.GameChoice').querySelector('input'); input.checked = true; await input.emit('change');
+    assert.equal(confirm.disabled, false); await confirm.click();
+    assert.equal(s.pending, null); assert.equal(s.hand.length, 4);
+    const die = s.dice.find(die => die.id === input.value);
+    assert.equal(die.faces[die.current].color, 'red');
+    assert.equal(x.root.querySelector('.GameChoice'), null);
+    assert.equal(x.root.querySelector('[data-game-end-day]').disabled, false);
+});
+
+test('通知待ちの操作を拒否し、通知終了による再描画で操作を戻す', async t => {
+    const x = await setup(t); await x.ready();
+    x.notices.busy = true; x.noticeRefresh();
+    assert.equal(x.handlers.waiting, true);
+    assert.equal(x.handlers.cardActions(x.game.state.hand[0].id)[0].run(), false);
+    assert.equal(x.handlers.canChangeAll(), false);
+    x.notices.busy = false; x.noticeRefresh();
+    assert.equal(x.handlers.waiting, false);
+    assert.equal(x.handlers.cardActions(x.game.state.hand[0].id)[0].enabled, true);
+});
+
+test('初日演出中のdisposeは自動開始を抑止し、DOMとイベントを解放する', async t => {
+    const x = await setup(t), before = x.presentations.length;
+    x.mounted.dispose(); assert.equal(x.startSignal.aborted, true);
+    assert.equal(x.root.querySelector('.GameBoard'), null); assert.equal(x.retained.isConnected, true);
+    assert.equal(x.root.listeners.get('click').length, 0);
+    assert.deepEqual(x.cleanupCounts(), { cleared: before + 1, reset: 1, cancelled: 1, disposedNotices: true });
+    await x.releaseStart(); assert.equal(x.game.state.rollRequest, null);
+    assert.equal(x.game.state.phase, 'awaitingStart'); assert.equal(x.presentations.length, before);
+    assert.ok(x.released.length > 0);
+});
+
+test('演出完了をdispose後に受けても再描画・ロール確定・後続処理を実行しない', async t => {
+    const x = await setup(t); await x.ready(); x.animate(true);
+    x.handlers.cardActions(x.game.state.hand[0].id)[0].run();
+    const animation = x.animations[0], callbacks = x.handlers;
+    x.mounted.dispose(); const before = x.presentations.length;
+    // A delayed presentation callback can arrive before its promise settles.
+    animation.render(); animation.gate.resolve();
+    callbacks.completeRoll(-1, []); callbacks.failRoll(-1); x.noticeRefresh(); await flushTasks();
+    assert.equal(x.presentations.length, before);
+    assert.equal(x.root.querySelector('.GameBoard'), null);
+});
+
+test('presentationなしの経路では自動ロールとDOMの操作を使う', async t => {
+    const x = await setup(t, { animated: false }), s = x.game.state;
+    assert.equal(x.retained.isConnected, false); assert.equal(s.phase, 'play');
+    const card = s.hand[0];
+    const slot = x.root.querySelector(`[data-card-id="${card.id}"]`);
+    await namedButton(slot, '着手').click(); await flushTasks();
+    assert.equal(s.field.at(-1).id, card.id); assert.equal(s.hand.length, 3);
+    assert.equal(x.root.querySelectorAll('.GameBoard').length, 1);
+});
+
+for (const outcome of ['complete', 'reject']) test(`dispose後の達成演出（${outcome}）はゲーム状態と後続処理に触れない`, async t => {
+    const x = await setup(t); await x.ready();
+    const s = x.game.state, card = s.hand[0], die = s.dice[0];
+    x.game.definitions[card.id].steps[0].goals = [{ ...die.faces[die.current] }];
+    x.handlers.cardActions(card.id)[0].run();
+    x.animate(true); x.handlers.toggleDie(die.id);
+    assert.equal(x.handlers.cardActions(card.id)[0].run(), true);
+    assert.equal(s.achievement.id, card.id);
+    const animation = x.animations[0]; x.mounted.dispose();
+    const before = JSON.stringify(s), presented = x.presentations.length;
+    const errors = t.mock.method(console, 'error', () => {});
+    if (outcome === 'complete') {
+        assert.deepEqual(animation.achievement(), []);
+        assert.deepEqual(animation.recycle(-1), []);
+        assert.deepEqual(animation.dayEnd({}), []);
+        animation.gate.resolve();
+    } else animation.gate.reject(new Error('破棄後に届いたエラー'));
+    await flushTasks();
+    assert.equal(JSON.stringify(s), before); assert.equal(x.presentations.length, presented);
+    assert.equal(errors.mock.callCount(), 0);
+});
+
+test('達成の演出コールバックは現在のsessionを進め、報酬前の移動イベントを返す', async t => {
+    const x = await setup(t); await x.ready();
+    const s = x.game.state, card = s.hand[0], die = s.dice[0];
+    x.game.definitions[card.id].steps[0].goals = [{ ...die.faces[die.current] }];
+    x.handlers.cardActions(card.id)[0].run(); x.animate(true); x.handlers.toggleDie(die.id);
+    x.handlers.cardActions(card.id)[0].run();
+    const animation = x.animations[0]; assert.equal(s.achievement.id, card.id);
+    assert.deepEqual(animation.achievement(), x.game.deckEvents);
+    assert.equal(s.achievement, null); assert.equal(s.discard.at(-1).id, card.id); assert.equal(card.step, 1);
+    animation.gate.resolve(); await flushTasks(); assert.equal(x.handlers.waiting, false);
+});
+
+test('演出失敗から現在状態へ復帰し、通知を表示して操作を戻す', async t => {
+    const x = await setup(t); await x.ready(); x.animate(true);
+    let recovered = 0;
+    x.recover(async (state, render) => { assert.equal(state, x.game.state); recovered++; render(); });
+    const errors = t.mock.method(console, 'error', () => {});
+    x.handlers.cardActions(x.game.state.hand[0].id)[0].run();
+    x.animations[0].gate.reject(new Error('描画できない')); await flushTasks();
+    assert.equal(recovered, 1); assert.equal(errors.mock.callCount(), 1);
+    assert.match(x.root.querySelector('.GameAnimationNotice').textContent, /現在のゲーム状態/);
+    assert.equal(x.handlers.waiting, false); assert.equal(x.root.querySelector('[data-game-end-day]').disabled, false);
+});
+
+test('復旧の待機中にdisposeした場合は遅延したcleanupをdispatchしない', async t => {
+    const x = await setup(t); await x.ready(); x.animate(true);
+    const recovery = deferred(); let recovering = false;
+    x.recover(() => { recovering = true; return recovery.promise; });
+    const errors = t.mock.method(console, 'error', () => {});
+    x.handlers.cardActions(x.game.state.hand[0].id)[0].run();
+    x.animations[0].gate.reject(new Error('復旧へ移る')); await flushTasks(); assert.equal(recovering, true);
+    x.mounted.dispose();
+    // Represents a cleanup request left by the presentation while recovery awaits.
+    x.game.state.dayEndRequest = { kind: 'cleanup' };
+    const dispatch = t.mock.method(x.mounted.session, 'dispatch');
+    recovery.resolve(); await flushTasks();
+    assert.equal(dispatch.mock.callCount(), 0); assert.equal(errors.mock.callCount(), 0);
+});
+
+test('日末の演出完了を待って終了画面へ引き渡し、表示とイベントを解放する', async t => {
+    let finished = 0;
+    const x = await setup(t, { onFinished: () => { finished++; } }); await x.ready();
+    x.game.state.credit = 0; x.animate(true);
+    await x.root.querySelector('[data-game-end-day]').click();
+    const animation = x.animations[0]; assert.equal(finished, 0);
+    while (x.game.state.dayEndRequest) {
+        const request = x.game.state.dayEndRequest;
+        assert.deepEqual(animation.dayEnd(request), x.game.deckEvents);
+    }
+    assert.equal(x.game.state.phase, 'finished'); assert.equal(finished, 0);
+    animation.gate.resolve(); await flushTasks();
+    assert.equal(finished, 1); assert.equal(x.root.querySelector('.GameBoard'), null);
+    assert.equal(x.root.listeners.get('click').length, 0); assert.equal(x.cleanupCounts().reset, 1);
+});
