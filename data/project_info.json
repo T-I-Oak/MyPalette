@@ -1,19 +1,64 @@
 {
-  "title": "My Palette",
-  "description": "絵画制作をテーマにしたダイスゲーム。画材を組み合わせて作品を完成させよう。",
-  "tags": ["ダイス", "絵画"],
+  "description": {
+    "lang-store": {
+      "en": "A solitaire card game where you run a small atelier as a painter. Wield your art-supply dice to paint commissioned works and earn as much fame as you can.",
+      "ja": "小さなアトリエを営む画家となる、ソリティア・カードゲーム。画材ダイスを駆使して依頼の絵画を描き上げ、より多くの名声を得よう。"
+    }
+  },
+  "tags": [
+    {
+      "lang-store": {
+        "en": "Solitaire",
+        "ja": "ソリティア"
+      }
+    },
+    {
+      "lang-store": {
+        "en": "Card Game",
+        "ja": "カードゲーム"
+      }
+    },
+    {
+      "lang-store": {
+        "en": "Art Supply Dice",
+        "ja": "画材ダイス"
+      }
+    },
+    {
+      "lang-store": {
+        "en": "Painting Creation",
+        "ja": "絵画制作"
+      }
+    }
+  ],
+  "title": {
+    "lang-store": {
+      "en": "My Palette",
+      "ja": "My Palette"
+    }
+  },
+  "badge": {
+    "content": {
+      "lang-store": {
+        "ja": "1月公開予定",
+        "en": "Coming January"
+      }
+    },
+    "type": "info"
+  },
+  "button": {
+    "content": {
+      "lang-store": {
+        "ja": "COMING SOON",
+        "en": "COMING SOON"
+      }
+    },
+    "url": "https://t-i-oak.github.io/MyPalette/",
+    "type": "pending"
+  },
   "logo": {
     "path": "assets/my-palette-logo.png",
     "type": "standard"
   },
-  "badge": {
-    "content": "開発中",
-    "type": "info"
-  },
-  "button": {
-    "content": "プレイする",
-    "url": "./",
-    "type": "published"
-  },
-  "image": "assets/paintings/A01-3.png"
+  "image": "assets/thumbnail.png"
 }
