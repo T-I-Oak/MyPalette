@@ -12,6 +12,7 @@ const base=process.argv[2]||'http://127.0.0.1:3000/MyPalette/';
  <style>.LayoutScreen::-webkit-scrollbar{width:17px;height:17px}</style>
  <body class="theme-atelier texture-layout"><main class="LayoutScreen"><button id="panel-toggle" class="PanelToggle" type="button"></button></main>
  <script type="module">
+ import {initializeAppVersion} from './src/version.js';initializeAppVersion();
  import {createLayoutScreen} from './src/ui/screenLayout/createLayoutScreen.js';
  import {createLayoutPresentation} from './src/game/layoutPresentation.js';import {mountGame} from './src/game/view.js';
  import './src/ui/theme.css';import './src/ui/layout.css';import './src/ui/textures.css';import './src/ui/states.css';import './src/ui/screenLayout/layout.css';
