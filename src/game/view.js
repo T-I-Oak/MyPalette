@@ -53,17 +53,11 @@ export function mountGame(root, settings, presentation = null, onFinished = null
     const scroll = el('div', undefined, 'GameBoard');
     if (presentation) root.append(scroll); else root.replaceChildren(scroll);
     const scope = presentation ? root : scroll;
-    let inspectionRefresh = false;
     let inspection;
-    const inspectionOpen = () => Boolean(inspection?.isOpen);
-    const notices = createEffectNotices(root, () => {
-        if (disposed) return;
-        if (inspectionOpen()) inspectionRefresh = true;
-        else render();
-    });
-    const cardActions = createGameCardActions({ game, blocked: () => disposed || moving || notices.busy,
+    const notices = createEffectNotices(root);
+    const cardActions = createGameCardActions({ game, blocked: () => disposed || moving,
         selection: () => [...selected], act, animated: Boolean(presentation) });
-    const rerollControl = mountRerollControl(root, game, () => disposed || moving || notices.busy,
+    const rerollControl = mountRerollControl(root, game, () => disposed || moving,
         id => act(() => game.reroll(id)));
     function searchGoal(event) {
         const icon = event.target.closest?.('[data-goal-condition]');
@@ -94,7 +88,6 @@ export function mountGame(root, settings, presentation = null, onFinished = null
         }
     }
     function openChoice() {
-        if (notices.busy) return;
         const dialog = scope.querySelector('.GameChoice');
         if (dialog?.isConnected && !dialog.open) dialog.showModal();
     }
@@ -209,9 +202,7 @@ export function mountGame(root, settings, presentation = null, onFinished = null
         inspection?.close();
         inspection = showCardDetail({ root, label: game.definitions[card.id].name,
             createDetail: step => cardView(card, area, true, step), source, actions: () => cardActions.forCard(card.id),
-            onClose() {
-                if (inspectionRefresh && !disposed) queueMicrotask(() => { if (!disposed) render(); });
-            } });
+            onClose() {} });
     }
     function cardArea(section, key) {
         const area = el('div', undefined, 'GameCardArea');
@@ -288,7 +279,6 @@ export function mountGame(root, settings, presentation = null, onFinished = null
             return;
         }
         inspection?.close();
-        inspectionRefresh = false;
         notices.sync(game.state, moving);
         const positions = new Map([...scope.querySelectorAll('[data-pane]')].map(node => [node.dataset.pane, { top: node.scrollTop, left: node.scrollLeft }]));
         // Build controls while detached so intermediate sections cannot change the viewport's scrollbars.
@@ -313,10 +303,10 @@ export function mountGame(root, settings, presentation = null, onFinished = null
         const unusedDice = s.dice.filter(die => !die.used);
         const canChangeAll = () => {
             const selectedCount = unusedDice.filter(die => selected.has(die.id)).length;
-            return canPlay && !moving && !notices.busy && s.rerolls > 0 && unusedDice.length > 0 &&
+            return canPlay && !moving && s.rerolls > 0 && unusedDice.length > 0 &&
                 (selectedCount === 0 || selectedCount === unusedDice.length);
         };
-        const selectingReroll = Boolean(presentation && !notices.busy && s.pending?.kind === 'dice' && s.pending.effectType === 'reroll');
+        const selectingReroll = Boolean(presentation && s.pending?.kind === 'dice' && s.pending.effectType === 'reroll');
         const selectingReturn = Boolean(presentation && s.pending?.kind === 'handReturn');
         const visibleDice = s.phase === 'betweenDays' ? s.dayEndDice : s.dice;
         const diceSection = section(`画材ダイス ${visibleDice.length}個${s.phase === 'betweenDays' ? '（仕事終了時）' : ''}`, workspace, 'GameDicePane'), diceList = el('div', undefined, 'GameGrid');
@@ -422,7 +412,7 @@ export function mountGame(root, settings, presentation = null, onFinished = null
             const endDay = gameButton('今日の仕事を終える',
                 () => act(() => game.endDay()), !canPlay);
             endDay.dataset.gameEndDay = '';
-            endDay.classList.toggle('state-attention', endDayAttention(game, moving || notices.busy));
+            endDay.classList.toggle('state-attention', endDayAttention(game, moving));
             controls.append(el('p', '任意のタイミングで仕事を終了できます。余った画材はチラシ制作・信用更新に使われます。'),
                 endDay);
         } else if (s.phase === 'betweenDays') {
@@ -432,9 +422,9 @@ export function mountGame(root, settings, presentation = null, onFinished = null
         }
         updateAchievements();
         const selectingStock = Boolean(presentation && s.pending?.kind === 'stock');
-        if (s.pending && !selectingReroll && !selectingStock && !selectingReturn && !notices.busy) selectionPanel(s.pending);
+        if (s.pending && !selectingReroll && !selectingStock && !selectingReturn) selectionPanel(s.pending);
         presentation?.present(scroll, s, {
-            waiting: moving || notices.busy,
+            waiting: moving,
             inspectCard(id, source) {
                 const all = [...s.hand, ...s.field, ...s.discard, ...s.deck, ...s.shipped, ...Object.values(s.stocks).flat()];
                 const card = all.find(item => item.id === id);
@@ -442,16 +432,16 @@ export function mountGame(root, settings, presentation = null, onFinished = null
                 openCardDetail(card, area, source);
             },
             selectedDice: [...selected],
-            stockSelection: selectingStock && !notices.busy && !moving,
-            handReturnSelection: selectingReturn && !notices.busy && !moving,
+            stockSelection: selectingStock && !moving,
+            handReturnSelection: selectingReturn && !moving,
             cardActions: id => cardActions.forCard(id),
             rerollSelection: selectingReroll,
             canConfirmReroll: () => !disposed && !moving && selectingReroll && selected.size >= s.pending.min &&
                 selected.size <= s.pending.max && [...selected].every(id => s.pending.options.some(option => option.id === id)),
             confirmReroll: () => act(() => game.choose([...selected])),
-            canStartRoll: () => !disposed && !moving && !notices.busy && s.rollRequest?.status === 'ready',
+            canStartRoll: () => !disposed && !moving && s.rollRequest?.status === 'ready',
             canChangeAll,
-            canChangeOne: () => canPlay && !moving && !notices.busy && s.rerolls > 0 && selected.size === 1 && s.dice.some(die => selected.has(die.id) && !die.used),
+            canChangeOne: () => canPlay && !moving && s.rerolls > 0 && selected.size === 1 && s.dice.some(die => selected.has(die.id) && !die.used),
             changeAll: () => rerollControl.request(),
             changeOne: () => { if (selected.size === 1) rerollControl.request([...selected][0]); },
             toggleDie: id => {

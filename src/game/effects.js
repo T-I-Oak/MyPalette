@@ -42,7 +42,7 @@ export function* stockCards(game, count, destination = 'discard') {
         game.log(`${id}を${destination === 'hand' ? '手札' : '捨て札'}へ取得`);
     }
 }
-export function* resolveEffects(game, effects) {
+export function* resolveEffects(game, effects, noticeId) {
     const s = game.state;
     for (const effect of effects) {
         game.log(`効果：${game.effectLabel(effect)}`);
@@ -55,7 +55,7 @@ export function* resolveEffects(game, effects) {
         else if (effect.type === 'gainRerolls') s.rerolls += effect.count;
         else if (effect.type === 'drawCards') yield* game.drawCards(effect.count);
         else if (effect.type === 'gainStockCards') yield* stockCards(game, effect.count);
-        else if (effect.type === 'activateSpecialFaces') yield* game.effects(specialEffects(s.dice), 'special');
+        else if (effect.type === 'activateSpecialFaces') yield* game.effects(specialEffects(s.dice), 'special', noticeId);
         else if (effect.type === 'changeCardStep') {
             const [id] = yield* select(game, 'cards', `手札をステップ${effect.step}へ変更`, s.hand.map(c => ({ id: c.id })));
             if (id) s.hand.find(c => c.id === id).step = effect.step;

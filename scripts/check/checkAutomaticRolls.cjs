@@ -10,9 +10,13 @@ const base=process.argv[2]||'http://127.0.0.1:3000/MyPalette/';
  await page.route(base,r=>r.fulfill({contentType:'text/html',body:`
  <body class="theme-atelier texture-layout"><main class="LayoutScreen"><button id="toggle"></button></main>
  <script type="module">
- import {createLayoutScreen} from './src/ui/screenLayout/createLayoutScreen.js';import {createLayoutPresentation} from './src/game/layoutPresentation.js';import {mountGame} from './src/game/view.js';
+ import {initializeAppVersion} from './src/version.js'; initializeAppVersion();
+import {createLayoutScreen} from './src/ui/screenLayout/createLayoutScreen.js';import {createLayoutPresentation} from './src/game/layoutPresentation.js';import {mountGame} from './src/game/view.js';
  import './src/ui/theme.css';import './src/ui/layout.css';import './src/ui/textures.css';import './src/ui/states.css';import './src/ui/screenLayout/layout.css';
  const root=document.querySelector('main');window.check=mountGame(root,${JSON.stringify(settings)},createLayoutPresentation(createLayoutScreen(root,document.querySelector('button'))));
+ window.rollStarts=[];
+ const game=window.check.session.game,begin=game.beginRoll.bind(game);
+ game.beginRoll=id=>{const result=begin(id);window.rollStarts.push({ids:[...game.state.rollRequest.ids],status:game.state.rollRequest.status,notices:document.querySelectorAll('.EffectNotice').length});return result;};
  </script>`}));
  await installDayStartGate(page);await page.goto(base);
 
@@ -31,12 +35,14 @@ const base=process.argv[2]||'http://127.0.0.1:3000/MyPalette/';
  const target=await page.locator('.PaletteViewport .DiceResult:not([hidden])').first().evaluate(n=>{const r=n.getBoundingClientRect();return{id:n.dataset.dieId,x:r.left+r.width/2,y:r.top+r.height/2};});
  await page.mouse.click(target.x,target.y);
  const unchanged=(await state()).dice.filter(d=>d.id!==target.id).map(d=>[d.id,d.current]);
- await page.getByRole('button',{name:'1つの画材を更新する',exact:true}).click();
- assert.deepEqual((await state()).rollRequest.ids,[target.id]);assert.equal((await state()).rerolls,1);
+ await page.getByRole('button',{name:'1つリロール（リロール権1個消費）',exact:true}).click();
+ if(await page.locator('.RerollConfirmation').count())await page.getByRole('button',{name:'リロールする',exact:true}).click();
+ assert.deepEqual(await page.evaluate(()=>window.rollStarts.at(-1).ids),[target.id]);assert.equal((await state()).rerolls,1);
  await page.waitForFunction(()=>!window.check.session.game.state.rollRequest,{},{timeout:60000});
  assert.deepEqual((await state()).dice.filter(d=>d.id!==target.id).map(d=>[d.id,d.current]),unchanged);
- await page.getByRole('button',{name:'すべての画材を更新する',exact:true}).click();
- assert.equal((await state()).rerolls,0);assert(await end.isDisabled());
+ await page.getByRole('button',{name:'すべてリロール（リロール権1個消費）',exact:true}).click();
+ if(await page.locator('.RerollConfirmation').count())await page.getByRole('button',{name:'リロールする',exact:true}).click();
+ assert.equal((await state()).rerolls,0);assert.equal(await page.evaluate(()=>window.rollStarts.at(-1).ids.length),3);
  await page.waitForFunction(()=>!window.check.session.game.state.rollRequest,{},{timeout:60000});
  // Immediate reroll keeps target selection, but starts rolling automatically after confirmation.
  await page.evaluate(()=>{const g=window.check.session.game,c=g.state.hand[0];g.step(c).playEffects=[{type:'reroll'},{type:'changeFame',amount:3}];});
@@ -48,6 +54,8 @@ const base=process.argv[2]||'http://127.0.0.1:3000/MyPalette/';
  await page.emulateMedia({reducedMotion:'reduce'});assert.equal(await select.evaluate(n=>getComputedStyle(n).animationName),'none');
  const point=await page.locator('.PaletteViewport .DiceResult:not([hidden])').first().boundingBox();
  await page.mouse.click(point.x+point.width/2,point.y+point.height/2);assert(await select.isEnabled());await select.click();
+ assert.ok(await page.evaluate(()=>window.rollStarts.at(-1).notices>0),'effect reroll starts while its toast remains visible');
+ assert.equal(await page.evaluate(()=>window.rollStarts.at(-1).status),'rolling');
  await page.waitForFunction(()=>window.check.session.game.state.fame===3,{},{timeout:60000});
  // A gain uses the same automatic physical roll path.
  await page.evaluate(()=>{const g=window.check.session.game,c=g.state.hand[0];g.step(c).playEffects=[{type:'gainColorDice',count:1,lifetime:'temporary',colors:'orange_blue'}];});

@@ -19,8 +19,8 @@ const base = process.argv[2] || 'http://127.0.0.1:3000/MyPalette/';
             window.check=mountGame(document.querySelector('main'),${JSON.stringify(settings)});
             window.notices=[];
             new MutationObserver(()=>{
-                const node=document.querySelector('.EffectNotice');
-                if(node && !window.notices.some(event=>event.id===node.dataset.noticeId))
+                for(const node of document.querySelectorAll('.EffectNotice'))
+                if(!window.notices.some(event=>event.id===node.dataset.noticeId))
                     window.notices.push({id:node.dataset.noticeId,timing:node.className,rows:node.querySelectorAll('.EffectBodyRow').length});
             }).observe(document.body,{childList:true,subtree:true});
             </script>` }));
@@ -39,17 +39,17 @@ const base = process.argv[2] || 'http://127.0.0.1:3000/MyPalette/';
         await play().click();
         await notice.waitFor();
         assert.equal(await notice.locator('.EffectBodyRow').count(), 2);
-        assert.equal(await play().isEnabled(), false, 'active notifications lock card actions');
-        await notice.waitFor({ state: 'detached' });
+        assert.equal(await play().isEnabled(), true, 'active notifications allow resolved card actions');
         await prepare([{ type: 'reroll' }]);
         await play().click();
-        await page.waitForFunction(() => document.querySelector('.EffectNotice')?.dataset.noticeId === '2');
-        assert.equal(await page.locator('.GameChoice[open]').count(), 0, 'choice waits until notice ends');
+        await page.locator('.EffectNotice[data-notice-id="2"]').waitFor();
+        assert.equal(await page.locator('.GameChoice[open]').count(), 1, 'choice opens while notices remain');
         await page.locator('.GameChoice[open]').waitFor();
         await page.locator('.GameChoice input').first().check();
         await page.getByRole('button', { name: '選択を確定', exact: true }).click();
         await page.waitForFunction(() => !window.check.session.game.task);
-        assert.equal(await notice.count(), 0);
+        assert.ok(await notice.count() > 0, 'choice resolves before toast expiry');
+        await page.waitForFunction(() => !document.querySelector('.EffectNotice'));
         // Activating a special face emits the parent and a grouped child notification.
         await page.evaluate(() => {
             const g = window.check.session.game, d = g.state.dice[0];
@@ -57,14 +57,17 @@ const base = process.argv[2] || 'http://127.0.0.1:3000/MyPalette/';
             g.step(g.state.hand[0]).playEffects = [{ type: 'activateSpecialFaces' }];
         });
         await play().click();
-        await page.waitForFunction(() => document.querySelector('.EffectNotice')?.dataset.noticeId === '3');
-        await page.waitForFunction(() => document.querySelector('.EffectNotice')?.dataset.noticeId === '4');
-        assert.ok((await notice.getAttribute('class')).includes('special'));
-        await notice.waitFor({ state: 'detached' });
+        await page.locator('.EffectNotice[data-notice-id="3"]').waitFor();
+        await page.locator('.EffectNotice[data-notice-id="4"]').waitFor();
+        assert.equal(await page.locator('.EffectNotice.special').count(), 1);
+        assert.equal(await page.locator('.EffectNoticeGroup:not(.state-leaving)').count(), 1);
+        assert.equal(await page.locator('.EffectNoticeGroup:not(.state-leaving) > .EffectNotice').count(), 2);
+        await page.waitForFunction(() => !document.querySelector('.EffectNotice'));
         await page.getByRole('button', { name: '今日の仕事を終える', exact: true }).click();
         await notice.waitFor();
         assert.ok((await notice.getAttribute('class')).includes('special'));
-        await notice.waitFor({ state: 'detached' });
+        assert.equal(await page.locator('.EffectNoticeGroup > .EffectNotice').count(), 1, 'day-end special is standalone');
+        await page.waitForFunction(() => !document.querySelector('.EffectNotice'));
         const count = await page.evaluate(() => window.notices.length);
         await page.getByRole('button', { name: '翌日の仕事を始める', exact: true }).click();
         assert.equal(await notice.count(), 0);
@@ -75,25 +78,25 @@ const base = process.argv[2] || 'http://127.0.0.1:3000/MyPalette/';
             g.state.dice.forEach((die, index) => { die.used = index !== 0; });
             g.step(g.state.hand[0]).playEffects = [{ type: 'useDie', count: 5 }];
         });
-        await play().click(); await notice.waitFor();
+        await play().click(); await notice.first().waitFor();
         await page.locator('.GameChoice[open]').waitFor();
         assert.equal(await page.locator('.GameChoice input').count(), 1);
         await page.locator('.GameChoice input').check();
         await page.getByRole('button', { name: '選択を確定', exact: true }).click();
         assert.equal(await page.evaluate(() => window.check.session.game.state.dice.length), 3);
         await prepare([{ type: 'reroll' }]);
-        await play().click(); await notice.waitFor();
+        await play().click(); await notice.first().waitFor();
         assert.equal(await page.locator('.GameChoice[open]').count(), 0);
         assert.equal(await page.evaluate(() => !!window.check.session.game.task), false, 'no-target effects finish without choosing');
-        await notice.waitFor({ state: 'detached' });
+        await page.waitForFunction(() => !document.querySelector('.EffectNotice'));
         // Disposal while a notice is active removes both its UI and timer.
         await prepare([{ type: 'changeFame', amount: -1 }]);
-        await play().click(); await notice.waitFor();
+        await play().click(); await notice.first().waitFor();
         await page.evaluate(() => window.check.dispose());
         assert.equal(await page.locator('.EffectNoticeLayer').count(), 0);
         await page.waitForTimeout(1100);
         assert.equal(await page.locator('.EffectNoticeLayer').count(), 0);
         assert.deepEqual(errors, []);
-        console.log('PASS: real game play, multiple effects, blocking notices, choice resume, nested specials, reservation-only notices and disposal');
+        console.log('PASS: real game play, multiple effects, nonblocking notices, immediate choice, nested specials, reservation-only notices and disposal');
     } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

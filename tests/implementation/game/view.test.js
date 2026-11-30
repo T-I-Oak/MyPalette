@@ -11,7 +11,7 @@ async function setup(t, { animated = true, onFinished } = {}) {
     const { root } = installDom(t), start = deferred(), animations = [], released = [], presentations = [];
     const settings = JSON.parse(await readFile(new URL('../../../public/data/cards.json', import.meta.url), 'utf8'));
     for (const card of settings.cards) for (const step of card.steps) { step.playEffects = []; step.achievementEffects = []; }
-    let handlers, startSignal, animate = false, cleared = 0, reset = 0, cancelled = 0, disposedNotices = false, noticeRefresh;
+    let handlers, startSignal, animate = false, cleared = 0, reset = 0, cancelled = 0, disposedNotices = false;
     let recover = async () => {};
     const notices = { busy: false, sync() {}, dispose() { disposedNotices = true; } };
     const components = new Map(), transitions = { captureCard() {}, captureCandidate() {}, play() { return Promise.resolve(); }, refresh() {}, dispose() {} };
@@ -33,14 +33,14 @@ async function setup(t, { animated = true, onFinished } = {}) {
         './Card.js': { Card: CardStub },
         './cardDetail.js': { showCardDetail() { throw new Error('Card detail belongs to browser verification'); } },
         '../cardIcons.js': { copyPaintingIconDrawers() {}, dieFaceIcon: () => document.createElement('span'), releasePaintingIcons: node => released.push(node) },
-        './effectNotices.js': { createEffectNotices: (_root, refresh) => { noticeRefresh = refresh; return notices; } },
+        './effectNotices.js': { createEffectNotices: () => notices },
         './areaTransitions.js': { ...(await import('../../../src/game/areaTransitions.js')), createGameAreaTransitions: () => transitions },
     });
     const retained = document.createElement('aside'); root.append(retained);
     mounted = mountGame(root, settings, animated ? presentation : null, onFinished);
     const x = { root, mounted, game: mounted.session.game, presentation, animations, notices, retained, released,
         get handlers() { return handlers; }, get startSignal() { return startSignal; }, presentations,
-        animate(value) { animate = value; }, noticeRefresh: () => noticeRefresh(),
+        animate(value) { animate = value; },
         recover(fn) { recover = fn; },
         cleanupCounts: () => ({ cleared, reset, cancelled, disposedNotices }),
         async releaseStart() { start.resolve(); await flushTasks(); },
@@ -89,8 +89,8 @@ test('カード操作をdispatchし、演出中の操作をロックして完了
     assert.equal(x.handlers.cardActions(s.hand[0].id)[0].enabled, true);
 });
 
-test('効果の選択待ちを表示し、確定後に後続効果と操作を復帰する', async t => {
-    const x = await setup(t); await x.ready();
+test('通知表示中も効果の選択待ちを表示し、確定後に後続効果と操作を復帰する', async t => {
+    const x = await setup(t); await x.ready(); x.notices.busy = true;
     const s = x.game.state, card = s.hand[0];
     x.game.definitions[card.id].steps[0].playEffects = [{ type: 'changeColor', color: 'red' }, { type: 'drawCards', count: 1 }];
     x.handlers.cardActions(card.id)[0].run();
@@ -107,15 +107,27 @@ test('効果の選択待ちを表示し、確定後に後続効果と操作を�
     assert.equal(x.root.querySelector('[data-game-end-day]').disabled, false);
 });
 
-test('通知待ちの操作を拒否し、通知終了による再描画で操作を戻す', async t => {
+test('通知表示中もカード操作・選択・物理ロールへ進み、演出の制限は維持する', async t => {
     const x = await setup(t); await x.ready();
-    x.notices.busy = true; x.noticeRefresh();
-    assert.equal(x.handlers.waiting, true);
-    assert.equal(x.handlers.cardActions(x.game.state.hand[0].id)[0].run(), false);
-    assert.equal(x.handlers.canChangeAll(), false);
-    x.notices.busy = false; x.noticeRefresh();
+    x.notices.busy = true;
     assert.equal(x.handlers.waiting, false);
-    assert.equal(x.handlers.cardActions(x.game.state.hand[0].id)[0].enabled, true);
+    assert.equal(x.handlers.canChangeAll(), true);
+    const card = x.game.state.hand[0];
+    x.game.definitions[card.id].steps[0].playEffects = [{ type: 'reroll' }];
+    assert.equal(x.handlers.cardActions(card.id)[0].run(), true);
+    assert.equal(x.handlers.rerollSelection, true);
+    x.handlers.toggleDie(x.game.state.dice[0].id);
+    x.handlers.confirmReroll();
+    assert.equal(x.handlers.canStartRoll(), true);
+    const request = x.game.state.rollRequest;
+    x.handlers.beginRoll(request.id);
+    x.handlers.completeRoll(request.id, request.ids.map(id => ({ id, status: 'settled', index: 0 })));
+    x.animate(true);
+    x.handlers.cardActions(x.game.state.hand[0].id)[0].run();
+    assert.equal(x.handlers.waiting, true);
+    assert.equal(x.handlers.canStartRoll(), false);
+    x.animations[0].gate.resolve(); await flushTasks();
+    assert.equal(x.handlers.waiting, false);
 });
 
 test('初日演出中のdisposeは自動開始を抑止し、DOMとイベントを解放する', async t => {
@@ -136,7 +148,7 @@ test('演出完了をdispose後に受けても再描画・ロール確定・後�
     x.mounted.dispose(); const before = x.presentations.length;
     // A delayed presentation callback can arrive before its promise settles.
     animation.render(); animation.gate.resolve();
-    callbacks.completeRoll(-1, []); callbacks.failRoll(-1); x.noticeRefresh(); await flushTasks();
+    callbacks.completeRoll(-1, []); callbacks.failRoll(-1); await flushTasks();
     assert.equal(x.presentations.length, before);
     assert.equal(x.root.querySelector('.GameBoard'), null);
 });
@@ -227,3 +239,16 @@ test('日末の演出完了を待って終了画面へ引き渡し、表示と�
     assert.equal(finished, 1); assert.equal(x.root.querySelector('.GameBoard'), null);
     assert.equal(x.root.listeners.get('click').length, 0); assert.equal(x.cleanupCounts().reset, 1);
 });
+
+
+for (const [effect, flag] of [['gainStockCards', 'stockSelection'], ['exchangeCards', 'handReturnSelection']]) {
+    test(`通知表示中も${effect}の対象選択へ接続する`, async t => {
+        const x = await setup(t); await x.ready(); x.notices.busy = true;
+        const s = x.game.state, card = s.hand[0];
+        x.game.definitions[card.id].steps[0].playEffects = [{ type: effect, count: 1 }];
+        assert.equal(x.handlers.cardActions(card.id)[0].run(), true);
+        assert.equal(x.handlers[flag], true);
+        assert.equal(x.handlers.waiting, false);
+        assert.equal(x.root.querySelector('[data-game-end-day]').disabled, true);
+    });
+}

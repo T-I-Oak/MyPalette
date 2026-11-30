@@ -20,7 +20,7 @@ const base = process.argv[2] || 'http://127.0.0.1:3003/MyPalette/';
             const card = new Card('A01');
             card.setFace({name:'確認',steps:Array.from({length:3},()=>({goals:[],playEffects:[{type:'changeSpecialFace',face:'fame1'}],achievementEffects:[]}))},0,0,()=>{});
             document.querySelector('#card').append(card.element);
-            const notices = createEffectNotices(document.body,()=>{});
+            const notices = createEffectNotices(document.body);
             window.showSpecial=()=>notices.sync({effectNotices:[{id:2,timing:'special',effects:Array.from({length:20},()=>({type:'changeFame',amount:1}))}]},false);
             window.showLong=()=>notices.sync({effectNotices:[{id:3,timing:'play',effects:[{type:'exchangeCards',count:1}]}]},false);
             document.querySelector('#notice').onclick=()=>notices.sync({effectNotices:[{id:1,timing:'play',effects:[{type:'gainRerolls',count:1}]}]},false);
@@ -68,10 +68,8 @@ const base = process.argv[2] || 'http://127.0.0.1:3003/MyPalette/';
             await page.locator('#notice').click();
             const notice = page.locator('.EffectNotice');
             await notice.waitFor();
-            assert.equal(await page.locator('.EffectNoticeTitle').innerText(), '獲得効果');
-            const background = await page.locator('.EffectNoticeTitle').evaluate(node => getComputedStyle(node).backgroundColor);
-            assert.notEqual(background, 'rgba(0, 0, 0, 0)');
-            assert.notEqual(background, 'transparent');
+            assert.equal(await page.locator('.EffectNoticeTitle').count(), 0);
+            await notice.evaluate(node => Promise.all(node.parentElement.getAnimations().map(animation => animation.finished)));
             const size = await notice.evaluate(node => {
                 const style = getComputedStyle(node), frame = node.querySelector('.PaintingIconFrame');
                 const bounds = node.getBoundingClientRect();
@@ -79,6 +77,15 @@ const base = process.argv[2] || 'http://127.0.0.1:3003/MyPalette/';
             });
             assert.equal(size.font, '20px'); assert.equal(size.icon, '40px');
             assert.ok(size.left >= 0 && size.right <= width);
+            const placement = await page.locator('.EffectNoticeGroup').evaluate(group => {
+                const box = group.getBoundingClientRect();
+                const body = group.querySelector('.EffectNotice').getBoundingClientRect();
+                return { top: box.top, center: (box.left + box.right) / 2, bodyLeft: body.left,
+                    pointer: getComputedStyle(group).pointerEvents };
+            });
+            assert.ok(placement.top >= 0 && placement.top <= 24);
+            assert.ok(Math.abs(placement.center - width / 2) < 1);
+            assert.equal(placement.pointer, 'none');
             const overflow = await page.locator('.EffectNoticeGroup').evaluate(group => [group, ...group.querySelectorAll('.EffectNotice, .EffectBody')]
                 .map(node => ({ client: node.clientWidth, scroll: node.scrollWidth })));
             assert.ok(overflow.every(node => node.scroll <= node.client), `horizontal overflow at ${width}px: ${JSON.stringify(overflow)}`);
@@ -113,9 +120,9 @@ const base = process.argv[2] || 'http://127.0.0.1:3003/MyPalette/';
         }
         await page.evaluate(() => localStorage.setItem('gameworks_portal_lang', 'en'));
         await page.locator('#notice').click();
-        assert.equal(await page.locator('.EffectNoticeTitle').innerText(), 'Gained effects');
+        assert.equal(await page.locator('.EffectNoticeTitle').count(), 0);
         assert.ok((await page.locator('.EffectNotice').innerText()).includes('Gain reroll tickets.'));
         assert.deepEqual(errors, []);
-        console.log('EUI-C01: hover dismissal, tap persistence, outside tap dismissal, nested icon tap, enlarged notices, narrow viewport and auto-dismiss passed');
+        console.log('EUI-C01: hover dismissal, tap persistence, outside tap dismissal, nested icon tap, top-center toasts, narrow viewport and auto-dismiss passed');
     } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });
