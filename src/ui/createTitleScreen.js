@@ -14,6 +14,8 @@ const paintingRatio = 3 / 2;
 export function createTitleScreen(version, { onSettings } = {}) {
     const screen = element('section', 'TitleScreen');
     const room = element('div', 'TitleRoom');
+    room.style.setProperty('--title-room-image', `url("${import.meta.env.BASE_URL}assets/title/room-wide.webp")`);
+    room.style.setProperty('--title-room-image-tall', `url("${import.meta.env.BASE_URL}assets/title/room-tall.webp")`);
     const header = element('header', 'TitleHeader');
     const heading = element('h1', 'TitleSign');
     const logo = element('img');

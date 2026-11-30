@@ -8,7 +8,7 @@ export const flyerImageSize = { width: 880, height: 1240 };
 export const flyerReserveDuration = 320;
 export const flyerReserveCycles = 3;
 export const flyerFiles = Object.freeze({
-    missing: 'flyer-blank.png', partial: 'flyer-in-progress.png', completed: 'flyer-completed.png',
+    missing: 'flyer/flyer-blank.png', partial: 'flyer/flyer-in-progress.png', completed: 'flyer/flyer-completed.png',
 });
 export const flyerIconWidth = rowHeight * flyerImageSize.width / flyerImageSize.height;
 const height = rowHeight * 2 + 4;
