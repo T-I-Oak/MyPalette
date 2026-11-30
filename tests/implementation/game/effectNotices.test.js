@@ -1,7 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { installDom } from '../../helpers/dom.js';
+import { loadOrchestrator } from '../../helpers/loadOrchestrator.js';
+import { createSpecialNoticeCases } from '../../../scripts/review/specialNoticeCases.js';
 import { Game } from '../../../src/game/engine.js';
+import { createEffectNoticeGroups } from '../../../src/game/effectNoticeGroups.js';
 import { createEffectNoticeQueue } from '../../../src/game/effectNoticeQueue.js';
 import { specialNoticeEffects } from '../../../src/game/specialNoticeEffects.js';
 import { effectDescriptionParts, effectDescriptionResources } from '../../../src/game/effectDescriptions.js';
@@ -22,21 +26,33 @@ test('special notices combine repeated effects while preserving settings and ori
     assert.deepEqual(effects, original);
     assert.deepEqual(specialNoticeEffects([]), []);
 });
-test('notice queue preserves bursts, waits for animation and cancels on disposal', () => {
-    const shown = [], timers = new Map(); let sequence = 0, idles = 0;
-    const queue = createEffectNoticeQueue({ show: event => shown.push(event.id), hide() {}, idle: () => idles++,
+test('new notices immediately retire the previous toast and stale timers cannot hide the replacement', () => {
+    const shown = [], hidden = [], timers = new Map(); let sequence = 0;
+    const queue = createEffectNoticeQueue({ show: event => shown.push(event.id), hide: event => hidden.push(event.id),
         schedule(callback, ms) { assert.equal(ms, 3000); timers.set(++sequence, callback); return sequence; },
         cancel: id => timers.delete(id) });
-    const tick = () => { const [id, callback] = timers.entries().next().value; timers.delete(id); callback(); };
+    queue.enqueue([{ id: 1 }]); const stale = timers.get(1);
+    queue.enqueue([{ id: 2 }]);
+    assert.deepEqual(shown, [1, 2]); assert.deepEqual(hidden, [1]); assert.equal(timers.size, 1);
+    stale(); assert.deepEqual(hidden, [1]);
+    queue.dispose(); queue.dispose();
+    assert.deepEqual(hidden, [1, 2]); assert.equal(timers.size, 0); assert.equal(queue.busy, false);
+    queue.enqueue([{ id: 3 }]); assert.deepEqual(shown, [1, 2]);
+});
+
+test('a batch retains event order and animation pauses only new displays', () => {
+    const shown = [], hidden = [], timers = new Map(); let sequence = 0;
+    const queue = createEffectNoticeQueue({ show: event => shown.push(event.id), hide: event => hidden.push(event.id),
+        schedule(callback) { timers.set(++sequence, callback); return sequence; }, cancel: id => timers.delete(id) });
     queue.pause(true); queue.enqueue([{ id: 1 }, { id: 2 }]);
-    assert.deepEqual(shown, []); assert.equal(queue.busy, true);
-    queue.pause(false); queue.enqueue([{ id: 3 }]); queue.enqueue([]);
-    assert.deepEqual(shown, [1]); assert.equal(timers.size, 1);
-    tick(); tick(); assert.deepEqual(shown, [1, 2, 3]);
-    tick(); assert.equal(idles, 1); assert.equal(queue.busy, false);
-    queue.enqueue([{ id: 4 }, { id: 5 }]); queue.dispose();
-    assert.equal(timers.size, 0); assert.equal(queue.busy, false);
-    queue.enqueue([{ id: 6 }]); assert.deepEqual(shown, [1, 2, 3, 4]);
+    assert.deepEqual(shown, []);
+    queue.pause(false); assert.deepEqual(shown, [1]);
+    queue.pause(true); queue.enqueue([{ id: 3 }]);
+    const callback = timers.get(1); timers.delete(1); callback();
+    assert.deepEqual(hidden, [1]); assert.deepEqual(shown, [1]);
+    queue.pause(false); assert.deepEqual(shown, [1, 2]);
+    const next = timers.get(2); timers.delete(2); next();
+    assert.deepEqual(shown, [1, 2, 3]); queue.dispose();
 });
 
 test('all effect descriptions support both languages, omit quantities and reuse special face definitions', () => {
@@ -73,18 +89,6 @@ test('structured notices group root effects, include nested special activation a
     s.effectNotices.splice(0); game.nextDay(); assert.equal(s.effectNotices.length, 0);
 });
 
-test('a following animation delays the next notice without restarting the active one', () => {
-    const shown = []; let timer, idle = 0;
-    const queue = createEffectNoticeQueue({ show: event => shown.push(event.id), hide() {}, idle: () => idle++,
-        schedule(callback) { timer = callback; return 1; }, cancel() {} });
-    queue.enqueue([{ id: 1 }, { id: 2 }]);
-    queue.pause(true); timer();
-    assert.deepEqual(shown, [1]); assert.equal(queue.busy, true); assert.equal(idle, 0);
-    queue.pause(false); assert.deepEqual(shown, [1, 2]);
-    timer(); assert.equal(queue.busy, false); assert.equal(idle, 1);
-    queue.dispose();
-});
-
 test('approved Japanese wording covers every lifetime, pair, material, color and step without quantities', () => {
     const text = Object.fromEntries(Object.entries(effectDescriptionResources).map(([key, value]) => [key, value['lang-store'].ja]));
     const describe = effect => effectDescriptionParts(effect, text, displayLabel).join('');
@@ -106,3 +110,96 @@ test('no-target effects still notify their original group and finish without an 
     assert.equal(game.task, null); assert.equal(s.pending, null); assert.equal(s.dice.length, 3);
     assert.equal(s.effectNotices.length, 1); assert.deepEqual(s.effectNotices[0].effects, effects);
 });
+
+
+test('renderer consumes events once and releases only the expired toast, then all resources on disposal', async t => {
+    const { root, document } = installDom(t), released = [];
+    t.mock.timers.enable({ apis: ['setTimeout'] });
+    t.mock.method(globalThis, 'matchMedia', () => ({ matches: true }));
+    const { createEffectNotices } = await loadOrchestrator(t, new URL('../../../src/game/effectNotices.js', import.meta.url), {
+        '../cardIcons.js': {
+            effectBody: () => document.createElement('div'), releasePaintingIcons: node => released.push(node),
+        },
+        './paintingBlock.js': { paintingBlock: (_kind, body) => { const node = document.createElement('div'); node.append(body); return node; } },
+        './cardMessages.js': { cardMessages: () => ({ effectNoticeTitle: '獲得効果', play: '着手時' }) },
+    });
+    root.ownerDocument = document;
+    const notices = createEffectNotices(root);
+    t.after(() => notices.dispose());
+    const state = { effectNotices: [{ id: 1, timing: 'play', effects: [] }] };
+    notices.sync(state, false); assert.equal(state.effectNotices.length, 0);
+    const first = document.body.querySelector('.EffectNoticeGroup');
+    t.mock.timers.tick(1000);
+    state.effectNotices.push({ id: 2, timing: 'play', effects: [] });
+    notices.sync(state, false); notices.sync(state, false);
+    root.replaceChildren();
+    assert.deepEqual(released, [first]);
+    assert.equal(document.body.querySelectorAll('.EffectNotice').length, 1);
+    const second = document.body.querySelector('.EffectNoticeGroup');
+    t.mock.timers.tick(2000);
+    assert.deepEqual(released, [first]);
+    notices.dispose(); const groups = [first, second]; assert.deepEqual(released, groups);
+    assert.equal(document.body.querySelector('.EffectNoticeLayer'), null);
+    t.mock.timers.tick(5000); assert.deepEqual(released, groups);
+    const next = createEffectNotices(root); next.sync({ effectNotices: [] }, false);
+    assert.equal(document.body.querySelectorAll('.EffectNotice').length, 0);
+    next.dispose();
+});
+
+
+test('immediate special application is one two-container toast; day-end specials remain standalone', () => {
+    const game = new Game(settings, () => .23), s = game.state, collector = createEffectNoticeGroups();
+    s.dice[0].faces[s.dice[0].current] = { special: 'fame1' };
+    game.run(game.effects([{ type: 'activateSpecialFaces' }], 'play'));
+    const events = structuredClone(s.effectNotices);
+    const groups = collector.collect(s.effectNotices.splice(0));
+    assert.equal(groups.length, 1); assert.equal(groups[0].timing, 'play');
+    assert.equal(groups[0].children.length, 1);
+    assert.deepEqual(groups[0].children[0].effects, [{ type: 'changeFame', amount: 1 }]);
+    assert.deepEqual(events[1].parentId, events[0].id);
+    assert.equal(s.fame, 1);
+    game.endDay(); const dayEnd = collector.collect(s.effectNotices.splice(0));
+    assert.equal(dayEnd.length, 1); assert.equal(dayEnd[0].timing, 'special');
+    assert.deepEqual(dayEnd[0].children, []);
+});
+
+test('grouping handles choices before immediate application, empty targets and repeated activations', () => {
+    const game = new Game(settings, () => .23), collector = createEffectNoticeGroups(), s = game.state;
+    game.run(game.effects([{ type: 'changeSpecialFace', face: 'fame1' }, { type: 'activateSpecialFaces' }], 'play'));
+    assert.deepEqual(collector.collect(s.effectNotices.splice(0)), []);
+    game.choose([s.dice[0].id]);
+    const groups = collector.collect(s.effectNotices.splice(0));
+    assert.equal(groups.length, 1); assert.equal(groups[0].children[0].effects[0].amount, 1);
+    s.dice.forEach(die => { die.used = true; });
+    game.run(game.effects([{ type: 'activateSpecialFaces' }, { type: 'activateSpecialFaces' }], 'reward'));
+    const empty = collector.collect(s.effectNotices.splice(0));
+    assert.equal(empty.length, 1); assert.equal(empty[0].children.length, 2);
+    assert.ok(empty[0].children.every(child => !child.effects.length));
+    collector.dispose(); assert.deepEqual(collector.collect([]), []);
+});
+
+
+for (const timing of ['immediate', 'dayEnd']) {
+    test(`all 90 special-face review cases agree with actual ${timing} notifications`, () => {
+        const cases = createSpecialNoticeCases(); assert.equal(cases.length, 90);
+        assert.equal(new Set(cases.map(c => c.id)).size, 90);
+        for (const c of cases) {
+            const game = new Game(settings, () => .23), s = game.state;
+            s.effectNotices = [];
+            s.dice = c.faces.map((face, i) => ({ id: `D${i + 1}`, lifetime: 'permanent', used: c.used.includes(i), current: 0,
+                faces: Array.from({ length: 6 }, () => ({ special: face })) }));
+            if (timing === 'immediate') game.run(game.effects([{ type: 'activateSpecialFaces' }], 'play'));
+            else game.endDay();
+            const original = structuredClone(s.effectNotices);
+            const collector = createEffectNoticeGroups(), groups = collector.collect(s.effectNotices);
+            const actual = groups.map(group => group.timing === 'special' ? specialNoticeEffects(group.effects)
+                : group.children.flatMap(child => specialNoticeEffects(child.effects)));
+            const expected = timing === 'immediate' ? [c.expected] : [c.expected.filter(e => e.type !== 'changeFame'),
+                c.expected.filter(e => e.type === 'changeFame')].filter(e => e.length);
+            assert.deepEqual(actual, expected, c.id);
+            assert.deepEqual(s.effectNotices, original, `${c.id}: display must not alter game events`);
+            assert.ok(groups.every(group => timing === 'immediate' ? group.timing === 'play' : !group.children.length), c.id);
+            collector.dispose();
+        }
+    });
+}

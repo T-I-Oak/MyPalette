@@ -42,16 +42,20 @@ export class Game {
     log(text) { this.state.logs.push(`${this.state.day}日目：${text}`); }
     makeDie(faces, lifetime) { return { id: `D${++this.sequence}`, faces, current: 0, used: false, lifetime }; }
     step(card) { return this.definitions[card.id].steps[card.step]; }
-    notifyEffects(timing, effects) {
-        if (effects.length) this.state.effectNotices.push({ id: ++this.noticeSequence, timing, effects: structuredClone(effects) });
+    notifyEffects(timing, effects, parentId) {
+        if (!effects.length && parentId === undefined) return null;
+        const event = { id: ++this.noticeSequence, timing, effects: structuredClone(effects),
+            ...(parentId !== undefined ? { parentId } : {}) };
+        this.state.effectNotices.push(event);
+        return event;
     }
-    *effects(items, timing = null) {
-        if (timing) this.notifyEffects(timing, items);
+    *effects(items, timing = null, parentId) {
+        const notice = timing ? this.notifyEffects(timing, items, parentId) : null;
         if (timing === 'play' || timing === 'reward') {
             items = [...items.filter(effect => effect.type === 'changeFame'),
                 ...items.filter(effect => effect.type !== 'changeFame')];
         }
-        yield* resolveEffects(this, items);
+        yield* resolveEffects(this, items, notice?.id);
     }
     run(task) {
         if (this.task) throw new Error('効果の選択を完了してください。');
