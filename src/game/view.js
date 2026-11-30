@@ -14,12 +14,7 @@ import { createEffectNotices } from './effectNotices.js';
 import { cardLocations, changedCardAreas, createGameAreaTransitions } from './areaTransitions.js';
 import './view.css';
 
-const el = (tag, text, className) => {
-    const node = document.createElement(tag); if (tag === 'button') node.tabIndex = -1;
-    if (text !== undefined) node.textContent = text;
-    if (className) node.className = className;
-    return node;
-};
+const el = (tag, text, className) => { const node = document.createElement(tag); if (tag === 'button') node.tabIndex = -1; if (text !== undefined) node.textContent = text; if (className) node.className = className; return node; };
 function button(text, action, disabled = false) {
     const node = el('button', text, 'Button texture-raised'); node.type = 'button'; node.disabled = disabled;
     node.addEventListener('click', action); return node;
