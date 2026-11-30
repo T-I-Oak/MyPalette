@@ -12,7 +12,7 @@
 .TitleRoom {
     display: grid;
     grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
-    background: #b98652 url('./title/room-wide.webp') center / 100% 100% no-repeat;
+    background: #b98652 var(--title-room-image) center / 100% 100% no-repeat;
 }
 
 .TitleHeader { position: relative; padding: clamp(3rem, 9vh, 5.5rem) 4.25rem 1rem; }
@@ -105,7 +105,7 @@
 }
 
 .TitleMenuButton:disabled { cursor: wait; }
-.TitleMenuButton:disabled:not(.is-preparing) .TitleFrame { filter: grayscale(1); }
+.TitleMenuButton:disabled:not(.state-preparing) .TitleFrame { filter: grayscale(1); }
 .TitleScreen :focus-visible { outline: 3px solid #fff5cf; outline-offset: 4px; }
 
 .TitleNotice {
@@ -141,7 +141,7 @@
 .TitleMetadata a { color: inherit; }
 
 @media (orientation: portrait) {
-    .TitleRoom { background-image: url('./title/room-tall.webp'); }
+    .TitleRoom { background-image: var(--title-room-image-tall); }
     .TitleHeader { padding: max(3.4rem, env(safe-area-inset-top)) 4.25rem .35rem; }
     .TitleSign { max-width: 13rem; }
     .TitleSettings { top: max(2.85rem, env(safe-area-inset-top)); }

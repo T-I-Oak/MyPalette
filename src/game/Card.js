@@ -85,7 +85,7 @@ export class Card extends MoveObject {
         panel.setAttribute('role', 'tabpanel');
         const labels = definition.steps.map((_, index) => 'Step ' + index);
         if (currentStep === 3) labels.push('Done');
-        tabs.classList.toggle('has-completion', currentStep === 3);
+        tabs.classList.toggle('state-has-completion', currentStep === 3);
         const buttons = labels.map((label, index) => {
             const tab = make('button', 'PaintingTab', label);
             tab.type = 'button';
