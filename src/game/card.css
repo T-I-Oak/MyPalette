@@ -4,7 +4,6 @@
     width: var(--painting-width);
     margin-inline: auto;
     position: relative;
-    perspective: 900px;
     transform: translate(var(--painting-x, 0), var(--painting-y, 0)) rotate(var(--painting-tilt, 0deg));
     --edge-depth: var(--painting-thickness);
     --edge-x: calc(var(--edge-depth) * sin(var(--painting-tilt, 0deg)));
@@ -26,17 +25,24 @@
 }
 .PaintingCard[data-grade="B"] { --painting-frame: linear-gradient(150deg, #f5f6f8, #a8aeb7 48%, #e7e9eb 84%); --painting-rim: #797e87; }
 .PaintingCard[data-grade="C"] { --painting-frame: linear-gradient(150deg, #f9e4a9, #c59b56 49%, #efcf88 83%); --painting-rim: #96743e; }
-.PaintingFaces { display: grid; transform-style: preserve-3d; transform: rotateY(var(--painting-flip, 0deg)); }
+.PaintingFaces { display: grid; }
 .PaintingFront, .PaintingBack {
     grid-area: 1 / 1;
     min-width: 0;
-    backface-visibility: hidden;
     border: 1px solid var(--painting-rim);
     border-radius: 12px;
     padding: 9px;
     box-shadow: var(--edge-x) var(--edge-y) 0 var(--painting-rim), 1px 6px 10px var(--ui-scrim);
 }
-.PaintingFront { background: var(--painting-frame); transform: translateZ(.75px); }
+.PaintingFront { background: var(--painting-frame); }
+.PaintingFaces > .PaintingBack { visibility: hidden; }
+.PaintingCard[data-scene-back="true"] .PaintingFaces > .PaintingFront { visibility: hidden; }
+.PaintingCard[data-scene-back="true"] .PaintingFaces > .PaintingBack { visibility: visible; }
+.PaintingCard.state-flipping { perspective: 900px; }
+.PaintingCard.state-flipping .PaintingFaces { transform-style: preserve-3d; transform: rotateY(var(--painting-flip)); }
+.PaintingCard.state-flipping .PaintingFaces > :is(.PaintingFront, .PaintingBack) { visibility: visible; backface-visibility: hidden; }
+.PaintingCard.state-flipping .PaintingFront { transform: translateZ(.75px); }
+.PaintingCard.state-flipping .PaintingBack { transform: rotateY(180deg) translateZ(.75px); }
 .PaintingCard[data-card-area="hand"] .PaintingFront { box-shadow: var(--edge-x) var(--edge-y) 0 var(--painting-rim); }
 .PaintingCard.state-achievable .PaintingFront { outline: 2px solid var(--ui-success-border); }
 .PaintingCard[data-card-area="hand"].state-achievable .PaintingFront::after {
@@ -59,7 +65,6 @@
     background: linear-gradient(140deg, #355e54, #193a37);
     border-color: currentColor;
     box-shadow: calc(-1 * var(--edge-x)) var(--edge-y) 0 currentColor, 1px 6px 10px var(--ui-scrim);
-    transform: rotateY(180deg) translateZ(.75px);
 }
 .PaintingBack::before { content: ''; position: absolute; inset: 9px; border: 1px solid currentColor; border-radius: 5px; }
 .PaintingBack svg { width: 72%; }

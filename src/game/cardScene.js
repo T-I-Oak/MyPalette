@@ -7,6 +7,7 @@ import { cardSceneSnapshot, locateSceneCards, scatteredPlacement, sceneCardPose 
 import { animateProgress } from './playAnimation.js';
 import { shippedCanvas } from './infoLayout.js';
 import './cardScene.css';
+import { applyCardFacePose } from './cardFacePose.js';
 
 function createShippedArtwork(id, wrapper, image) {
     const { faceWidth, faceHeight, thickness, perspective, angle, edgeWidth, projectedWidth } = shippedCanvas;
@@ -92,7 +93,7 @@ export function createCardScene(screen, play) {
             entry.component.element.dataset.cardArea = where.area;
             entry.component.element.classList.toggle('texture-ground-shadow', where.area === 'hand');
             const back = Math.cos(record.pose.flip * Math.PI / 180) < 0;
-            entry.component.element.dataset.sceneBack = String(back);
+            applyCardFacePose(entry.component.element, record.pose.flip);
             entry.wrapper.inert = busy || back;
             entry.component.element.querySelector('.PaintingFront').setAttribute('aria-hidden', String(back));
             entry.component.element.setAttribute('aria-label', back ? '裏向きのカード' : definitions[id].name + (entry.component.element.classList.contains('state-achievable') ? '・達成可能' : ''));
@@ -100,7 +101,6 @@ export function createCardScene(screen, play) {
             if (where.area === 'deck') entry.component.element.dataset.deckCardId = id; else delete entry.component.element.dataset.deckCardId;
             if (where.area === 'stock') entry.component.element.dataset.stockCardId = id; else delete entry.component.element.dataset.stockCardId;
             const faces = entry.component.element.querySelector('.PaintingFaces');
-            faces.style.setProperty('--painting-flip', `${record.pose.flip}deg`);
             faces.inert = where.area === 'shipped';
             entry.component.render({ scale: Math.max(.01, Math.hypot(record.pose.matrix[0], record.pose.matrix[1])) });
             entry.wrapper.dataset.motion = record.owner ?? '';
