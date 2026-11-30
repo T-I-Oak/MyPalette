@@ -38,7 +38,7 @@ export class DiceScene {
         this.fieldLight = light;
         Object.assign(light.shadow.camera, { left: -15, right: 15, top: 12, bottom: -12 });
         light.shadow.mapSize.set(1024, 1024); light.shadow.normalBias = .04; this.scene.add(light);
-        const texture=new THREE.TextureLoader().load(`${import.meta.env.BASE_URL}assets/field/palette.png`);
+        const texture=new THREE.TextureLoader().load(`${import.meta.env.BASE_URL}assets/backgrounds/palette.png`);
         texture.colorSpace=THREE.SRGBColorSpace;
         const floor = new THREE.Mesh(new THREE.PlaneGeometry(FIELD_WIDTH,FIELD_DEPTH),
             new THREE.MeshBasicMaterial({map:texture,transparent:true,depthWrite:false}));

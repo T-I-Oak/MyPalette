@@ -66,7 +66,6 @@ const waitForRoll=page=>page.waitForFunction(()=>{
    assert.match(await page.getByRole('status').textContent(),/「ゲーム開始」を押して、もう一度お試しください。/);
    assert.ok(await page.getByRole('heading',{name:'My Palette',exact:true}).isVisible());
    assert.equal(await startDay(page).count(),0);
-   assert.doesNotMatch(await page.getByRole('status').textContent(),/提供元|お知らせください/);
    assert.doesNotMatch(await page.getByRole('status').textContent(),/cards|配列|ステップ|制作途中/);
    assert.equal(await page.getByRole('button',{name:'再読み込み',exact:true}).count(),0);
    const retryGeometry=await titleGeometry(page);

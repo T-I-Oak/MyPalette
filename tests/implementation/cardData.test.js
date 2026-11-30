@@ -96,7 +96,7 @@ test('追加直後の未設定効果を保存・復元でき、種類を変え�
     assert.ok(validateDocument(data).length);
 });
 
-test('提供メタ情報と各グレード15枚を初期表示用データに持つ', () => {
+test('メタ情報と各グレード15枚を初期表示用データに持つ', () => {
     const { cards } = createDocument();
     for (const grade of ['A', 'B', 'C']) assert.equal(cards.filter(c => c.id[0] === grade).length, 15);
     const attributes = id => {
