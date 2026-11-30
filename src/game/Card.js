@@ -3,6 +3,7 @@ import { drawPaintingIcons, paintingIcons, releasePaintingIcons } from '../cardI
 import { goalGroups } from '../goalGroups.js';
 import { cardMessages } from './cardMessages.js';
 import { paintingBlock } from './paintingBlock.js';
+import { artworkLayers, artworkMask } from './paintingArtwork.js';
 import './card.css';
 
 const make = (tag, className, text) => {
@@ -70,8 +71,11 @@ export class Card extends MoveObject {
             }
         });
         const art = make('div', 'PaintingArtwork');
-        if (currentStep > 0) art.append(artwork(this.id, currentStep, definition.name));
-        if (currentStep < 3) art.append(artwork(this.id, currentStep + 1, currentStep === 0 ? definition.name : ''));
+        art.style.setProperty('--painting-mask', artworkMask.css);
+        for (const layer of artworkLayers(currentStep)) {
+            const image = artwork(this.id, layer.step, layer.step === currentStep || currentStep === 0 ? definition.name : '');
+            image.classList.toggle('state-masked', layer.masked); art.append(image);
+        }
         art.classList.toggle('state-incomplete', currentStep < 3);
 
         const tabs = make('div', 'PaintingTabs');

@@ -44,6 +44,46 @@ fs.mkdirSync(directory, { recursive: true });
         await page.evaluate(() => { reviewPresentation.cards.adopt(review.session.game.state); reviewPresentation.cards.update(); });
         assert.equal(await page.getByRole('img', { name: '名声 17', exact: true }).count(), 1);
         assert.equal(await page.getByRole('img', { name: '信用 4', exact: true }).count(), 1);
+        // Requirement 01 §4-1: verify the normal screen, separately from engine values.
+        assert.match(await page.locator('.InfoDay').textContent(), /Day\s*1/);
+        await page.getByRole('img', { name: 'チラシ 完成済み 2枚、作成中 1枚、未作成 0枚', exact: true }).waitFor();
+        await page.getByRole('img', { name: 'リロール権 1個', exact: true }).waitFor();
+        const visibleCounts = await page.evaluate(() => {
+            const s = review.session.game.state;
+            return ['deck', 'discard'].map(id => ({ id, expected: s[id].length,
+                actual: reviewScreen.areas.get(id).fixedLayer.querySelector('.LayoutAreaName').textContent }));
+        });
+        for (const count of visibleCounts) assert.equal(count.actual, `${count.id === 'deck' ? 'デッキ' : '捨て札'} ${count.expected}枚`);
+        const stocks = await page.evaluate(() => Object.entries(review.session.game.state.stocks).map(([grade, cards]) => ({ grade, count: cards.length })));
+        for (const stock of stocks) assert.equal(await page.locator(`[data-stock-grade="${stock.grade}"] h3`).textContent(), `グレード${stock.grade} ${stock.count}枚`);
+        const publicCards = await page.evaluate(() => {
+            const g = review.session.game, s = g.state;
+            return [...s.hand, ...Object.values(s.public).filter(Boolean).map(id => s.stocks[id[0]][0])]
+                .map(card => ({ ...card, name: g.definitions[card.id].name }));
+        });
+        for (const card of publicCards) {
+            const node = page.locator(`[data-scene-card="${card.id}"]`);
+            assert.equal(await node.locator('.PaintingTitle').textContent(), card.name);
+            await node.locator('.PaintingName').click({ force: true }); await detail.waitFor();
+            assert.equal(await detail.locator('.PaintingTitle').textContent(), card.name);
+            assert.equal(await detail.locator('.PaintingTab[aria-current="step"]').textContent(), `Step ${card.step}`);
+            for (const step of [0, 1, 2]) {
+                await detail.getByRole('tab', { name: `Step ${step}`, exact: true }).click();
+                assert.equal(await detail.locator('.PaintingPanel').getAttribute('aria-label'), `Step ${step}`);
+                assert.equal(await detail.locator('.PaintingBlock').count(), 3);
+            }
+            await detail.getByRole('button', { name: '閉じる', exact: true }).click();
+        }
+        const privateFaces = await page.evaluate(() => {
+            const s = review.session.game.state;
+            const hidden = [...s.deck, ...Object.values(s.stocks).flat().filter(card => s.public[card.id[0]] !== card.id)];
+            return hidden.filter(card => {
+                const node = document.querySelector(`[data-scene-card="${card.id}"]`), front = node.querySelector('.PaintingFront');
+                return node.dataset.sceneBack !== 'true' || !node.parentElement.inert ||
+                    front.getAttribute('aria-hidden') !== 'true' || getComputedStyle(front).backfaceVisibility !== 'hidden';
+            }).map(card => card.id);
+        });
+        assert.deepEqual(privateFaces, [], 'unrevealed deck/stock card information is not exposed');
         const shipped = page.locator(`[data-scene-card="${shippedId}"]`);
         assert.equal(await shipped.locator('.SceneShippedArtwork').getAttribute('src'), `/MyPalette/assets/paintings/${shippedId}-3.png`);
         await shipped.click(); await detail.waitFor();
@@ -97,7 +137,7 @@ fs.mkdirSync(directory, { recursive: true });
         assert.deepEqual(errors, []);
         fs.writeFileSync(`${directory}/information-capture.json`, JSON.stringify({ version, browser: browser.version(), base,
             fixture: 'diceListReviewFixture: page-only empty effects/brush goals; one card played; hand card assigned step3/shipped; fame17/credit4/flyers2/progress1',
-            viewports: ['1200x900 fixed1 reduce A', '390x844 fixed0.7 reduce B'], shippedId, availability, works, errors }, null, 2) + '\n');
+            viewports: ['1200x900 fixed1 reduce A', '390x844 fixed0.7 reduce B'], shippedId, visibleCounts, stocks, publicCards, privateFaces, availability, works, errors }, null, 2) + '\n');
         console.log('PASS: field/current-vs-inspected steps/read-only state/shipped detail/finished art/fame/credit/A-B detail; availability after consume/reuse/current/face/remove/add');
     } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

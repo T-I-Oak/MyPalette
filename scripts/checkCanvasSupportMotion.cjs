@@ -80,6 +80,21 @@ fs.mkdirSync(directory, { recursive: true });
             await page.getByRole('button', { name: '選択ダイスで達成', exact: true }).first().click({ force: true });
             for (const stage of ['before', 'after']) {
                 await page.waitForFunction(stage => window.supportStage === stage, stage, { timeout: 30000 });
+                const texture = await page.evaluate(async ({ id, step, stage }) => {
+                    const easel = supportEasels.find(e => e.getObjectByName('painting-canvas'));
+                    const body = easel.getObjectByName('painting-canvas').children[0];
+                    const image = body.material[4].map.image;
+                    const shownStep = stage === 'before' ? step : step + 1;
+                    const { paintingPreview } = await import('./src/game/easel/paintingPreview.js');
+                    const expected = await paintingPreview(id, shownStep), context = expected.getContext('2d');
+                    const actual = image.getContext('2d').getImageData(0, 0, image.width, image.height).data;
+                    const reference = context.getImageData(0, 0, 1536, 1024).data;
+                    return { width: image.width, height: image.height, samePixels: actual.length === reference.length && actual.every((v, i) => v === reference[i]),
+                        geometry: [body.geometry.parameters.width, body.geometry.parameters.height] };
+                }, { id: target.id, step, stage });
+                assert.deepEqual([texture.width, texture.height], [1536, 1024], 'texture keeps artwork dimensions');
+                assert.equal(texture.samePixels, true, 'complete texture matches the source without shrinking the picture');
+                assert.ok(Math.abs(texture.geometry[0] - 1.3) < 1e-8 && Math.abs(texture.geometry[1] - 1.3 * 1024 / 1536) < 1e-8);
                 await page.screenshot({ path: `${directory}/support-${layout}-step${step}-${stage}.png` });
                 if (stage === 'after') {
                     await page.setViewportSize(layout === 'A' ? { width: 1000, height: 720 } : { width: 430, height: 932 });
