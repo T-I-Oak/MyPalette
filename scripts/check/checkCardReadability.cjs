@@ -41,7 +41,7 @@ function observe(){
    if(a.visibility!==(isBack?'hidden':'visible')||b.visibility!==(isBack?'visible':'hidden'))probe.failures.push('face:'+motion);
   }
   for(const part of node.querySelectorAll('.PaintingFront,.PaintingSheet,.PaintingArtwork,.PaintingTab,.PaintingBlock')){
-   if(getComputedStyle(part).borderLeftWidth!=='2px')probe.failures.push('border:'+part.className);
+   if(getComputedStyle(part).borderLeftWidth!=='1px')probe.failures.push('border:'+part.className);
   }
  }
  probe.samples++;requestAnimationFrame(observe);
