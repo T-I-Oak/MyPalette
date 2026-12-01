@@ -119,3 +119,13 @@
 - 試行02のcardScene.js変更と専用回帰テストを取り消した。`git diff 5bb93c3 -- src/game/cardScene.js tests/implementation/game/cardScene.test.js`が空であり、比較前の内容へ復元されたことを確認。追加策を重ねていない。静止時のカード内部平面化・反転途中3D・共通1px枠線は維持する。
 - 表示で復元版を識別できるようv0.52.3へ更新。全312テスト、npm.cmd run build、git diff --checkが成功。
 - Windows WebKit・Edgeの成功をSafari実機の画像表示・枠線品質の保証とは扱わない。画像非表示の内部原因は未特定で、今回の復元による実機表示の回復も公開後に区別して確認する。
+- 復元版コミットddcb3b9c6366b5dbae40e73a85855494a62c1338を開発ブランチへpushし、リモートID一致を確認。配置Actions46642086652・Pages配信46642193912が成功（gh-pages: a2d2cf4d32e0ea26cdbcb09dbc1fe7151d83c067）。共通workflow・checkoutは528c2ed940a4cf16b30afa9ffd53e1eb2369c4c9、配置先previewを確認。
+- 公開先でEdge 158.0.4370.33、1133×687・DPR2・reduceによりv0.52.3を確認。45枚のmatrix3d出力、手札4枚の画像読込（complete・naturalWidth>0）、画面上の絵の表示を確認。pageerrorなし。正式版index・素材6URLのSHA-256一致。Safari実機での絵の復旧はオーナー確認待ち。
+
+### 試行03：共通CSS枠線を2pxにする v0.52.4
+
+- 追加観察：オーナーより裏面中央のSVGの円も途切れるとの回答。CSS borderに限定した原因とは扱わない。
+- 合意：「borderの太さを太くして見ましょうか」。card.cssのborder・border-top・border-inline-endを共通1pxから2pxへ変更。表裏・場札・参照表示・詳細を共通化し、SVG stroke・影・ORの装飾線・行列・画像処理は変更しない。
+- タブと内容欄の境界の重なり幅は枠線に合わせ-2pxへ変更。既存の指定寸法・文字サイズ・配置計算は維持するが、枠線増加によって内容に使える領域は狭くなる。描画方式そのものを変更する試行ではない。
+- v0.52.4で全312テスト、本番ビルド、差分チェック成功。Edge 158.0.4370.33、A 1200×800／B 800×1200、固定倍率1・通常設定でcheckCardReadability.cjsが成功。2pxの適用済みCSS、ドロー・ストック公開・返却時の反転と平面復帰、詳細Step 1、リサイズを確認。画面のカード・画像・タブの欠落がないことを目視。Safari実機での改善は未判定。
+- 不採用の場合、試行03のcard.css変更とcheckCardReadability.cjsの期待値変更だけを戻し、差分確認後に次策へ進む。試行02の取り消しは維持している。
