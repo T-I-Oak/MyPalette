@@ -86,7 +86,13 @@ export function createCardScene(screen, play) {
                 else entry.artwork.style.removeProperty('--shipment-progress');
                 if (entry.artwork.parentNode !== entry.component.element) entry.component.element.append(entry.artwork);
             }
-            entry.wrapper.style.transform = `matrix3d(${Array.from(record.pose.matrix).join(',')})`;
+            const matrix = record.pose.matrix;
+            const flat = record.pose.flip % 180 === 0
+                && [2, 3, 6, 7, 8, 9, 11, 14].every(index => matrix[index] === 0)
+                && matrix[10] === 1 && matrix[15] === 1;
+            entry.wrapper.style.transform = flat
+                ? `matrix(${[matrix[0], matrix[1], matrix[4], matrix[5], matrix[12], matrix[13]].join(',')})`
+                : `matrix3d(${Array.from(matrix).join(',')})`;
             entry.wrapper.style.zIndex = String(record.pose.z);
             entry.wrapper.style.opacity = String(record.opacity);
             entry.wrapper.style.pointerEvents = !busy && where.area !== 'deck' && record.pose.flip % 360 === 0 ? 'auto' : 'none';

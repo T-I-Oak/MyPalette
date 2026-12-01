@@ -43,6 +43,19 @@ async function setup(t) {
         pendingFrames: () => frames.size };
 }
 
+test('平面姿勢は位置・倍率・傾きを保持するmatrix、反転途中と射影はmatrix3dで出力する', async t => {
+    const x = await setup(t), record = x.scene.model.get('A02'), wrapper = x.wrapper('A02');
+    record.pose.matrix = [.4, .02, 0, 0, -.02, .4, 0, 0, 0, 0, 1, 0, 12.25, 34.75, 0, 1];
+    for (const flip of [0, 180]) {
+        record.pose.flip = flip; x.scene.busy = false;
+        assert.equal(wrapper.style.transform, 'matrix(0.4,0.02,-0.02,0.4,12.25,34.75)');
+    }
+    record.pose.flip = 90; x.scene.busy = false;
+    assert.equal(wrapper.style.transform, `matrix3d(${record.pose.matrix.join(',')})`);
+    record.pose.flip = 0; record.pose.matrix[3] = .001; x.scene.busy = false;
+    assert.equal(wrapper.style.transform, `matrix3d(${record.pose.matrix.join(',')})`);
+});
+
 test('カード個体を保持して所属・表示層・到着状態を接続する', async t => {
     const x = await setup(t), component = x.scene.component('A03'), wrapper = x.wrapper('A03');
     assert.equal(wrapper.parentNode.classList.contains('panel'), true);
