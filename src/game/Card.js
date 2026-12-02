@@ -5,6 +5,7 @@ import { cardMessages } from './cardMessages.js';
 import { paintingBlock } from './paintingBlock.js';
 import { artworkLayers, artworkMask } from './paintingArtwork.js';
 import './card.css';
+import { applyCardFacePose } from './cardFacePose.js';
 
 const make = (tag, className, text) => {
     const node = document.createElement(tag); if (tag === 'button') node.tabIndex = -1;
@@ -173,6 +174,6 @@ export class Card extends MoveObject {
         const start = fromBack ? 180 : 0;
         const turns = fromBack === toBack ? 0 : 180;
         const angle = start + turns * (phase === 'cancelled' ? 0 : progress);
-        faces.style.setProperty('--painting-flip', angle + 'deg');
+        applyCardFacePose(this.element, angle);
     }
 }
