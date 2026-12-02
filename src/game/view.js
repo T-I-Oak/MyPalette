@@ -2,6 +2,7 @@ import { createGameSession } from './session.js';
 import { FLYER_PROGRESS_PER_FLYER } from './engine.js';
 import { mountRerollControl } from './rerollControl.js';
 import { createDayStartFlow } from './dayStartFlow.js';
+import { isDiceEffectSelection, canSelectEffectDie, canConfirmDiceEffect } from './diceEffectSelection.js';
 import { matchingDice } from './goals.js';
 import { endDayAttention } from './endDayAttention.js';
 import { displayLabel } from '../effectCatalog.js';
@@ -306,7 +307,10 @@ export function mountGame(root, settings, presentation = null, onFinished = null
             return canPlay && !moving && s.rerolls > 0 && unusedDice.length > 0 &&
                 (selectedCount === 0 || selectedCount === unusedDice.length);
         };
-        const selectingReroll = Boolean(presentation && s.pending?.kind === 'dice' && s.pending.effectType === 'reroll');
+        const diceEffectRequest = presentation && isDiceEffectSelection(s.pending) ? s.pending : null;
+        const selectingDiceEffect = Boolean(diceEffectRequest);
+        const canConfirmEffect = () => !disposed && !moving && !s.rollRequest && s.pending === diceEffectRequest &&
+            canConfirmDiceEffect(diceEffectRequest, selected, s.dice);
         const selectingReturn = Boolean(presentation && s.pending?.kind === 'handReturn');
         const visibleDice = s.phase === 'betweenDays' ? s.dayEndDice : s.dice;
         const diceSection = section(`画材ダイス ${visibleDice.length}個${s.phase === 'betweenDays' ? '（仕事終了時）' : ''}`, workspace, 'GameDicePane'), diceList = el('div', undefined, 'GameGrid');
@@ -423,7 +427,7 @@ export function mountGame(root, settings, presentation = null, onFinished = null
         updateAchievements();
         const selectingStock = Boolean(presentation && s.pending?.kind === 'stock');
         const selectingCandidates = Boolean(presentation && s.pending?.kind === 'candidates');
-        if (s.pending && !selectingCandidates && !selectingReroll && !selectingStock && !selectingReturn) selectionPanel(s.pending);
+        if (s.pending && !selectingCandidates && !selectingDiceEffect && !selectingStock && !selectingReturn) selectionPanel(s.pending);
         presentation?.present(scroll, s, {
             waiting: moving,
             inspectCard(id, source) {
@@ -440,10 +444,9 @@ export function mountGame(root, settings, presentation = null, onFinished = null
             stockSelection: selectingStock && !moving,
             handReturnSelection: selectingReturn && !moving,
             cardActions: id => cardActions.forCard(id),
-            rerollSelection: selectingReroll,
-            canConfirmReroll: () => !disposed && !moving && selectingReroll && selected.size >= s.pending.min &&
-                selected.size <= s.pending.max && [...selected].every(id => s.pending.options.some(option => option.id === id)),
-            confirmReroll: () => act(() => game.choose([...selected])),
+            diceEffectSelection: diceEffectRequest,
+            canConfirmDiceEffect: canConfirmEffect,
+            confirmDiceEffect: () => { if (canConfirmEffect()) act(() => game.choose([...selected])); },
             canStartRoll: () => !disposed && !moving && s.rollRequest?.status === 'ready',
             canChangeAll,
             canChangeOne: () => canPlay && !moving && s.rerolls > 0 && selected.size === 1 && s.dice.some(die => selected.has(die.id) && !die.used),
@@ -451,7 +454,7 @@ export function mountGame(root, settings, presentation = null, onFinished = null
             changeOne: () => { if (selected.size === 1) rerollControl.request([...selected][0]); },
             toggleDie: id => {
                 const die = s.dice.find(die => die.id === id);
-                const allowed = canPlay || (selectingReroll && s.pending.options.some(option => option.id === id));
+                const allowed = canPlay || (s.pending === diceEffectRequest && canSelectEffectDie(diceEffectRequest, die));
                 if (!disposed && !moving && allowed && die && !die.used && Number.isInteger(die.current)) {
                     if (selected.has(id)) selected.delete(id); else selected.add(id);
                     updateAchievements();
@@ -460,7 +463,6 @@ export function mountGame(root, settings, presentation = null, onFinished = null
             },
             beginRoll: id => act(() => game.beginRoll(id)),
             completeRoll: (id, results) => { if (!disposed) act(() => game.completeRoll(id, results)); },
-            failRoll: id => { if (!disposed) act(() => game.failRoll(id)); },
         });
         if (presentation) root.append(scroll);
         for (const node of scope.querySelectorAll('[data-pane]')) {

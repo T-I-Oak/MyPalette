@@ -2,8 +2,10 @@ import { DiceGroup } from '../dice/DiceGroup.js';
 import { DiceScene } from '../dice/DiceScene.js';
 import { loadResultGraphics } from '../dice/resultGraphics.js';
 import { syncPaletteSnapshot } from './paletteSnapshot.js';
-import { rerollTicketCanvas, controlIconElement } from '../icons/render.js';
+import { rerollTicketCanvas, controlIconElement, goalIconCanvas } from '../icons/render.js';
 import {paletteSizeForScale} from '../dice/paletteLayout.js';
+import { specialIconCanvas } from '../dice/icons.js';
+import { displayLabel } from '../effectCatalog.js';
 import { createDiceList } from './diceList.js';
 import '../dice/layout.css';
 import '../dice/states.css';
@@ -47,7 +49,7 @@ export function createPalettePresentation(area, host, relayout, resultGraphics) 
         scene?.setSelected(ids); list.select(ids); updateActions();
     }
     let pendingSearch = null;
-    let rollScheduled = false, failedRequest = null;
+    let rollScheduled = false;
     const held = new Set();
     const creditMaterials = new Set();
     const notice = document.createElement('div'); notice.className = 'PaletteNotice Surface texture-floating';
@@ -59,16 +61,32 @@ export function createPalettePresentation(area, host, relayout, resultGraphics) 
     retry.addEventListener('click', initialize);
     function updateActions() {
         controls.replaceChildren(rerolls);
-        if (!request && actions.rerollSelection) {
+        if (!request && actions.diceEffectSelection) {
             const button = document.createElement('button'); button.type = 'button'; button.tabIndex = -1;
-            button.className = 'Button texture-raised state-attention'; button.textContent = '選択して画材を更新する';
-            button.disabled = !actions.canConfirmReroll(); button.dataset.gameAction = '';
-            button.addEventListener('click', actions.confirmReroll); controls.append(button); return;
+            button.className = 'Button PaletteEffectConfirm texture-raised state-attention';
+            const selection = actions.diceEffectSelection;
+            const count = selection.effectType === 'reroll' ? '1個以上' : `${selection.min}個`;
+            const prefix = `${count}選択して`;
+            if (selection.effectType === 'reroll' || selection.effectType === 'useDie') {
+                button.textContent = prefix + (selection.effectType === 'reroll' ? 'リロールする' : '使用済みにする');
+                button.setAttribute('aria-label', button.textContent);
+            } else {
+                const effect = selection.effect;
+                const target = effect.color ?? effect.material ?? effect.face;
+                const icon = effect.type === 'changeSpecialFace' ? specialIconCanvas(effect.face, 32)
+                    : goalIconCanvas(effect.type === 'changeColor' ? {color: effect.color} : {material: effect.material}, 32);
+                icon.setAttribute('aria-hidden', 'true');
+                button.append(`${prefix}面を`, icon, 'に変更する');
+                button.setAttribute('aria-label', `${prefix}面を${displayLabel(target)}に変更する`);
+            }
+            button.title = `${selection.title}：${count}を選択`;
+            button.disabled = !actions.canConfirmDiceEffect(); button.dataset.gameAction = '';
+            button.addEventListener('click', actions.confirmDiceEffect); controls.append(button); return;
         }
         {
             for (const [text, enabled, handler] of [
                 ['すべてリロール', actions.canChangeAll(), actions.changeAll],
-                ['1つリロール', actions.canChangeOne(), actions.changeOne],
+                ['1個リロール', actions.canChangeOne(), actions.changeOne],
             ]) {
                 const button = document.createElement('button'); button.type = 'button'; button.tabIndex = -1;
                 button.className = 'Button texture-raised';
@@ -80,12 +98,7 @@ export function createPalettePresentation(area, host, relayout, resultGraphics) 
             }
             if (!request) return;
         }
-        if (failedRequest === request.id) {
-            const retryRoll = document.createElement('button'); retryRoll.tabIndex = -1; retryRoll.type = 'button';
-            retryRoll.className = 'Button texture-raised'; retryRoll.textContent = 'ロールを再試行';
-            retryRoll.addEventListener('click', () => { failedRequest = null; updateActions(); });
-            controls.append(retryRoll);
-        } else if (!rollScheduled && group && request.status === 'ready' && actions.canStartRoll() && !group.dice.some(die => die.readyMotion)) {
+        if (!rollScheduled && group && request.status === 'ready' && actions.canStartRoll() && !group.dice.some(die => die.readyMotion)) {
             rollScheduled = true;
             queueMicrotask(() => { rollScheduled = false; if (!disposed) performRoll(); });
         }
@@ -96,18 +109,10 @@ export function createPalettePresentation(area, host, relayout, resultGraphics) 
         const callbacks = actions;
         callbacks.beginRoll(id);
         notice.remove();
-        try {
-            const results = await activeGroup.roll(ids);
-            if (disposed || token !== generation) return;
-            if (results.some(result => result.status !== 'settled')) throw new Error('出目が確定しませんでした。もう一度お試しください。');
-            callbacks.completeRoll(id, results);
-        } catch (error) {
-            if (disposed || token !== generation) return;
-            noticeText.textContent = `ロールを完了できませんでした。${error.message}`;
-            viewport.append(notice);
-            failedRequest = id;
-            callbacks.failRoll(id);
-        }
+        const results = await activeGroup.roll(ids);
+        if (disposed || token !== generation) return;
+        if (results.some(result => result.status !== 'settled')) throw new Error('全対象の物理ロール結果が必要です。');
+        callbacks.completeRoll(id, results);
     }
 
     async function initialize() {
@@ -252,7 +257,6 @@ export function createPalettePresentation(area, host, relayout, resultGraphics) 
             held.clear();
             creditMaterials.clear();
             pendingSearch = null; searchNotice.hidden = true; searchNotice.replaceChildren();
-            failedRequest = null;
             generation++; scene?.dispose(); scene = null; group = null;
             snapshot = []; request = null; actions = null; viewport.replaceChildren(); controls.replaceChildren(); rerolls.hidden = true; started = false;
         },

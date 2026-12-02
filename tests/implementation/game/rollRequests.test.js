@@ -17,7 +17,6 @@ test('権利リロールは対象だけを待機させ、権利を一度消費�
     assert.equal(s.rerolls,0);assert.deepEqual(s.rollRequest.ids,[target.id]);
     assert.equal(target.current,null);assert.equal(other.current,2);
     assert.throws(()=>game.reroll());assert.throws(()=>game.endDay());
-    game.beginRoll(s.rollRequest.id);game.failRoll(s.rollRequest.id);
     assert.equal(s.rerolls,0);settle(game);assert.equal(s.rollRequest,null);
     s.rerolls=1;other.used=true;
     game.reroll();assert.deepEqual(s.rollRequest.ids,s.dice.filter(d=>!d.used).map(d=>d.id));settle(game);

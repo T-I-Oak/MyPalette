@@ -45,7 +45,7 @@ const base = process.argv[2] || 'http://127.0.0.1:3000/MyPalette/';
                 const expected = { reroll: 'dice', stock: 'stock', exchange: 'handReturn' }[mode];
                 assert.equal(await page.evaluate(() => window.toastReview.mounted.session.game.state.pending.kind), expected);
                 if (mode === 'reroll') {
-                    const confirm = page.getByRole('button', { name: '選択して画材を更新する', exact: true });
+                    const confirm = page.getByRole('button', { name: '1個以上選択してリロールする', exact: true });
                     assert.equal(await confirm.isDisabled(), true);
                     const die = await page.locator('.PaletteViewport .DiceResult:not([hidden])').first().boundingBox();
                     await page.mouse.click(die.x + die.width / 2, die.y + die.height / 2);

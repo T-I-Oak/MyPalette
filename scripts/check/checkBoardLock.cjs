@@ -54,7 +54,7 @@ const url = new URL('dev_board_lock_review.html', base).href;
                 await page.waitForFunction(() => boardLock.screen.panelState.progress === 0);
             }
             if (effect) {
-                const confirm = page.getByRole('button', { name: '選択して画材を更新する', exact: true });
+                const confirm = page.getByRole('button', { name: '1個以上選択してリロールする', exact: true });
                 await page.waitForFunction(() => !document.querySelector('.EffectNotice'));
                 const before = await page.evaluate(() => boardLock.mounted.session.game.state.rerolls);
                 const die = await page.evaluate(() => boardLock.mounted.session.game.state.pending.options[0].id);

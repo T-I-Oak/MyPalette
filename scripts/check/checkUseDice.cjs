@@ -6,6 +6,12 @@ const reviewUrl = new URL('tmp_use_dice_review.html', base).href;
     const browser = await chromium.launch({ channel: 'msedge', headless: true });
     try {
         const page = await browser.newPage({ viewport: { width: 1400, height: 900 } });
+        async function selectDice(count) {
+            const ids = await page.evaluate(count => useDiceReview.mounted.session.game.state.pending.options.slice(0,count).map(o=>o.id),count);
+            await page.locator('.DiceListOpen').click();
+            for(const id of ids)await page.locator('.DiceListRow[data-die-id="'+id+'"] .DiceListVisual').click();
+            await page.locator('.DiceListClose').click();
+        }
         await page.goto(new URL('dev.html#icons', base).href);
         await page.locator('.IconLab').waitFor();
         await page.evaluate(async () => {
@@ -31,18 +37,20 @@ const reviewUrl = new URL('tmp_use_dice_review.html', base).href;
             await page.goto(reviewUrl);
             const prepare = page.locator('#prepare');
             await prepare.waitFor();
-            await page.waitForFunction(() => !document.querySelector('#prepare').disabled, null, { timeout: 90000 });
+            await page.waitForFunction(() => !document.querySelector('#prepare').disabled, null, { timeout: 90000 }).catch(async error=>{
+                console.log(await page.locator('#diagnostic').textContent());throw error;
+            });
             await prepare.click();
             await page.locator('.HandFixedActions button').first().click();
-            const choice = page.locator('.GameChoice[open]'); await choice.waitFor();
-            assert.equal(await choice.locator('input').count(), 3);
+            const choice = page.locator('.PaletteEffectConfirm'); await choice.waitFor();
+            assert.equal(await page.locator('.GameChoice').count(), 0);
             for (const size of [{ width: 390, height: 844 }, { width: 1200, height: 800 }]) {
                 await page.setViewportSize(size);
                 await page.evaluate(() => window.useDiceReview.screen.setFixedScale(.75));
                 await choice.waitFor();
             }
-            await choice.locator('input').nth(0).check(); await choice.locator('input').nth(1).check();
-            await choice.getByRole('button', { name: '選択を確定', exact: true }).click();
+            await selectDice(2);
+            assert(await choice.isEnabled());await choice.evaluate(button=>button.click());
             await page.waitForFunction(() => !window.useDiceReview.mounted.session.game.task);
             const result = await page.evaluate(() => {
                 const r = window.useDiceReview, s = r.mounted.session.game.state;
@@ -77,14 +85,13 @@ const reviewUrl = new URL('tmp_use_dice_review.html', base).href;
                 await page.getByRole('button', { name: '選択ダイスで達成', exact: true }).click();
             }
             if (mode !== 'empty') {
-                const choice = page.locator('.GameChoice[open]'); await choice.waitFor();
-                assert.equal(await choice.locator('input').count(), mode === 'reward' ? 2 : 3);
-                await choice.locator('input').nth(0).check(); await choice.locator('input').nth(1).check();
-                await choice.getByRole('button', { name: '選択を確定', exact: true }).click();
+                const choice = page.locator('.PaletteEffectConfirm'); await choice.waitFor();
+                assert.equal(await page.locator('.GameChoice').count(), 0);
+                await selectDice(2);
+                assert(await choice.isEnabled());await choice.evaluate(button=>button.click());
                 if (mode === 'chain') {
-                    await choice.waitFor(); assert.equal(await choice.locator('input').count(), 1);
-                    await choice.locator('input').check();
-                    await choice.getByRole('button', { name: '選択を確定', exact: true }).click();
+                    await choice.waitFor(); await selectDice(1);
+                    assert(await choice.isEnabled());await choice.evaluate(button=>button.click());
                 }
             }
             await page.waitForFunction(() => !window.useDiceReview.mounted.session.game.task);

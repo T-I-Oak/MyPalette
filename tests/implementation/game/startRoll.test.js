@@ -28,11 +28,9 @@ test('ターン開始は空中待機し、開始ボタンと全物理結果の�
     assert.throws(() => game.completeStartRoll(id, settled));
 });
 
-test('失敗時は出目を偽装せず再試行し、翌日の予約効果はロール待機前に解決する', () => {
+test('翌日の予約効果はロール待機前に解決し、古いロール要求では開始しない', () => {
     const game = make(), s = game.state;
     const id = s.rollRequest.id;
-    game.beginStartRoll(id); game.failStartRoll(id);
-    assert.equal(s.rollRequest.status, 'ready');
     assert(s.dice.every(die => die.current === null));
     game.beginStartRoll(id); game.completeStartRoll(id, results(game));
     game.endDay();

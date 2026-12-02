@@ -8,6 +8,22 @@ const settings = JSON.parse(readFileSync(new URL('../../public/data/cards.json',
 const make = () => new Game(settings, () => .23);
 const effect = (game, item) => game.run(game.effects([item]));
 
+test('6.4–6.5 有効な確定面だけを対象にし、指定数不足と対象なしを処理する', () => {
+    for (const item of [{type:'changeColor',color:'red'},{type:'changeMaterial',material:'brush'},
+        {type:'changeSpecialFace',face:'fame1'},{type:'useDie',count:10},{type:'reroll'}]) {
+        const game=make(), dice=game.state.dice;
+        dice[1].used=true;dice[2].current=null;
+        effect(game,item);
+        assert.deepEqual(game.state.pending.effect,item);
+        assert.deepEqual(game.state.pending.options,[{id:dice[0].id}]);
+        assert.equal(game.state.pending.min,1);assert.equal(game.state.pending.max,1);
+        game.choose([dice[0].id]);
+        dice[0].used=true;
+        effect(game,item);
+        assert.equal(game.state.pending,null);assert.equal(game.task,null);
+    }
+});
+
 test('6.2 通常ダイスの全候補へ獲得効果の所持期間を渡し、選択後も維持する', () => {
     for (const lifetime of ['temporary', 'permanent']) {
         const game = make();

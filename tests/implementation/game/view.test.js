@@ -95,13 +95,15 @@ test('通知表示中も効果の選択待ちを表示し、確定後に後続�
     x.game.definitions[card.id].steps[0].playEffects = [{ type: 'changeColor', color: 'red' }, { type: 'drawCards', count: 1 }];
     x.handlers.cardActions(card.id)[0].run();
     assert.equal(s.pending.kind, 'dice');
-    assert.equal(x.root.querySelector('.GameChoice').open, true);
+    assert.equal(x.root.querySelector('.GameChoice'), null);
     assert.equal(x.root.querySelector('[data-game-end-day]').disabled, true);
-    const confirm = namedButton(x.root, '選択を確定'); assert.equal(confirm.disabled, true);
-    const input = x.root.querySelector('.GameChoice').querySelector('input'); input.checked = true; await input.emit('change');
-    assert.equal(confirm.disabled, false); await confirm.click();
+    assert.equal(x.handlers.canConfirmDiceEffect(), false);
+    const id = s.dice[0].id;
+    x.handlers.toggleDie(id);
+    assert.equal(x.handlers.canConfirmDiceEffect(), true);
+    x.handlers.confirmDiceEffect();
     assert.equal(s.pending, null); assert.equal(s.hand.length, 4);
-    const die = s.dice.find(die => die.id === input.value);
+    const die = s.dice.find(die => die.id === id);
     assert.equal(die.faces[die.current].color, 'red');
     assert.equal(x.root.querySelector('.GameChoice'), null);
     assert.equal(x.root.querySelector('[data-game-end-day]').disabled, false);
@@ -115,9 +117,9 @@ test('通知表示中もカード操作・選択・物理ロールへ進み、�
     const card = x.game.state.hand[0];
     x.game.definitions[card.id].steps[0].playEffects = [{ type: 'reroll' }];
     assert.equal(x.handlers.cardActions(card.id)[0].run(), true);
-    assert.equal(x.handlers.rerollSelection, true);
+    assert.equal(x.handlers.diceEffectSelection.effectType, 'reroll');
     x.handlers.toggleDie(x.game.state.dice[0].id);
-    x.handlers.confirmReroll();
+    x.handlers.confirmDiceEffect();
     assert.equal(x.handlers.canStartRoll(), true);
     const request = x.game.state.rollRequest;
     x.handlers.beginRoll(request.id);
@@ -148,7 +150,7 @@ test('演出完了をdispose後に受けても再描画・ロール確定・後�
     x.mounted.dispose(); const before = x.presentations.length;
     // A delayed presentation callback can arrive before its promise settles.
     animation.render(); animation.gate.resolve();
-    callbacks.completeRoll(-1, []); callbacks.failRoll(-1); await flushTasks();
+    callbacks.completeRoll(-1, []); await flushTasks();
     assert.equal(x.presentations.length, before);
     assert.equal(x.root.querySelector('.GameBoard'), null);
 });
@@ -279,4 +281,64 @@ test('通常ダイス候補は正式リストへ渡し、古い要求の二重�
     x.handlers.completeRoll(request.id,request.ids.map(id=>({id,status:'settled',index:2})));
     assert.equal(s.rollRequest,null);assert.equal(s.pending,null);
     assert(s.dice.slice(before).every(die=>die.current===2));
+});
+
+for (const effect of [{type:'changeColor',color:'red'}, {type:'changeMaterial',material:'brush'},
+    {type:'changeSpecialFace',face:'fame1'}, {type:'useDie',count:2}, {type:'reroll'}]) {
+    test(`ダイス効果 ${effect.type} の個数・対象・解除・連続選択と古い確定を検証する`, async t => {
+        const x = await setup(t); await x.ready();
+        const s = x.game.state, card = s.hand[0], ids = s.dice.map(die => die.id);
+        x.game.definitions[card.id].steps[0].playEffects = [effect, {type:'changeColor',color:'blue'}];
+        x.handlers.cardActions(card.id)[0].run();
+        assert.equal(x.root.querySelector('.GameChoice'), null);
+        assert.equal(x.handlers.canConfirmDiceEffect(), false);
+        const old = x.handlers;
+        const n = effect.type === 'useDie' ? 2 : 1;
+        for (const id of ids.slice(0,n)) x.handlers.toggleDie(id);
+        assert.equal(x.handlers.canConfirmDiceEffect(), true);
+        x.handlers.toggleDie(ids[n]);
+        assert.equal(x.handlers.canConfirmDiceEffect(), effect.type === 'reroll');
+        x.handlers.toggleDie(ids[n]);
+        x.handlers.toggleDie(ids[0]);
+        assert.equal(x.handlers.canConfirmDiceEffect(), n > 1 && effect.type === 'reroll');
+        x.handlers.toggleDie(ids[0]);
+        x.handlers.confirmDiceEffect();
+        if (effect.type === 'reroll') {
+            assert.equal(s.rollRequest.reason, 'effect');
+            assert.deepEqual(s.rollRequest.ids, [ids[0]]);
+            const request = s.rollRequest;
+            x.handlers.beginRoll(request.id);
+            x.handlers.completeRoll(request.id, request.ids.map(id => ({id,status:'settled',index:0})));
+        }
+        assert.equal(s.pending.effectType, 'changeColor');
+        assert.deepEqual(x.handlers.selectedDice, []);
+        assert.equal(x.handlers.canConfirmDiceEffect(), false);
+        const pending = s.pending;
+        old.confirmDiceEffect();
+        assert.equal(s.pending, pending);
+        if (effect.type === 'useDie') assert.deepEqual(x.handlers.toggleDie(ids[0]), []);
+        const valid = s.pending.options[0].id;
+        x.handlers.toggleDie(valid); x.handlers.confirmDiceEffect();
+        assert.equal(s.pending, null);
+        assert.equal(s.dice.find(d => d.id === valid).faces[0].color, 'blue');
+    });
+}
+
+test('演出中・破棄後の効果確定を拒否し、使用済みと未確定を選択しない', async t => {
+    const x = await setup(t); await x.ready();
+    const s = x.game.state, card = s.hand[0];
+    s.dice[1].used = true; s.dice[2].current = null;
+    x.game.definitions[card.id].steps[0].playEffects = [{type:'changeColor',color:'red'}];
+    x.animate(true); x.handlers.cardActions(card.id)[0].run();
+    assert.deepEqual(s.pending.options.map(o=>o.id),[s.dice[0].id]);
+    assert.equal(x.handlers.canConfirmDiceEffect(),false);
+    assert.deepEqual(x.handlers.toggleDie(s.dice[0].id),[]);
+    x.animations[0].gate.resolve(); await flushTasks();
+    assert.deepEqual(x.handlers.toggleDie(s.dice[1].id),[]);
+    assert.deepEqual(x.handlers.toggleDie(s.dice[2].id),[]);
+    x.handlers.toggleDie(s.dice[0].id);
+    assert.equal(x.handlers.canConfirmDiceEffect(),true);
+    const callbacks=x.handlers, pending=s.pending;
+    x.mounted.dispose(); callbacks.confirmDiceEffect();
+    assert.equal(s.pending,pending);
 });
