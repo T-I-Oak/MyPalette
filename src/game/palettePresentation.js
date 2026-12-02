@@ -16,6 +16,8 @@ export function createPalettePresentation(area, host, relayout, resultGraphics) 
     area.bottomRightOffset = { x: 0, y: 40 };
     const controls = document.createElement('div');
     controls.className = 'PaletteFixedActions';
+    controls.addEventListener('pointerdown', event => event.preventDefault(), { passive: false });
+    controls.addEventListener('contextmenu', event => event.preventDefault());
     area.fixedLayer.append(controls);
     const rerolls = document.createElement('div');
     rerolls.className = 'PaletteRerolls texture-text-outline'; rerolls.setAttribute('role', 'img'); rerolls.hidden = true;
@@ -79,7 +81,6 @@ export function createPalettePresentation(area, host, relayout, resultGraphics) 
                 button.append(`${prefix}面を`, icon, 'に変更する');
                 button.setAttribute('aria-label', `${prefix}面を${displayLabel(target)}に変更する`);
             }
-            button.title = `${selection.title}：${count}を選択`;
             button.disabled = !actions.canConfirmDiceEffect(); button.dataset.gameAction = '';
             button.addEventListener('click', actions.confirmDiceEffect); controls.append(button); return;
         }

@@ -39,6 +39,10 @@ fs.mkdirSync(output,{recursive:true});
             for(const type of ['changeColor','changeMaterial','changeSpecialFace','useDie','reroll']) {
                 await prepare(type);
                 assert.equal(await page.locator('.GameChoice').count(),0);
+                assert.equal(await confirm.getAttribute('title'),null);
+                assert.equal(await confirm.evaluate(node=>{
+                    const event=new MouseEvent('contextmenu',{bubbles:true,cancelable:true});node.dispatchEvent(event);return event.defaultPrevented;
+                }),true);
                 assert(await confirm.isDisabled());
                 const labels={changeColor:'1個選択して面を赤に変更する',changeMaterial:'1個選択して面を絵筆に変更する',
                     changeSpecialFace:'1個選択して面を名声値＋1に変更する',useDie:'2個選択して使用済みにする',reroll:'1個以上選択してリロールする'};

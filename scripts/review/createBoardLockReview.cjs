@@ -15,6 +15,7 @@ main.LayoutScreen{flex:1;min-height:0;height:0;width:100%}#diagnostic{overflow-w
 <p id="instruction"></p><p id="diagnostic"></p></aside>
 <main class="LayoutScreen"><button id="panel-toggle" class="PanelToggle" type="button"></button></main>
 <script type="module">
+import {initializeAppVersion} from './src/version.js'; initializeAppVersion();
 import {createLayoutScreen} from './src/ui/screenLayout/createLayoutScreen.js';
 import {createLayoutPresentation} from './src/game/layoutPresentation.js';
 import {mountGame} from './src/game/view.js';
