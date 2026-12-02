@@ -7,28 +7,44 @@ export function specialEffects(dice) {
         .map(die => ({ ...SPECIAL_FACE_EFFECTS[currentFace(die).special] }))
         .sort((a, b) => order[a.type] - order[b.type]);
 }
-function* select(game, kind, title, options, min = 1, max = min, effectType = null) {
+const isDiceAcquisition = effect => ['gainNormalDice', 'gainColorDice', 'gainMaterialDice'].includes(effect.type);
+
+function* select(game, kind, title, options, min = 1, max = min, effectType = null, metadata = {}) {
     if (!options.length) { game.log(`${title}：対象なし`); return []; }
     const ids = yield { kind, title, options, min: Math.min(min, options.length), max: Math.min(max, options.length),
-        ...(effectType ? { effectType } : {}) };
+        ...(effectType ? { effectType } : {}), ...metadata };
     return ids;
 }
-export function* acquire(game, effect) {
-    const gained = [];
-    for (let i = 0; i < effect.count; i++) {
-        if (effect.type === 'gainNormalDice') {
-            const candidates = normalCandidates(game.random);
-            const [id] = yield* select(game, 'candidates', `通常ダイス獲得 ${i + 1}/${effect.count}`, candidates.map((faces, index) => ({ id: String(index), faces, lifetime: effect.lifetime })));
-            const die = game.makeDie(candidates[Number(id)], effect.lifetime);
-            gained.push(die);
-            game.onCandidateAcquired?.(die.id);
-        } else gained.push(game.makeDie(specifiedFaces(effect), effect.lifetime));
+export function* acquire(game, effect, additional = []) {
+    const requested = [effect, ...additional], gained = [], acquisition = {};
+    const choices = requested.filter(item => item.type === 'gainNormalDice');
+    const effects = [...requested.filter(item => item.type !== 'gainNormalDice'), ...choices];
+    const acquisitionCount = choices.reduce((count,item) => count + item.count, 0);
+    let acquisitionIndex = 0;
+    for (const item of effects) {
+        game.log(`効果：${game.effectLabel(item)}`);
+        const effectDice = [];
+        for (let i = 0; i < item.count; i++) {
+            if (item.type === 'gainNormalDice') {
+                const candidates = normalCandidates(game.random);
+                acquisitionIndex++;
+                const [id] = yield* select(game, 'candidates', `通常ダイス獲得 ${acquisitionIndex}/${acquisitionCount}`,
+                    candidates.map((faces,index) => ({id:String(index),faces,lifetime:item.lifetime})),
+                    1, 1, null, {acquisition,acquisitionIndex,acquisitionCount});
+                const die = addDie(candidates[Number(id)], item.lifetime);
+                effectDice.push(die);
+                game.onCandidateAcquired?.(die.id);
+            } else effectDice.push(addDie(specifiedFaces(item), item.lifetime));
+        }
+        game.log(`ダイス獲得：${effectDice.map(die => die.id).join('、')}（${item.lifetime === 'temporary' ? '一時' : '永続'}）`);
     }
-    const includeInStartRoll = game.state.phase === 'start';
-    if (includeInStartRoll) for (const die of gained) die.current = null;
-    game.state.dice.push(...gained);
-    game.log(`ダイス獲得：${gained.map(die => die.id).join('、')}（${effect.lifetime === 'temporary' ? '一時' : '永続'}）`);
-    if (!includeInStartRoll) yield* game.rollDice(gained, 'acquire');
+    if (game.state.phase !== 'start') yield* game.rollDice(gained, 'acquire');
+    function addDie(faces, lifetime) {
+        const die = game.makeDie(faces, lifetime);
+        die.current = null;
+        game.state.dice.push(die); gained.push(die);
+        return die;
+    }
 }
 export function* stockCards(game, count, destination = 'discard') {
     for (let i = 0; i < count; i++) {
@@ -44,11 +60,18 @@ export function* stockCards(game, count, destination = 'discard') {
 }
 export function* resolveEffects(game, effects, noticeId) {
     const s = game.state;
+    const acquisitions = effects.filter(isDiceAcquisition);
+    let acquired = false;
     for (const effect of effects) {
+        if (isDiceAcquisition(effect)) {
+            if (!acquired) {
+                acquired = true;
+                yield* acquire(game, acquisitions[0], acquisitions.slice(1));
+            }
+            continue;
+        }
         game.log(`効果：${game.effectLabel(effect)}`);
-        if (['gainNormalDice', 'gainColorDice', 'gainMaterialDice'].includes(effect.type)) {
-            yield* acquire(game, effect);
-        } else if (effect.type === 'changeFame') s.fame += effect.amount;
+        if (effect.type === 'changeFame') s.fame += effect.amount;
         else if (effect.type === 'refreshDice') {
             for (const die of s.dice) die.used = false;
         }

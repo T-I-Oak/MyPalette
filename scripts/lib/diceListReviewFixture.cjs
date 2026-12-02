@@ -9,7 +9,7 @@ exports.diceListReviewFixture = () => {
     <body class="theme-atelier texture-layout GameBrowserSurface"><main class="LayoutScreen"><button tabindex="-1" id="toggle" class="PanelToggle"></button></main>
     <aside class="ReviewTools texture-paper" style="position:fixed;top:0;left:0;z-index:85;font:14px system-ui;max-width:75%">
     <span id="version"></span><button id="width">A/B幅切替</button><button id="scale">固定倍率切替</button>
-    <button id="section-frame" aria-pressed="false">セクション枠切替</button>
+    <button id="section-frame" aria-pressed="true">セクション枠切替</button>
     <button id="many">30個</button><button id="mixed">面・状態変更</button><button id="empty">0個</button><button id="restart">最初から確認</button>
     </aside><script type="module">
     import {createLayoutScreen} from './src/ui/screenLayout/createLayoutScreen.js';

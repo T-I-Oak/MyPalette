@@ -422,7 +422,8 @@ export function mountGame(root, settings, presentation = null, onFinished = null
         }
         updateAchievements();
         const selectingStock = Boolean(presentation && s.pending?.kind === 'stock');
-        if (s.pending && !selectingReroll && !selectingStock && !selectingReturn) selectionPanel(s.pending);
+        const selectingCandidates = Boolean(presentation && s.pending?.kind === 'candidates');
+        if (s.pending && !selectingCandidates && !selectingReroll && !selectingStock && !selectingReturn) selectionPanel(s.pending);
         presentation?.present(scroll, s, {
             waiting: moving,
             inspectCard(id, source) {
@@ -430,6 +431,10 @@ export function mountGame(root, settings, presentation = null, onFinished = null
                 const card = all.find(item => item.id === id);
                 const area = cardLocations(s).get(id);
                 openCardDetail(card, area, source);
+            },
+            candidateRequest: selectingCandidates ? s.pending : null,
+            acquireCandidate: (request, id) => {
+                if (!disposed && !moving && game.state.pending === request) act(() => game.choose([id]));
             },
             selectedDice: [...selected],
             stockSelection: selectingStock && !moving,

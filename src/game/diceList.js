@@ -1,3 +1,4 @@
+import { DiceAcquisitionState } from './diceAcquisitionState.js';
 import { faceCanvas } from '../dice/icons.js';
 import { SPECIAL_FACE_EFFECTS, displayLabel } from '../effectCatalog.js';
 import { cardMessages } from './cardMessages.js';
@@ -20,7 +21,8 @@ function faceExplanation(face) {
         : text.describeGoal(face);
 }
 export function createDiceList(host, toggleDie, onVisibilityChange = () => {}) {
-    const state = new DiceListState(), rows = new Map();
+    const state = new DiceListState(), acquisition = new DiceAcquisitionState(), rows = new Map();
+    let acquireCandidate, canAcquire = false, renderedRequest = null;
     const panel = document.createElement('section');
     panel.className = 'DiceList texture-tinted'; panel.hidden = true;
     panel.setAttribute('role','dialog'); panel.setAttribute('aria-label','ダイスリスト');
@@ -30,11 +32,15 @@ export function createDiceList(host, toggleDie, onVisibilityChange = () => {}) {
     close.append(controlIconElement('close'));
     heading.append(title,close);
     const scroll = document.createElement('div'); scroll.className = 'DiceListScroll';
-    const section = document.createElement('section'); section.className = 'DiceListSection FramedSection texture-frame texture-divided';
-    section.setAttribute('aria-label','所持ダイス'); scroll.append(section);
+    const section = document.createElement('section'); section.className = 'DiceListSection FramedSection texture-frame texture-divided state-framed';
+    section.setAttribute('aria-label','所持ダイス');
+    const content = document.createElement('div'); content.className = 'DiceListSections';
+    const candidates = document.createElement('section');
+    candidates.className = 'DiceListCandidates FramedSection texture-frame texture-divided state-framed'; candidates.hidden = true;
+    content.append(candidates,section); scroll.append(content);
     const scrollArea=document.createElement('div');scrollArea.className='DiceListScrollArea';
     scrollArea.append(scroll);panel.append(heading,scrollArea);host.append(panel);
-    const scrollBar=createScrollBar(scroll,section,{trackTexture:'texture-recessed',thumbTexture:'texture-painted'});
+    const scrollBar=createScrollBar(scroll,content,{trackTexture:'texture-recessed',thumbTexture:'texture-painted'});
     scrollArea.append(scrollBar.element);
     const handles = ['n','e','s','w','ne','se','sw','nw'].map(direction => {
         const handle = document.createElement('div'); handle.className = `DiceListResize ${direction}`;
@@ -73,7 +79,7 @@ export function createDiceList(host, toggleDie, onVisibilityChange = () => {}) {
         panel.style.width=`${width/scale}px`;
         // Only the dice content follows the available width; window controls keep their fixed scale.
         const contentWidth=Math.max(1,scroll.clientWidth);
-        section.style.width='428px'; section.style.zoom=String(contentWidth/428);
+        content.style.width='428px'; content.style.zoom=String(contentWidth/428);
         panel.style.height=size ? `${Math.min(maxHeight,Math.max(140*scale,size.height))/scale}px` : 'auto';
         panel.style.maxHeight=`${(size ? maxHeight : Math.min(maxHeight,540*scale,innerHeight*.6))/scale}px`;
         const rect = panel.getBoundingClientRect();
@@ -81,7 +87,53 @@ export function createDiceList(host, toggleDie, onVisibilityChange = () => {}) {
         panel.style.left = `${position.x}px`; panel.style.top = `${position.y}px`;
         scrollBar.refresh();
     }
+    function faceElements(die) {
+        const faces = document.createElement('div'); faces.className = 'DiceListFaces';
+        die.faces.forEach((face,index) => {
+            const target = button(`面${index+1}：${faceExplanation(face)}`,'DiceListFace texture-paper-muted texture-glow');
+            target.dataset.faceIndex = index;
+            target.classList.toggle('state-current',die.current === index);
+            if (die.current === index) target.setAttribute('aria-current','true');
+            const icon = faceCanvas(face,die.lifetime,96); icon.setAttribute('aria-hidden','true'); target.append(icon);
+            icon.classList.toggle('texture-grayscale',Boolean(die.used));
+            bindDieFaceDescription(target,face); faces.append(target);
+        });
+        return faces;
+    }
+    function highlight(node, die) {
+        const matches = state.matches(die);
+        node.querySelectorAll('.DiceListFace').forEach((face,index) => face.classList.toggle('state-match',matches.includes(index)));
+    }
+    function renderCandidates() {
+        const request = acquisition.request;
+        if (renderedRequest !== request) {
+            releasePaintingIcons(candidates); candidates.replaceChildren();
+            renderedRequest = request; candidates.hidden = !request;
+            if (request) {
+                const title = document.createElement('h2');
+                const lifetime = request.options[0].lifetime === 'temporary' ? '一時' : '永続';
+                title.textContent = `獲得する${lifetime}ダイスの選択 (${request.acquisitionIndex}/${request.acquisitionCount})`;
+                candidates.append(title);
+                for (const option of request.options) {
+                    const row = document.createElement('div'); row.className = 'DiceListRow'; row.dataset.candidateId = option.id;
+                    const faces = faceElements(option);
+                    const choose = button(`候補${Number(option.id)+1}を獲得`,'Button DiceListAcquire texture-raised'); choose.textContent = '獲得';
+                    choose.addEventListener('click',() => {
+                        if (acquisition.request !== request) return;
+                        acquireCandidate(request,option.id);
+                    });
+                    row.append(faces,choose); candidates.append(row);
+                }
+                scroll.scrollTop = 0;
+            }
+        }
+        if (request) {
+            request.options.forEach((option,index) => highlight(candidates.querySelectorAll('.DiceListRow')[index],option));
+            candidates.querySelectorAll('.DiceListAcquire').forEach(button => { button.disabled = !canAcquire; });
+        }
+    }
     function render() {
+        renderCandidates();
         if (!state.visible) return;
         const ids = new Set(dice.map(die => die.id));
         for (const [id,row] of rows) if (!ids.has(id)) { releasePaintingIcons(row.node); row.node.remove(); rows.delete(id); }
@@ -101,18 +153,7 @@ export function createDiceList(host, toggleDie, onVisibilityChange = () => {}) {
                 else { const pending = document.createElement('span'); pending.className = 'DiceListUnresolved'; pending.textContent = '未確定'; visual.append(pending); }
                 visual.addEventListener('click',() => toggleDie(die.id));
                 const contents = document.createElement('div'); contents.className = 'DiceListContents';
-                const faces = document.createElement('div'); faces.className = 'DiceListFaces';
-                die.faces.forEach((face,index) => {
-                    const explanation = faceExplanation(face);
-                    const target = button(`面${index+1}：${explanation}`,'DiceListFace texture-paper-muted texture-glow');
-                    target.dataset.faceIndex = index;
-                    target.classList.toggle('state-current',die.current === index);
-                    if (die.current === index) target.setAttribute('aria-current','true');
-                    const icon = faceCanvas(face,die.lifetime,96); icon.setAttribute('aria-hidden','true'); target.append(icon);
-                    icon.classList.toggle('texture-grayscale',die.used);
-                    bindDieFaceDescription(target,face);
-                    faces.append(target);
-                });
+                const faces = faceElements(die);
                 contents.append(faces); node.append(visual,contents);
                 if (row) { releasePaintingIcons(row.node); row.node.replaceWith(node); } else section.append(node);
                 row = {node,visual,signature}; rows.set(die.id,row);
@@ -122,10 +163,7 @@ export function createDiceList(host, toggleDie, onVisibilityChange = () => {}) {
             row.visual.classList.toggle('state-selected',isSelected);
             row.node.classList.toggle('state-selected',isSelected);
             row.node.classList.toggle('state-consumed',die.used);
-            const matches = state.matches(die);
-            row.node.querySelectorAll('.DiceListFace').forEach((face,index) => {
-                face.classList.toggle('state-match',matches.includes(index));
-            });
+            highlight(row.node,die);
         }
         fit();
     }
@@ -176,15 +214,22 @@ export function createDiceList(host, toggleDie, onVisibilityChange = () => {}) {
     },{signal});
     window.addEventListener('resize',() => { releasePaintingIcons(panel); cancelDrag(); cancelResize(); fit(); },{signal});
     return {
-        open: show,
-        toggle() { if (state.visible) hide(); else show(); },
-        update(nextDice,nextSelected,nextScale) { dice = nextDice; selected = nextSelected; fit(nextScale); render(); },
+        open() { acquisition.manualOpen(); show(); },
+        toggle() { if (state.visible) hide(); else { acquisition.manualOpen(); show(); } },
+        update(nextDice,nextSelected,nextScale,request = null,onAcquire,ready = false) {
+            dice = nextDice; selected = nextSelected; acquireCandidate = onAcquire; canAcquire = ready;
+            const visibility = acquisition.update(request,state.visible);
+            if (visibility === 'close' || visibility === 'reopen') hide();
+            fit(nextScale);
+            if (visibility === 'open' || visibility === 'reopen') show();
+            render();
+        },
         select(ids) { selected = ids; render(); },
         search(condition) {
             clearTimeout(searchTimer); state.search(condition); render();
             if (state.remaining > 0) searchTimer = setTimeout(expireSearch,state.remaining);
         },
-        reset() { hide(); rows.clear(); section.replaceChildren(); dice = []; selected = []; position = null; },
-        dispose() { hide(); scrollBar.dispose(); controller.abort(); panel.remove(); },
+        reset() { acquisition.reset(); acquireCandidate = undefined; renderedRequest = null; releasePaintingIcons(candidates); candidates.replaceChildren(); candidates.hidden = true; hide(); rows.clear(); section.replaceChildren(); dice = []; selected = []; position = null; },
+        dispose() { acquisition.reset(); acquireCandidate = undefined; hide(); scrollBar.dispose(); controller.abort(); panel.remove(); },
     };
 }

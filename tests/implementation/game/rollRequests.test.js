@@ -51,3 +51,32 @@ test('獲得候補は先に選び、獲得ロール確定後に次の選択へ�
     assert.equal(s.pending,null);assert.equal(s.rollRequest.ids.length,1);
     settle(game);assert.equal(s.pending.kind,'dice');
 });
+
+test('連続する通常獲得は期間や効果の分割にかかわらず選択を続け、最後に一度だけロールする',()=>{
+    for(const lifetimes of [['temporary','temporary'],['temporary','permanent'],['permanent','temporary']]) {
+        const game=make(),s=game.state,before=s.dice.length;
+        game.run(game.effects([...lifetimes.map(lifetime=>({type:'gainNormalDice',count:1,lifetime})),{type:'gainRerolls',count:2}]));
+        const first=s.pending,faces=[structuredClone(first.options[0].faces)];
+        assert.equal(first.acquisitionIndex,1);assert.equal(first.acquisitionCount,2);
+        assert.equal(first.options[0].lifetime,lifetimes[0]);
+        const rerolls=s.rerolls;game.choose(['0']);
+        assert.equal(s.rollRequest,null);assert.equal(s.pending.kind,'candidates');
+        assert.equal(s.pending.acquisition,first.acquisition);
+        assert.equal(s.pending.acquisitionIndex,2);assert.equal(s.pending.acquisitionCount,2);
+        assert.equal(s.pending.options[0].lifetime,lifetimes[1]);faces.push(structuredClone(s.pending.options[1].faces));
+        game.choose(['1']);
+        assert.equal(s.pending,null);assert.equal(s.rollRequest.ids.length,2);assert.equal(s.rerolls,rerolls);
+        assert.deepEqual(s.dice.slice(before).map(d=>d.lifetime),lifetimes);
+        assert.deepEqual(s.dice.slice(before).map(d=>d.faces),faces);
+        settle(game);assert.equal(s.rollRequest,null);assert.equal(s.rerolls,rerolls+2);assert.equal(game.task,null);
+    }
+});
+
+test('同じ効果列の獲得をまとめ、途中に記載された他の効果は獲得ロール後へ進む',()=>{
+    const game=make(),s=game.state,before=s.rerolls;
+    game.run(game.effects([{type:'gainNormalDice',count:1,lifetime:'temporary'},{type:'gainRerolls',count:2},{type:'gainNormalDice',count:1,lifetime:'permanent'}]));
+    const first=s.pending;assert.equal(first.acquisitionCount,2);game.choose(['0']);
+    assert.equal(s.rollRequest,null);assert.equal(s.pending.acquisition,first.acquisition);
+    game.choose(['1']);assert.equal(s.rollRequest.ids.length,2);assert.equal(s.rerolls,before);
+    settle(game);assert.equal(s.rerolls,before+2);assert.equal(game.task,null);
+});

@@ -252,3 +252,31 @@ for (const [effect, flag] of [['gainStockCards', 'stockSelection'], ['exchangeCa
         assert.equal(x.root.querySelector('[data-game-end-day]').disabled, true);
     });
 }
+
+test('通常ダイス候補は正式リストへ渡し、古い要求の二重確定を拒み、獲得ロールへ接続する', async t => {
+    const x = await setup(t); await x.ready();
+    const s=x.game.state, before=s.dice.length, card=s.hand[0];
+    x.game.definitions[card.id].steps[0].playEffects=[{type:'gainNormalDice',count:2,lifetime:'temporary'}];
+    x.handlers.cardActions(card.id)[0].run();
+    const first=x.handlers.candidateRequest, acquire=x.handlers.acquireCandidate;
+    assert.equal(first,s.pending);assert.equal(x.root.querySelector('.GameChoice'),null);
+    assert.equal(first.options.length,3);assert.equal(first.options[0].faces.length,6);
+    assert.equal(first.acquisitionIndex,1);assert.equal(first.acquisitionCount,2);
+    assert.equal(x.handlers.canChangeAll(),false);
+    const faces=structuredClone(first.options[1].faces);
+    acquire(first,'1');
+    const second=x.handlers.candidateRequest;
+    assert.notEqual(second,first);assert.equal(second.acquisition,first.acquisition);
+    assert.equal(second.acquisitionIndex,2);assert.equal(second.acquisitionCount,2);
+    assert.equal(s.dice.length,before+1);assert.equal(s.dice.at(-1).current,null);
+    acquire(first,'1');assert.equal(s.pending,second);
+    x.handlers.acquireCandidate(second,'2');
+    assert.equal(s.pending,null);assert.equal(x.handlers.candidateRequest,null);
+    assert.equal(s.dice.length,before+2);assert.deepEqual(s.dice[before].faces,faces);
+    assert(s.dice.slice(before).every(die=>die.lifetime==='temporary'));
+    const request=s.rollRequest;assert.equal(request.reason,'acquire');
+    x.handlers.beginRoll(request.id);
+    x.handlers.completeRoll(request.id,request.ids.map(id=>({id,status:'settled',index:2})));
+    assert.equal(s.rollRequest,null);assert.equal(s.pending,null);
+    assert(s.dice.slice(before).every(die=>die.current===2));
+});

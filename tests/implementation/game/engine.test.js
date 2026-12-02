@@ -137,12 +137,13 @@ test('day end applies all unused fame faces only after day-end requests and befo
         }
     }
 });
-test('normal multi acquisition waits for all candidates before rolling and adding', () => {
+test('normal multi acquisition adds each chosen die unresolved and rolls after all candidates', () => {
     const accepted = [];
     const game = new Game(settings, () => .4, { onCandidateAcquired: id => accepted.push(id) });
     const s = game.state;
     game.run(game.effects([{ type: 'gainNormalDice', count: 2, lifetime: 'temporary' }]));
-    game.choose(['0']); assert.equal(s.dice.length, 3);
+    game.choose(['0']); assert.equal(s.dice.length, 4);
+    assert.equal(s.dice.at(-1).current, null);
     assert.equal(accepted.length, 1);
     game.choose(['2']); assert.equal(s.dice.length, 5);
     assert.deepEqual(accepted, s.dice.slice(3).map(die => die.id));
