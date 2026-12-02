@@ -78,17 +78,11 @@ export class Game {
         if (this.task || this.state.achievement || this.state.phase !== 'play') throw new Error('現在この操作はできません。');
     }
     beginStartRoll(id) { return this.beginRoll(id); }
-    failStartRoll(id) { return this.failRoll(id); }
     completeStartRoll(id, results) { return this.completeRoll(id, results); }
     beginRoll(id) {
         const request = this.state.rollRequest;
         if (!request || request.id !== id || request.status !== 'ready') throw new Error('ロール待機中ではありません。');
         request.status = 'rolling';
-    }
-    failRoll(id) {
-        const request = this.state.rollRequest;
-        if (!request || request.id !== id || request.status !== 'rolling') throw new Error('ロール中ではありません。');
-        request.status = 'ready';
     }
     completeRoll(id, results) {
         const request = this.state.rollRequest;

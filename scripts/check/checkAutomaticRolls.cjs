@@ -35,7 +35,7 @@ import {createLayoutScreen} from './src/ui/screenLayout/createLayoutScreen.js';i
  const target=await page.locator('.PaletteViewport .DiceResult:not([hidden])').first().evaluate(n=>{const r=n.getBoundingClientRect();return{id:n.dataset.dieId,x:r.left+r.width/2,y:r.top+r.height/2};});
  await page.mouse.click(target.x,target.y);
  const unchanged=(await state()).dice.filter(d=>d.id!==target.id).map(d=>[d.id,d.current]);
- await page.getByRole('button',{name:'1つリロール（リロール権1個消費）',exact:true}).click();
+ await page.getByRole('button',{name:'1個リロール（リロール権1個消費）',exact:true}).click();
  if(await page.locator('.RerollConfirmation').count())await page.getByRole('button',{name:'リロールする',exact:true}).click();
  assert.deepEqual(await page.evaluate(()=>window.rollStarts.at(-1).ids),[target.id]);assert.equal((await state()).rerolls,1);
  await page.waitForFunction(()=>!window.check.session.game.state.rollRequest,{},{timeout:60000});
@@ -47,7 +47,7 @@ import {createLayoutScreen} from './src/ui/screenLayout/createLayoutScreen.js';i
  // Immediate reroll keeps target selection, but starts rolling automatically after confirmation.
  await page.evaluate(()=>{const g=window.check.session.game,c=g.state.hand[0];g.step(c).playEffects=[{type:'reroll'},{type:'changeFame',amount:3}];});
  await page.locator('.HandFixedActions .Button').first().click();
- const select=page.getByRole('button',{name:'選択して画材を更新する',exact:true});await select.waitFor();assert(await select.isDisabled());
+ const select=page.getByRole('button',{name:'1個以上選択してリロールする',exact:true});await select.waitFor();assert(await select.isDisabled());
  await page.emulateMedia({reducedMotion:'no-preference'});
  const disabledPulse=await select.evaluate(n=>{const a=n.getAnimations().find(a=>a.animationName==='ButtonAttentionPulse');if(!a)return null;a.pause();a.currentTime=0;const initial=getComputedStyle(n).scale;a.currentTime=800;return[initial,getComputedStyle(n).scale];});
  assert.deepEqual(disabledPulse,['1','1.1']);assert(await select.isDisabled());
