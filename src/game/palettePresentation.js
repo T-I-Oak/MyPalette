@@ -154,7 +154,7 @@ export function createPalettePresentation(area, host, relayout, resultGraphics) 
         return resized;
     }
     function update() {
-        if (actions) list.update(snapshot, actions.selectedDice, area.layoutFrame.fixedScale);
+        if (actions) list.update(snapshot, actions.selectedDice, area.layoutFrame.fixedScale, actions.candidateRequest, actions.acquireCandidate, !actions.waiting);
         if (!viewport.isConnected) return;
         scene?.resize();
     }

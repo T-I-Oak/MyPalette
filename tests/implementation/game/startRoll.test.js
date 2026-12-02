@@ -57,6 +57,7 @@ test('予約された獲得効果の選択を先に解決し、獲得分を含�
     game.nextDay();
     assert.equal(s.phase, 'start');
     assert.equal(s.pending.kind, 'candidates');
+    assert.equal(s.dice.length,4);assert.equal(s.dice.at(-1).current,null);
     assert.equal(s.rollRequest, null);
     game.choose([s.pending.options[0].id]);
     assert.equal(s.pending, null);
@@ -68,4 +69,18 @@ test('予約された獲得効果の選択を先に解決し、獲得分を含�
     game.completeStartRoll(s.rollRequest.id, results(game));
     assert.equal(s.phase, 'play');
     assert.equal(s.rollRequest, null);
+});
+
+test('翌朝の混在する通常獲得も連続選択し、全体の開始ロールへ一度だけ合流する', () => {
+    const game=make(),s=game.state;
+    game.beginStartRoll(s.rollRequest.id);game.completeStartRoll(s.rollRequest.id,results(game));
+    game.endDay();s.reserved=[{type:'gainNormalDice',count:1,lifetime:'temporary'},{type:'gainNormalDice',count:1,lifetime:'permanent'}];
+    game.nextDay();const first=s.pending;
+    assert.equal(first.acquisitionCount,2);game.choose(['0']);
+    assert.equal(s.rollRequest,null);assert.equal(s.pending.acquisition,first.acquisition);
+    game.choose(['1']);assert.equal(s.pending,null);assert.equal(s.rollRequest.reason,'start');
+    assert.equal(s.rollRequest.ids.length,5);assert(s.dice.every(d=>d.current===null));
+    assert.deepEqual(s.dice.slice(-2).map(d=>d.lifetime),['temporary','permanent']);
+    game.beginStartRoll(s.rollRequest.id);game.completeStartRoll(s.rollRequest.id,results(game));
+    assert.equal(s.phase,'play');assert.equal(game.task,null);
 });

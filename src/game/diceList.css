@@ -37,3 +37,9 @@
 .DiceListFace.state-match { z-index: 1; }
 .DiceListFace.state-match::before { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; }
 .DiceList button:focus { outline: none; }
+.DiceListSections { box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; padding: 4px; }
+.DiceListSections > section { box-sizing: border-box; border-width: 2px; border-style: solid; border-radius: 6px; padding: 6px; }
+.DiceListCandidates[hidden] { display: none; }
+.DiceListCandidates h2 { font: inherit; margin: 0; }
+.DiceListCandidates .DiceListFaces { flex: 1; min-width: 0; }
+.DiceList .DiceListAcquire { flex: 0 0 60px; padding: 4px; font: inherit; white-space: nowrap; }
