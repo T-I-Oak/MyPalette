@@ -44,7 +44,7 @@ export function createTitleScreen(version, { onSettings } = {}) {
     const list = element('ul');
     menu.append(list);
     menuSpace.append(menu);
-    const notice = element('p', 'TitleNotice');
+    const notice = element('p', 'TitleNotice GameBrowserText');
     notice.setAttribute('role', 'status');
     content.append(menuSpace, notice);
     room.append(header, content);

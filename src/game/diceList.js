@@ -208,7 +208,6 @@ export function createDiceList(host, toggleDie, onVisibilityChange = () => {}) {
         preferredPosition = {x:event.clientX-drag.x,y:event.clientY-drag.y}; fit(); event.preventDefault();
     },{signal});
     for (const type of ['pointerup','pointercancel','lostpointercapture']) heading.addEventListener(type,cancelDrag,{signal});
-    panel.addEventListener('contextmenu',event => event.preventDefault(),{signal});
     panel.addEventListener('pointerdown',event => {
         if (event.target.closest('button')) event.preventDefault();
     },{signal});

@@ -1,6 +1,37 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { preventBrowserZoom } from '../../../src/ui/browserInteraction.js';
+import { preventBrowserZoom, preventBrowserContextMenu } from '../../../src/ui/browserInteraction.js';
+
+test('game context menus and native drags are canceled except text operations; disposal restores defaults', () => {
+    const surface = new EventTarget();
+    const dispose = preventBrowserContextMenu(surface);
+    const send = (type, target) => {
+        const event = new Event(type, { cancelable: true });
+        event.composedPath = () => [target, surface];
+        surface.dispatchEvent(event);
+        return event.defaultPrevented;
+    };
+    const game = { closest: () => null, isContentEditable: false };
+    for (const type of ['contextmenu', 'dragstart']) {
+        assert.equal(send(type, game), true);
+        assert.equal(send(type, { closest: () => ({}), isContentEditable: false }), false);
+        assert.equal(send(type, { closest: () => null, isContentEditable: true }), false);
+        for (const inputType of ['text', 'search', 'tel', 'url', 'email', 'password', 'number', 'checkbox', 'radio', 'range', 'button']) {
+            assert.equal(send(type, { closest: () => ({ tagName: 'INPUT', type: inputType }) }),
+                ['checkbox', 'radio', 'range', 'button'].includes(inputType));
+        }
+    }
+    for (const type of ['pointerdown', 'pointermove', 'touchstart', 'touchmove', 'click', 'wheel', 'keydown', 'copy', 'paste', 'compositionstart']) {
+        assert.equal(send(type, game), false);
+    }
+    dispose();
+    assert.equal(send('contextmenu', game), false);
+    assert.equal(send('dragstart', game), false);
+    const disposeAgain = preventBrowserContextMenu(surface);
+    assert.equal(send('contextmenu', game), true);
+    disposeAgain();
+    assert.equal(send('contextmenu', game), false);
+});
 
 function dispatch(surface, type, touches = 0) {
     const event = new Event(type, { cancelable: true });
