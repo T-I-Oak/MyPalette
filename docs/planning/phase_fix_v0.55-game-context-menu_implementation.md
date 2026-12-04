@@ -33,7 +33,7 @@
 - Playwright: `C:/Users/tioak/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright`を`MYPALETTE_PLAYWRIGHT_MODULE`に指定した。
 - 既存の`http://127.0.0.1:3000/MyPalette/`を利用した。待受PID 55472とHTTP 200を確認した。常用サーバーの起動・停止・再起動はしていない。
 - 通常サンドボックスのHTTP確認はソケット権限制限で失敗し、許可された昇格実行で接続できた。接続不可をサーバー停止とは扱わなかった。
-- 本番成果物は`installBuiltAssetRoutes`を利用し、同じ既存Originの検証ブラウザー内だけでdistを配信した。別サーバーを起動せず、dev.htmlを要求しない。公開環境へのデプロイはしていない。
+- 本番成果物は`installBuiltAssetRoutes`を利用し、同じ既存Originの検証ブラウザー内だけでdistを配信した。別サーバーを起動せず、dev.htmlを要求しない。previewの公開結果は後述する。
 
 ## コマンドと結果
 
@@ -62,12 +62,25 @@
 
 ## オーナー検証
 
-確認URL: `http://127.0.0.1:3000/MyPalette/`。再読込後、タイトル下部のv0.55.0を確認する。Safari実機はPCのローカルURLへ直接接続できないため、必要なら承認された既存手順によりpreviewへ公開してから確認する。現時点では公開未実施。
+確認URL: `https://t-i-oak.github.io/MyPalette/preview/`。再読込後、タイトル下部のv0.55.0を確認する。2026-12-04にオーナーの依頼で公開済み。
 
 | ID | 理由、操作、期待結果 | 判断 |
 | --- | --- | --- |
 | UI-BROWSER-01-V01 | PCの右クリック・選択/解除・ドラッグ・カード操作・スクロールは前述の自動検証で確認。「使い心地」を理由とした追加依頼は不要だったため撤回した。 | 自動検証済み。オーナーへの追加依頼なし |
 | UI-BROWSER-01-V02 | Safari実機の長押しはChromium自動検証で代替できない。iPad/iPhoneで同じ各領域の画像・文字・ゲーム内UIを長押しし、calloutや意図しない選択が出ず、タップ・ドラッグ・内部スクロールが使えること。通常／動きを減らす設定も比較する。機種・OS/ブラウザー・URL・表示版を記録する。 | 未回答 |
-| UI-BROWSER-01-V03 | リンク操作と入力欄のコピー/貼付けは自動確認済み。実際の開始失敗案内のコピーもAI側で追加検証する。ゲーム本体に文字入力欄はなく、エディターの入力変更は対象外。 | オーナーへの追加依頼は撤回。案内文の追加検証は公開後に記録する |
+| UI-BROWSER-01-V03 | リンク操作と入力欄のコピー/貼付けは自動確認済み。公開URLでdata/cards.jsonを検証ブラウザー内だけ通信遮断し、実際の失敗案内文を選択してCtrl+Cでコピーし、クリップボード内容との一致を確認した。遮断解除後のゲーム開始も成功。 | 自動検証済み。オーナーへの追加依頼なし |
 
 V02が未回答のため終了草案はまだ提示せず、phase_handover.mdを更新していない。未回答を保留と扱わず、バックログのオーナー検証欄にも追加していない。
+
+## preview公開結果（2026-12-04）
+
+- オーナーの「公開してください」に基づき、検証済み実装を途中コミット`76d353a098226149eae7eee6068a3940293abc99`として開発ブランチへpushし、既存deploy.ymlをworkflow_dispatchした。phase_handover.mdは更新していない。
+- 公開前とpush直前の共通部はmaster、HEAD/remote masterとも`27c7b08495b62160160e72d1bfaf81979fd0b68e`。src/libの未コミット・未追跡変更なし。共通ワークフロー参照SHAと、Actionsで実際にcheckoutされた共通SHAも同じ値であることを実行ログから確認した。
+- [Deploy to GitHub Pages](https://github.com/T-I-Oak/MyPalette/actions/runs/47275087747): success。対象ソースSHAは上記76d353a、ビルドbaseは`/MyPalette/preview/`、target-folderは`preview`。配置先はgh-pagesコミット`67be07acdae104c43c6529e527e6a68788f0e036`。
+- [pages build and deployment](https://github.com/T-I-Oak/MyPalette/actions/runs/47275149124): 上記gh-pages SHAでsuccess。Pages設定はgh-pagesの/(root)。
+- 配信反映中の初回ブラウザー確認では旧preview v0.52.4だった。Pagesジョブ成功後の再確認でv0.55.0を確認した。旧版のまま公開完了とはしていない。
+- `node scripts/check/tmp_preview_smoke.cjs`: 公開URLそのものをEdge 158.0.4370.33、800×1200、Chromiumタッチ、動きを減らす設定で確認。タイトル版番号、ロゴ、cards/project_info/update_historyのJSON取得、失敗案内の実コピー、取得再試行、初日の手札4枚・ロール完了、実右クリックのキャンセル、ダイスリストのタップ開閉が成功。pageerrorと公開ルート内HTTPエラーなし。
+- コピー比較の初回はWindowsのCRLFとDOMのLFの差で検証assertが失敗したため、検証側で改行形式を正規化した。実装の変更はしていない。
+- 正式版のindex、そこから参照するJS/CSS 5点、cards/project_info/update_historyのJSON 3点、ロゴの計10ファイルを公開前後のSHA-256で比較し、すべて一致した。
+- 公開済みゲームにdev.htmlは含めない仕様のため、公開URLで開発者画面のバージョン確認は適用外。Safari実機の長押し・callout確認（UI-BROWSER-01-V02）は未回答のままとし、ほかのPC操作・案内文コピーについてオーナーへの追加依頼は撤回した。
+- 検証専用のAPI補助は`tmp_preview_api.py`、状態・正式版ハッシュは`tmp_preview_deployment.json`、公開確認画像は`tmp_game_context_menu/published-preview.png`。すべてignore対象。認証情報は表示・ファイル保存していない。
