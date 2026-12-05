@@ -110,14 +110,11 @@ const base = process.argv[2] || 'http://127.0.0.1:3000/MyPalette/';
             await page.locator('.DiceListRow').last().scrollIntoViewIfNeeded();
             for (const size of [{width:390,height:844},{width:844,height:390}]) {
                 await page.setViewportSize(size);
-                for (const scale of [.7,1.25]) {
-                    await page.evaluate(scale => reviewScreen.setFixedScale(scale),scale);
-                    const r = await page.locator('.DiceListHeading').boundingBox();
-                    assert(r.x>=-1 && r.y>=-1 && r.x+r.width<=size.width+1 && r.y+r.height<=size.height+1);
-                }
+                await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+                const r = await page.locator('.DiceListHeading').boundingBox();
+                assert(r.x>=-1 && r.y>=-1 && r.x+r.width<=size.width+1 && r.y+r.height<=size.height+1);
             }
             await page.setViewportSize({width:390,height:844});
-            await page.evaluate(() => reviewScreen.setFixedScale(.7));
             await page.locator('.ReviewTools').evaluate(node=>{node.style.visibility='hidden';});
             const header = await page.locator('.DiceListHeading').boundingBox();
             const cdp = await page.context().newCDPSession(page);

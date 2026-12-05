@@ -91,7 +91,6 @@ fs.mkdirSync(directory, { recursive: true });
         await page.screenshot({ path: `${directory}/shipped-detail-A.png` });
         await detail.getByRole('button', { name: '閉じる', exact: true }).click();
         await page.setViewportSize({ width: 390, height: 844 });
-        await page.evaluate(() => reviewScreen.setFixedScale(.7));
         await field.locator('.PaintingName').click(); await detail.waitFor();
         assert.equal(await detail.locator('.PaintingTab[aria-current="step"]').textContent(), 'Step 0');
         await page.screenshot({ path: `${directory}/field-detail-B.png` });

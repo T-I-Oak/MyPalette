@@ -12,7 +12,7 @@ main.LayoutScreen{flex:1;min-height:0;height:0;width:100%}aside{align-self:stret
 <aside><p>MP40-10 / ${version}：開始後「ケースを準備」→任意の手札に着手。連続6件は「ケースを準備」だけで再生します。通知中も次の操作を続けてください。保存設定は変更しません。</p>
 <select id="mode"><option value="simple">単発・複数効果</option><option value="burst">連続6件（表示確認用イベント）</option><option value="reroll">リロール選択</option><option value="stock">ストック取得</option><option value="exchange">手札交換</option><option value="special">特殊面</option></select>
 <button id="prepare" disabled>ケースを準備</button><button id="width">A/B幅切替</button><button id="restart">最初から</button>
-<label>固定倍率<select id="scale"><option>1</option><option>0.75</option><option>1.25</option></select></label>
+<span>画面寸法を変更して表示を確認</span>
 <p id="status"></p></aside>
 <script type="module">
 import {initializeAppVersion} from './src/version.js'; initializeAppVersion();
@@ -44,7 +44,6 @@ document.querySelector('#prepare').onclick=()=>{
  document.querySelector('#status').textContent='準備済み：任意の手札に着手してください。';
 };
 document.querySelector('#width').onclick=()=>{root.style.maxWidth=root.style.maxWidth?'':'390px';};
-document.querySelector('#scale').onchange=e=>screen.setFixedScale(Number(e.target.value));
 document.querySelector('#restart').onclick=()=>location.reload();
 const timer=setInterval(()=>{const s=mounted.session.game.state;
  document.querySelector('#prepare').disabled=s.phase!=='play'||!!mounted.session.game.task||presentation.cards.busy;

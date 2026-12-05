@@ -2,6 +2,8 @@ const { chromium } = require(process.env.MYPALETTE_PLAYWRIGHT_MODULE || 'playwri
 const assert = require('node:assert/strict');
 
 (async () => {
+    const { ScreenLayout } = await import('../../src/ui/screenLayout/ScreenLayout.js');
+    const layout = new ScreenLayout();
     const browser = await chromium.launch({ channel: process.env.MYPALETTE_BROWSER_CHANNEL || 'msedge', headless: true });
     try {
         const page = await browser.newPage({ viewport: { width: 1200, height: 700 }, deviceScaleFactor: 2 });
@@ -100,7 +102,7 @@ const assert = require('node:assert/strict');
         assert.ok(Math.abs(openToggle.x + openToggle.width - stockFrame.x) < 0.1);
         assert.equal(openToggle.y, stockFrame.y);
         assert.equal(stockFrame.y, before.find(area => area.id === 'play').y);
-        assert.ok(Math.abs(stock.y - stockFrame.y - 36 * 390 / 540) < 0.02);
+        assert.ok(Math.abs(stock.y - stockFrame.y - 36 * layout.calculate(390, 844).areas.stock.fixedScale) < 0.02);
         await page.screenshot({ path: 'tmp_layout_portrait_open.png' });
         await page.locator('#panel-toggle').click();
         await page.waitForTimeout(350);
@@ -109,7 +111,7 @@ const assert = require('node:assert/strict');
         await page.screenshot({ path: 'tmp_layout_portrait_closed.png' });
         for (const viewport of [{ width: 900, height: 360 }, { width: 1200, height: 180 }, { width: 768, height: 1024 }, { width: 1024, height: 768 }, { width: 600, height: 600 }]) {
             await page.setViewportSize(viewport);
-            const expectedScale = Math.min(1, viewport.height / 540);
+            const expectedScale = layout.calculate(viewport.width, viewport.height).areas.hand.fixedScale;
             const expectedMode = viewport.width >= viewport.height ? 'A' : 'B';
             await page.waitForFunction(({ scale, mode }) => {
                 const hand = document.querySelector('.LayoutAreaFixed[data-area="hand"]');

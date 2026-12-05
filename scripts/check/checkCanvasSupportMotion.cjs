@@ -27,6 +27,7 @@ fs.mkdirSync(directory, { recursive: true });
             await page.route(base, route => route.fulfill({ contentType: 'text/html', body: `
                 <body class="theme-atelier texture-layout"><main class="LayoutScreen"><button id="panel-toggle" class="PanelToggle"></button></main>
                 <script type="module">
+                import {initializeAppVersion} from './src/version.js';initializeAppVersion();
                 import {createLayoutScreen} from './src/ui/screenLayout/createLayoutScreen.js';
                 import {createLayoutPresentation} from './src/game/layoutPresentation.js';
                 import {mountGame} from './src/game/view.js';
@@ -98,7 +99,6 @@ fs.mkdirSync(directory, { recursive: true });
                 await page.screenshot({ path: `${directory}/support-${layout}-step${step}-${stage}.png` });
                 if (stage === 'after') {
                     await page.setViewportSize(layout === 'A' ? { width: 1000, height: 720 } : { width: 430, height: 932 });
-                    await page.evaluate(() => check.screen.setFixedScale(1.3));
                     await page.waitForTimeout(100);
                     const corners = await page.evaluate(id => check.presentation.play.canvasCorners(id), target.id);
                     const size = page.viewportSize();
@@ -125,7 +125,7 @@ fs.mkdirSync(directory, { recursive: true });
             }
             assert.deepEqual(errors, []);
             results.push({ layout, viewport, ...result }); await page.close();
-            console.log(`PASS: ${layout} Step ${step}→${step + 1}, resize, fixed scale, release`);
+            console.log(`PASS: ${layout} Step ${step}→${step + 1}, viewport resize, release`);
         }
         fs.writeFileSync(`${directory}/support-motion.json`, JSON.stringify({ version:require('../../package.json').version,
             browser:browser.version(), fixture:'production achievement timeline; browser-only empty effects, one-die goals, selected initial step; observation gates after production fadeOut/repaint; product easels exposed by response instrumentation', results }, null, 2) + '\n');

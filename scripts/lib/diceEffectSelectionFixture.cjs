@@ -1,13 +1,13 @@
 const { diceListReviewFixture } = require('./diceListReviewFixture.cjs');
 exports.diceEffectSelectionFixture = () => diceListReviewFixture()
-    .replace('<button id="section-frame"', `<select id="effect">
+    .replace('<!-- review-case-controls -->', `<select id="effect">
         <option value="changeColor">EUI-07 色を赤に変更</option><option value="changeMaterial">EUI-08 画材を筆に変更</option>
         <option value="changeSpecialFace">EUI-09 名声+1面に変更</option><option value="useDie">EUI-10 2個使用済み化</option>
         <option value="reroll">EUI-06 即時リロール</option></select>
         <select id="timing"><option value="play">着手時</option><option value="reward">達成時</option></select>
         <select id="case"><option value="normal">通常・特殊／永続・一時</option><option value="chain">連続効果</option>
         <option value="short">指定数不足</option><option value="empty">対象なし</option></select>
-        <button id="prepare">ケースを準備</button><output id="instruction"></output><button id="section-frame"`)
+        <button id="prepare">ケースを準備</button><output id="instruction"></output>`)
     .replace("    document.querySelector('#many').onclick", `
     const effects = {changeColor:{type:'changeColor',color:'red'},changeMaterial:{type:'changeMaterial',material:'brush'},
         changeSpecialFace:{type:'changeSpecialFace',face:'fame1'},useDie:{type:'useDie',count:2},reroll:{type:'reroll'}};

@@ -72,7 +72,7 @@ const base=process.argv[2]||'http://127.0.0.1:3000/MyPalette/';
  const narrow=stressed.size%2===1;
  setTimeout(()=>{
  root.style.width=narrow?'390px':'100%';root.style.height=narrow?'700px':'390px';
- screen.setFixedScale(narrow?.65:1.2);
+ screen.render();
  if(narrow)screen.openPanel();else screen.closePanel();
  },0);
  }

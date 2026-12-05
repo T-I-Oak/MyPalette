@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { stockMetrics as m, stockStandardSize, stockOffsets, layoutStock } from '../../../src/game/stockLayout.js';
-import { fitArea } from '../../../src/ui/screenLayout/ScreenLayout.js';
+import { stockMetrics as m, stockStandardSize, layoutStock } from '../../../src/game/stockLayout.js';
+import { ScreenLayout } from '../../../src/ui/screenLayout/ScreenLayout.js';
 
 test('15枚の山3つが回転・並進を含め描画枠内に収まる', () => {
     assert.deepEqual(stockStandardSize, { width: 993, height: 546 });
@@ -36,11 +36,12 @@ test('余った横幅では山間隔を広げ、64に達した後は中央寄せ
     assert.ok(Math.abs(gapAt(3600) - m.maxGap) < 1e-9);
 });
 
-test('上下の固定表示領域を確保し、小画面・固定倍率変更でも山を収める', () => {
-    for (const [width, height, fixedScale] of [[600, 233, 1], [331.5, 253.2, 1], [600, 233, 1.5]]) {
-        const frame = fitArea({ x: 0, y: 0, width, height }, { ...stockStandardSize, ...stockOffsets }, true, fixedScale);
-        assert.equal(frame.drawRect.y, 36 * fixedScale);
-        assert.equal(frame.drawRect.height, height - 76 * fixedScale);
+test('上下の固定表示領域を確保し画面寸法変更でも山を収める', () => {
+    const layout = new ScreenLayout();
+    for (const [width, height] of [[1200, 700], [390, 844], [844, 390], [1200, 180]]) {
+        const frame = layout.calculate(width, height).areas.stock;
+        assert.equal(frame.drawRect.y, frame.rect.y + 36 * frame.fixedScale);
+        assert.equal(frame.drawRect.height, frame.rect.height - 76 * frame.fixedScale);
         assert.ok(frame.logicalWidth >= stockStandardSize.width - 1e-9);
         assert.ok(frame.logicalHeight >= stockStandardSize.height - 1e-9);
     }

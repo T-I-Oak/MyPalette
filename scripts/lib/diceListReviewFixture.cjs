@@ -8,14 +8,14 @@ exports.diceListReviewFixture = () => {
     return `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <body class="theme-atelier texture-layout GameBrowserSurface"><main class="LayoutScreen"><button tabindex="-1" id="toggle" class="PanelToggle"></button></main>
     <aside class="ReviewTools texture-paper" style="position:fixed;top:0;left:0;z-index:85;font:14px system-ui;max-width:75%">
-    <span id="version"></span><button id="width">A/B幅切替</button><button id="scale">固定倍率切替</button>
-    <button id="section-frame" aria-pressed="true">セクション枠切替</button>
+    <span id="version"></span><button id="width">A/B幅切替</button>
+    <!-- review-case-controls -->
     <button id="many">30個</button><button id="mixed">面・状態変更</button><button id="empty">0個</button><button id="restart">最初から確認</button>
     </aside><script type="module">
     import {createLayoutScreen} from './src/ui/screenLayout/createLayoutScreen.js';
     import {createLayoutPresentation} from './src/game/layoutPresentation.js';
     import {mountGame} from './src/game/view.js';
-    import {preventBrowserZoom} from './src/ui/browserInteraction.js';
+    import {preventBrowserZoom,preventBrowserContextMenu} from './src/ui/browserInteraction.js';
     import {initializeAppVersion} from './src/version.js';
     import './src/ui/theme.css';import './src/ui/layout.css';import './src/ui/textures.css';import './src/ui/states.css';
     import './src/ui/screenLayout/layout.css';import './src/ui/browserInteraction.css';
@@ -23,7 +23,7 @@ exports.diceListReviewFixture = () => {
     const {DiceScene}=await import(sceneUrl);
     const project=DiceScene.prototype.project;
     DiceScene.prototype.project=function(...args){window.reviewScene=this;return project.apply(this,args);};
-    preventBrowserZoom(document.body);
+    preventBrowserZoom(document.body);preventBrowserContextMenu(document.body);
     document.querySelector('#version').textContent='v'+initializeAppVersion();
     const root=document.querySelector('main');
     window.reviewScreen=createLayoutScreen(root,document.querySelector('#toggle'));
@@ -41,13 +41,8 @@ exports.diceListReviewFixture = () => {
     }));
     document.querySelector('#empty').onclick=()=>change(s=>{s.dice=[];});
     document.querySelector('#restart').onclick=()=>location.reload();
-    let narrow=false,large=false;
+    let narrow=false;
     document.querySelector('#width').onclick=()=>{narrow=!narrow;root.style.width=narrow?'390px':'100%';reviewScreen.render();};
-    document.querySelector('#scale').onclick=()=>{large=!large;reviewScreen.setFixedScale(large?1.25:.7);};
-    document.querySelector('#section-frame').onclick=event=>{
-        const framed=document.querySelector('.DiceListSection').classList.toggle('state-framed');
-        event.currentTarget.setAttribute('aria-pressed',String(framed));
-    };
     document.querySelectorAll('.ReviewTools button').forEach(button=>button.tabIndex=-1);
     if(new URLSearchParams(location.search).get('review')==='scroll'){
         const status=document.createElement('output');document.querySelector('.ReviewTools').append(status);

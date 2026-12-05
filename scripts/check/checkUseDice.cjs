@@ -46,7 +46,7 @@ const reviewUrl = new URL('tmp_use_dice_review.html', base).href;
             assert.equal(await page.locator('.GameChoice').count(), 0);
             for (const size of [{ width: 390, height: 844 }, { width: 1200, height: 800 }]) {
                 await page.setViewportSize(size);
-                await page.evaluate(() => window.useDiceReview.screen.setFixedScale(.75));
+                await page.setViewportSize({width:390,height:844});
                 await choice.waitFor();
             }
             await selectDice(2);

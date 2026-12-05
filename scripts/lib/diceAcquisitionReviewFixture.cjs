@@ -1,7 +1,7 @@
 const {diceListReviewFixture} = require('./diceListReviewFixture.cjs');
 exports.diceAcquisitionReviewFixture = () => diceListReviewFixture().replace('</script>', `
     const tools=document.querySelector('.ReviewTools');
-    for(const id of ['many','mixed','empty','section-frame'])document.querySelector('#'+id).remove();
+    for(const id of ['many','mixed','empty'])document.querySelector('#'+id).remove();
     const mode=document.createElement('select');mode.id='acquisition-mode';
     for(const [value,label] of [['permanent','永続1個'],['temporary','一時1個'],['multiple','永続2個'],['temporaryMultiple','一時2個'],['chain','永続1個＋一時1個'],['mixed','一時1個＋永続1個'],['reward','達成時に一時1個'],['allTypes','通常2個＋色指定1個＋画材指定2個（計5個）'],['specifiedOnly','色指定1個＋画材指定2個（計3個）']]){
         const option=document.createElement('option');option.value=value;option.textContent=label;mode.append(option);

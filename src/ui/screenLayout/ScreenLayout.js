@@ -1,21 +1,21 @@
-import { handStandardSize, handOffsets } from '../../game/handLayout.js';
-import { paletteStandardSize } from '../../dice/paletteLayout.js';
-import { stockStandardSize, stockOffsets } from '../../game/stockLayout.js';
-import { deckStandardSize } from '../../game/deckLayout.js';
-import { infoStandardSize } from '../../game/infoLayout.js';
+import { handStandardSize, handOffsets, handFixedSize } from '../../game/handLayout.js';
+import { paletteStandardSize, paletteFixedSize } from '../../dice/paletteLayout.js';
+import { stockStandardSize, stockOffsets, stockFixedSize } from '../../game/stockLayout.js';
+import { deckStandardSize, deckFixedSize } from '../../game/deckLayout.js';
+import { infoStandardSize, infoFixedSize } from '../../game/infoLayout.js';
+import { playFixedSize } from '../../game/playLayout.js';
 
 const panelWidthRatio = 0.85;
 const panelHeightRatio = 0.6;
-const fixedScaleReference = { width: 540, height: 540 };
 
 export const areaDefinitions = Object.freeze({
-    info: { name: '情報表示エリア', ...infoStandardSize },
-    play: { name: 'プレイエリア', width: 600, height: 300 },
-    palette: { name: 'パレットエリア', ...paletteStandardSize },
-    stock: { name: 'ストック', ...stockStandardSize, ...stockOffsets },
-    discard: { name: '捨て札 0枚', ...deckStandardSize, topLeftOffset: { x: 0, y: 36 } },
-    deck: { name: 'デッキ 0枚', ...deckStandardSize, topLeftOffset: { x: 0, y: 36 } },
-    hand: { name: '手札', ...handStandardSize, ...handOffsets },
+    info: { fixedSize: infoFixedSize, name: '情報表示エリア', ...infoStandardSize },
+    play: { fixedSize: playFixedSize, name: 'プレイエリア', width: 600, height: 300 },
+    palette: { fixedSize: paletteFixedSize, name: 'パレットエリア', ...paletteStandardSize },
+    stock: { fixedSize: stockFixedSize, name: 'ストック', ...stockStandardSize, ...stockOffsets },
+    discard: { fixedSize: deckFixedSize, name: '捨て札 0枚', ...deckStandardSize, topLeftOffset: { x: 0, y: 36 } },
+    deck: { fixedSize: deckFixedSize, name: 'デッキ 0枚', ...deckStandardSize, topLeftOffset: { x: 0, y: 36 } },
+    hand: { fixedSize: handFixedSize, name: '手札', ...handStandardSize, ...handOffsets },
 });
 
 export function fitArea(rect, standard, visible = true, fixedScale = 1) {
@@ -37,11 +37,16 @@ export function fitArea(rect, standard, visible = true, fixedScale = 1) {
         logicalHeight: drawable ? drawRect.height / scale : 0, visible };
 }
 
+export function calculateFixedScale(allocations, definitions) {
+    return Math.min(1, ...Object.entries(allocations).flatMap(([id, { rect }]) => {
+        const required = definitions[id].fixedSize;
+        return [rect.width / required.width, rect.height / required.height];
+    }));
+}
+
 export class ScreenLayout {
     constructor(definitions = areaDefinitions) {
         this.definitions = definitions;
-        this.fixedScale = null;
-        this.minimumHeight = 240;
     }
 
     calculate(width, height, panelProgress = 0) {
@@ -52,11 +57,9 @@ export class ScreenLayout {
             throw new RangeError('Expected panel progress between zero and one');
         }
         const mode = width >= height ? 'A' : 'B';
-        const fixedScale = this.fixedScale ?? Math.min(1, width / fixedScaleReference.width, height / fixedScaleReference.height);
-        height = Math.max(height, this.minimumHeight * fixedScale);
         const areas = {};
         const put = (id, x, y, w, h, visible = true) => {
-            areas[id] = fitArea({ x, y, width: w, height: h }, this.definitions[id], visible, fixedScale);
+            areas[id] = { rect: { x, y, width: w, height: h }, visible };
         };
         if (mode === 'A') {
             const w = width / 2;
@@ -81,6 +84,10 @@ export class ScreenLayout {
             put('stock', x, y, panelWidth, panelHeight / 2, panelProgress > 0);
             put('discard', x, y + panelHeight / 2, panelWidth / 2, panelHeight / 2, panelProgress > 0);
             put('deck', x + panelWidth / 2, y + panelHeight / 2, panelWidth / 2, panelHeight / 2, panelProgress > 0);
+        }
+        const fixedScale = calculateFixedScale(areas, this.definitions);
+        for (const [id, { rect, visible }] of Object.entries(areas)) {
+            areas[id] = fitArea(rect, this.definitions[id], visible, fixedScale);
         }
         return { mode, areas, width, height };
     }

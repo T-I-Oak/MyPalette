@@ -15,6 +15,7 @@ const settings = JSON.parse(fs.readFileSync('public/data/cards.json', 'utf8'));
         await page.route(base, route => route.fulfill({ contentType: 'text/html; charset=utf-8', body: `
             <body class="theme-atelier texture-layout"><main class="LayoutScreen"><button id="panel-toggle" class="PanelToggle"></button></main>
             <script type="module">
+            import {initializeAppVersion} from './src/version.js';initializeAppVersion();
             import {createLayoutScreen} from './src/ui/screenLayout/createLayoutScreen.js';
             import {createLayoutPresentation} from './src/game/layoutPresentation.js';
             import {mountGame} from './src/game/view.js';
@@ -46,7 +47,7 @@ const settings = JSON.parse(fs.readFileSync('public/data/cards.json', 'utf8'));
                 await page.locator('[data-stock-hand-motion]').first().waitFor();
                 if(cycle===0) {
                     await page.setViewportSize({width:390,height:844});
-                    await page.evaluate(()=>window.stockCheck.screen.setFixedScale(1.25));
+                    await page.setViewportSize({width:844,height:390});
                 }
             }
             await page.locator(`[data-stock-acquire="${id}"]`).waitFor();

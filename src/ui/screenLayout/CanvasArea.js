@@ -11,6 +11,7 @@ export class CanvasArea extends MoveArea {
         this.standardHeight = definition.height;
         this.topLeftOffset = definition.topLeftOffset ?? { x: 0, y: 0 };
         this.bottomRightOffset = definition.bottomRightOffset ?? { x: 0, y: 0 };
+        this.fixedSize = definition.fixedSize;
         this.name = definition.name;
         this.canvas = canvas;
         this.fixedLayer = fixedLayer;
@@ -25,7 +26,7 @@ export class CanvasArea extends MoveArea {
     }
 
     getLayoutRequirements() {
-        return { width: this.standardWidth, height: this.standardHeight,
+        return { width: this.standardWidth, height: this.standardHeight, fixedSize: this.fixedSize,
             topLeftOffset: this.topLeftOffset, bottomRightOffset: this.bottomRightOffset };
     }
 

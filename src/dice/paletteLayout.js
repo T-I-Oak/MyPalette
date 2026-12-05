@@ -1,6 +1,14 @@
 import { FIELD_WIDTH, FIELD_DEPTH, FIELD_VIEW_COSINE, fieldCenterVertices } from './field.js';
 import { READY_HEIGHT } from './pose.js';
 
+const controlFont = 24;
+const rerollRightsWidth = 36 + 4 + controlFont * 4;
+const rerollButtonWidth = characters => 30 + 2 + controlFont * characters + 12 + 2;
+export const paletteFixedSize = Object.freeze({
+    width: rerollRightsWidth + 6 * 2 + rerollButtonWidth(7) + rerollButtonWidth(6),
+    height: 50 + 36 + 40,
+});
+
 export const paletteMetrics = Object.freeze({ pixelsPerUnit: 20, padding: 8 });
 const projectedHeight = FIELD_DEPTH * FIELD_VIEW_COSINE;
 const viewSine = Math.sqrt(1 - FIELD_VIEW_COSINE ** 2);

@@ -136,10 +136,5 @@ export function createLayoutScreen(viewport, button) {
         get panelState() { return { mode, open: target === 1, progress, manualRevision }; },
         openPanel() { if (target !== 1) setPanel(true); },
         closePanel() { if (target !== 0) setPanel(false); },
-        setFixedScale(scale) {
-            if (!Number.isFinite(scale) || scale <= 0) throw new RangeError('Expected positive fixed scale');
-            layout.fixedScale = scale;
-            render();
-        },
         subscribe(listener) { listeners.add(listener); return () => listeners.delete(listener); } };
 }

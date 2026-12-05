@@ -20,7 +20,7 @@ const base = process.argv[2] || 'http://127.0.0.1:3000/MyPalette/';
             assert.equal(await page.locator('.PaintingCard').evaluate(n => n.style.opacity), '0');
             fs.mkdirSync('tmp_painting_sizes', { recursive: true });
             await page.screenshot({ path: `tmp_painting_sizes/review-${id}-${step}-desktop.png` });
-            await page.setViewportSize({ width: 390, height: 844 }); await page.selectOption('#scale', '1.3');
+            await page.setViewportSize({ width: 390, height: 844 });
             await page.screenshot({ path: `tmp_painting_sizes/review-${id}-${step}.png` });
             await page.locator('#restore').click();
             await page.waitForFunction(() => !document.querySelector('#restore').disabled);
@@ -28,6 +28,6 @@ const base = process.argv[2] || 'http://127.0.0.1:3000/MyPalette/';
             await page.setViewportSize({ width: 1200, height: 800 });
         }
         assert.deepEqual(errors, []);
-        console.log('PASS: review v' + require('../../package.json').version + ', 45 choices, A01/B08/C15, all 3 transitions, A/B resize, scale1.3, restoration');
+        console.log('PASS: review v' + require('../../package.json').version + ', 45 choices, A01/B08/C15, all 3 transitions, A/B resize, restoration');
     } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

@@ -22,7 +22,6 @@ import './src/ui/theme.css';import './src/ui/layout.css';import './src/ui/textur
 import './src/ui/states.css';import './src/ui/screenLayout/layout.css';
 Math.random=()=>.4;
 const root=document.querySelector('main'),screen=createLayoutScreen(root,document.querySelector('button'));
-screen.setFixedScale(window.fixedScale);
 const presentation=createLayoutPresentation(screen),mounted=mountGame(root,${JSON.stringify(settings)},presentation);
 window.check={screen,presentation,mounted};window.probe={failures:[],flips:{},samples:0};
 function observe(){
@@ -56,13 +55,13 @@ requestAnimationFrame(observe);
     try {
         for (const reducedMotion of ['no-preference', 'reduce']) for (const viewport of [
             { width: 1200, height: 800 }, { width: 800, height: 1200 },
-        ]) for (const fixedScale of [.65, 1, 1.2]) {
-            const key = `${viewport.width}x${viewport.height}-${fixedScale}-${reducedMotion}`;
+            { width: 390, height: 844 }, { width: 844, height: 390 }, { width: 1200, height: 180 },
+        ]) {
+            const key = `${viewport.width}x${viewport.height}-${reducedMotion}`;
             if (process.env.MYPALETTE_CARD_CASE && process.env.MYPALETTE_CARD_CASE !== key) continue;
             const page = await browser.newPage({ viewport, reducedMotion });
             try {
                 const errors = []; page.on('pageerror', error => errors.push(error.message));
-                await page.addInitScript(scale => { window.fixedScale = scale; }, fixedScale);
                 await page.route(base, route => route.fulfill({ contentType: 'text/html; charset=utf-8', body: fixture }));
                 await installDayStartGate(page);
                 await page.goto(base); await page.waitForFunction(() => window.check);
@@ -116,7 +115,7 @@ requestAnimationFrame(observe);
                 if (reducedMotion === 'no-preference') for (const motion of ['stock-reveal', 'draw', 'hand-return-flip']) {
                     assert.ok(probe.flips[motion] > 0, key + ': observed ' + motion);
                 }
-                const result = { key, mode, viewport, fixedScale, reducedMotion, version, browser: browser.version(), ...probe };
+                const result = { key, mode, viewport, reducedMotion, version, browser: browser.version(), ...probe };
                 results.push(result); fs.writeFileSync(path.join(out, process.env.MYPALETTE_CARD_CASE ? `results-${key}.json` : 'results.json'), JSON.stringify(results, null, 2));
                 console.log('PASS ' + key + ' ' + JSON.stringify(probe.flips));
             } finally { await page.close(); }

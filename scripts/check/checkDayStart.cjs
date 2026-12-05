@@ -41,6 +41,7 @@ const base = process.argv[2] || 'http://127.0.0.1:3000/MyPalette/';
                 await page.route(base, route => route.fulfill({ contentType: 'text/html', body: `
                 <body class="theme-atelier texture-layout"><main class="LayoutScreen"><button id="panel-toggle" class="PanelToggle" type="button"></button></main>
                 <script type="module">
+                import {initializeAppVersion} from './src/version.js';initializeAppVersion();
                 import {createLayoutScreen} from './src/ui/screenLayout/createLayoutScreen.js';
                 import {createLayoutPresentation} from './src/game/layoutPresentation.js';
                 import {mountGame} from './src/game/view.js';
@@ -67,7 +68,7 @@ const base = process.argv[2] || 'http://127.0.0.1:3000/MyPalette/';
                 await page.getByRole('button',{name:'今日の仕事を終える',exact:true}).click();
                 await page.waitForFunction(()=>document.querySelector('[data-day-start="next"]'),null,{timeout:60000});
                 await page.setViewportSize({width:viewport.width+40,height:viewport.height+30});
-                await page.evaluate(()=>{check.screen.setFixedScale(.8);check.screen.openPanel();});
+                await page.evaluate(()=>{check.screen.openPanel();});
                 await ready();
                 const samples = await page.evaluate(()=>window.samples);
                 if (reducedMotion==='no-preference') assert.ok(samples.some(s=>s.motion==='next'&&s.day===1));

@@ -61,14 +61,12 @@ fs.mkdirSync(output,{recursive:true});
                 assert(await confirm.isEnabled());
                 await listTap('D3');assert.equal(await confirm.isEnabled(),type==='reroll');
                 await listTap('D3');
-                for(const viewport of [{width:800,height:1200},{width:1200,height:900}]) {
+                for(const viewport of [{width:800,height:1200},{width:390,height:844},{width:844,height:390},{width:1200,height:900}]) {
                     await page.setViewportSize(viewport);
-                    for(const scale of [.65,1,1.2]) {
-                        await page.evaluate(scale=>reviewScreen.setFixedScale(scale),scale);
-                        assert(await confirm.isEnabled());
-                        const box=await confirm.boundingBox();assert(box.width>0 && box.x>=0 && box.x+box.width<=viewport.width+1);
-                        await page.screenshot({path:`${output}/${type}-${reducedMotion}-${viewport.width}-${scale}.png`});
-                    }
+                    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+                    assert(await confirm.isEnabled());
+                    const box=await confirm.boundingBox();assert(box.width>0 && box.x>=0 && box.x+box.width<=viewport.width+1);
+                    await page.screenshot({path:`${output}/${type}-${reducedMotion}-${viewport.width}-${viewport.height}.png`});
                 }
                 const tickets=await page.evaluate(()=>review.session.game.state.rerolls);
                 assert(await confirm.isEnabled());await confirm.evaluate(button=>button.click());
@@ -85,7 +83,7 @@ fs.mkdirSync(output,{recursive:true});
                     else if(type==='changeSpecialFace')assert.deepEqual(die.faces[die.current],{special:'fame1'});
                     assert.deepEqual(result.faces[i],die.faces);
                 }
-                console.log(`PASS ${type} ${reducedMotion}: both selection paths, count, A/B, scale, result`);
+                console.log(`PASS ${type} ${reducedMotion}: both selection paths, count, A/B dimensions, result`);
             }
             for(const type of ['changeColor','changeMaterial','changeSpecialFace','useDie','reroll']) {
                 for(const mode of ['chain','short','empty']) {

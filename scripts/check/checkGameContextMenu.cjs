@@ -81,15 +81,13 @@ const base = process.argv[2] || 'http://127.0.0.1:3000/MyPalette/';
                 .some(node => node.textContent === 'すべてリロール' && !node.disabled), null, { timeout: 90000 });
             for (const viewport of [{ width: 1200, height: 800 }, { width: 800, height: 1200 }]) {
                 await page.setViewportSize(viewport);
-                for (const scale of [.65, 1, 1.2]) {
-                    if (process.env.MYPALETTE_VERIFY_DIST !== '1') await page.evaluate(scale => contextLayout.setFixedScale(scale), scale);
+                    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
                     await check('.LayoutScreen, .LayoutArea, .PaletteViewport, .DiceViewport, .PaintingCard, .PaletteFixedActions');
                     await page.locator('.PaletteViewport').click({ button: 'right', position: { x: 5, y: 5 } });
                     assert.equal(await page.evaluate(() => contextEvents.at(-1)), true);
                     await page.locator('.DiceListOpen').tap();
                     await check('.DiceList, .DiceListFace');
                     await page.locator('.DiceListClose').tap();
-                }
                 await page.screenshot({ path: `tmp_game_context_menu/${process.env.MYPALETTE_VERIFY_DIST === '1' ? 'dist' : 'dev'}-${viewport.width}-${reducedMotion}.png` });
             }
             await page.locator('[data-scene-area="hand"] [data-scene-card]').first().click();
@@ -112,7 +110,7 @@ const base = process.argv[2] || 'http://127.0.0.1:3000/MyPalette/';
                 await check('.PaletteViewport');
             }
             assert.deepEqual(errors, []);
-            console.log(`PASS context menu: ${reducedMotion}, ${process.env.MYPALETTE_VERIFY_DIST === '1' ? 'dist A/B' : 'dev A/B x 3 scales, end/restart'}`);
+            console.log(`PASS context menu: ${reducedMotion}, ${process.env.MYPALETTE_VERIFY_DIST === '1' ? 'dist A/B' : 'dev A/B dimensions, end/restart'}`);
             await page.close();
         }
         console.log(`Browser: ${browser.version()}; Safari physical long press remains an owner check`);
