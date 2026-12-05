@@ -105,7 +105,7 @@ export function createLayoutPresentation(screen, resultGraphics) {
             play.setEndDayButton(infoControls.querySelector('[data-game-end-day]'));
             const gameActions = document.createElement('div'); gameActions.className = 'PlaySessionActions';
             gameActions.append(...status.querySelectorAll(':scope > .GameAnimationNotice'));
-            const handSection = move('hand', '.hand'); handSection.querySelector('h2').remove(); hand.present(handSection);
+            const handSection = move('hand', '.hand'); handSection.querySelector('h2').remove(); hand.present(handSection, state, actions.waiting);
             stock.present(move('stock', '.GameStockPane'), { ...state, stocks: cards.display.stocks, public: cards.display.public }, actions);
             // Layout updates can run before this render completes; retain its selection snapshot.
             boardSelection = [{ phase: state.phase, pending: state.pending ? { kind: state.pending.kind } : null }, {

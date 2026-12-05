@@ -18,7 +18,7 @@ export function layoutHand(width, height, count) {
     const interval = count > 1 ? Math.min(envelopeWidth + gap, available / (count - 1)) : 0;
     const rowWidth = envelopeWidth + Math.max(0, count - 1) * interval;
     const x = (width - rowWidth) / 2 + (envelopeWidth - cardWidth) / 2;
-    const y = padding + (envelopeHeight - cardHeight) / 2;
+    const y = height - padding - (envelopeHeight + cardHeight) / 2;
     return Array.from({ length: count }, (_, index) => ({ x: x + interval * index, y }));
 }
 

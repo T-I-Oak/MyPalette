@@ -70,6 +70,24 @@ test('正式presentationを初期化し、自動日次開始と物理ロール�
     assert.equal(x.root.querySelector('[data-game-end-day]').disabled, false);
 });
 
+test('ステップ変更は手札ボタンで適用し、演出後に有効化し連続要求へ進む', async t => {
+    const x = await setup(t); await x.ready();
+    const s = x.game.state, card = s.hand[0], target = s.hand[1];
+    x.game.definitions[card.id].steps[0].playEffects = [2, 0].map(step => ({ type: 'changeCardStep', step }));
+    x.animate(true); x.handlers.cardActions(card.id)[0].run();
+    assert.equal(x.root.querySelector('.GameChoice'), null);
+    assert.equal(x.handlers.cardActions(target.id)[0].enabled, false);
+    assert.equal(x.root.querySelector('[data-game-end-day]').disabled, true);
+    x.animations[0].gate.resolve(); await flushTasks(); x.animate(false);
+    const first = x.handlers.cardActions(target.id)[0];
+    assert.equal(first.id, 'applyStep'); assert.equal(first.run(), true); assert.equal(target.step, 2);
+    assert.equal(first.run(), false);
+    assert.equal(x.root.querySelector('.GameChoice'), null);
+    assert.equal(x.handlers.cardActions(target.id)[0].run(), true); assert.equal(target.step, 0);
+    assert.equal(s.pending, null);
+    assert.equal(x.handlers.cardActions(target.id)[0].id, 'play');
+});
+
 test('カード操作をdispatchし、演出中の操作をロックして完了後に選択と操作を復帰する', async t => {
     const x = await setup(t); await x.ready();
     const s = x.game.state, card = s.hand[0];
@@ -163,6 +181,17 @@ test('presentationなしの経路では自動ロールとDOMの操作を使う',
     await namedButton(slot, '着手').click(); await flushTasks();
     assert.equal(s.field.at(-1).id, card.id); assert.equal(s.hand.length, 3);
     assert.equal(x.root.querySelectorAll('.GameBoard').length, 1);
+});
+
+test('評価用表示もステップ選択dialogを使わず手札から適用する', async t => {
+    const x = await setup(t, { animated: false }), s = x.game.state;
+    const source = s.hand[0], target = s.hand[1];
+    x.game.definitions[source.id].steps[0].playEffects = [{ type: 'changeCardStep', step: 1 }];
+    await namedButton(x.root.querySelector(`[data-card-id="${source.id}"]`), '着手').click(); await flushTasks();
+    assert.equal(s.pending.effectType, 'changeCardStep');
+    assert.equal(x.root.querySelector('.GameChoice'), null);
+    await x.root.querySelector(`[data-hand-step="${target.id}"]`).click(); await flushTasks();
+    assert.equal(target.step, 1); assert.equal(s.pending, null);
 });
 
 for (const outcome of ['complete', 'reject']) test(`dispose後の達成演出（${outcome}）はゲーム状態と後続処理に触れない`, async t => {

@@ -1,5 +1,7 @@
 import { layoutHand, handActionPosition, handMetrics } from './handLayout.js';
 import './hand.css';
+import { paintingIcons, releasePaintingIcons } from '../cardIcons.js';
+import { cardMessages } from './cardMessages.js';
 
 export function createHandPresentation(area, host, scene) {
     host.classList.add('HandArea');
@@ -7,12 +9,26 @@ export function createHandPresentation(area, host, scene) {
     const controls = document.createElement('div');
     controls.className = 'HandFixedActions';
     area.canvas.closest('.LayoutContent').append(controls);
+    const selectionNotice = document.createElement('div'); selectionNotice.className = 'HandSelectionNotice Surface texture-paper';
+    selectionNotice.setAttribute('role', 'status'); selectionNotice.hidden = true;
+    area.canvas.closest('.LayoutContent').append(selectionNotice);
     let cards = [];
     const actions = new Map();
 
     function follow() {
         if (!scene.model) return;
         const frame = area.layoutFrame;
+        if (!selectionNotice.hidden) {
+            const origin = area.canvas.closest('.LayoutContent').getBoundingClientRect();
+            const artworks = scene.display.hand.map(card => scene.component(card.id).element.querySelector('.PaintingArtwork').getBoundingClientRect());
+            const centerY = artworks.reduce((sum, rect) => sum + rect.top + rect.height / 2, 0) / artworks.length;
+            selectionNotice.style.top = `${centerY - origin.top}px`;
+        }
+        Object.assign(selectionNotice.style, {
+            left: `${frame.rect.x + frame.rect.width / 2}px`,
+            maxWidth: `${Math.max(1, frame.rect.width / frame.fixedScale - 24)}px`,
+            transform: `translate(-50%, -50%) scale(${frame.fixedScale})`,
+        });
         controls.style.transform = `scale(${frame.fixedScale})`;
         controls.inert = scene.busy;
         const handIds = new Set(scene.display.hand.map(card => card.id));
@@ -41,7 +57,17 @@ export function createHandPresentation(area, host, scene) {
         follow();
     }
     return {
-        present(section) {
+        present(section, state, waiting = false) {
+            const request = state.pending;
+            selectionNotice.hidden = waiting || request?.effectType !== 'changeCardStep';
+            releasePaintingIcons(selectionNotice);
+            selectionNotice.replaceChildren();
+            if (!selectionNotice.hidden) {
+                const icon = paintingIcons([request.effect], 'effect');
+                const text = cardMessages();
+                selectionNotice.append(text.selectHandCard, icon, text.applyHandEffect);
+                selectionNotice.setAttribute('aria-label', request.title);
+            }
             cards = [...section.querySelectorAll('.GameHandCards > .GameCardSlot')]
                 .filter(card => card.querySelector('.GameCardActions').childElementCount);
             for (const card of cards) {
@@ -58,7 +84,9 @@ export function createHandPresentation(area, host, scene) {
         clear() {
             cards = [];
             actions.clear(); controls.replaceChildren();
+            releasePaintingIcons(selectionNotice);
+            selectionNotice.hidden = true;
         },
-        dispose() { controls.remove(); },
+        dispose() { controls.remove(); releasePaintingIcons(selectionNotice); selectionNotice.remove(); },
     };
 }
