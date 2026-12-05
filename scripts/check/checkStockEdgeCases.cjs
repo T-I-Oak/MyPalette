@@ -15,6 +15,7 @@ const settings = JSON.parse(fs.readFileSync('public/data/cards.json', 'utf8'));
         await page.route(base, route => route.fulfill({ contentType: 'text/html; charset=utf-8', body: `
             <body class="theme-atelier texture-layout"><main class="LayoutScreen"><button id="panel-toggle" class="PanelToggle"></button></main>
             <script type="module">
+            import {initializeAppVersion} from './src/version.js';initializeAppVersion();
             import {createLayoutScreen} from './src/ui/screenLayout/createLayoutScreen.js';
             import {createLayoutPresentation} from './src/game/layoutPresentation.js';
             import {mountGame} from './src/game/view.js';
@@ -43,22 +44,31 @@ const settings = JSON.parse(fs.readFileSync('public/data/cards.json', 'utf8'));
             const id=await page.locator('[data-hand-return]:enabled').first().getAttribute('data-hand-return');
             await page.locator('[data-hand-return]:enabled').first().click({force:true});
             if(process.env.MYPALETTE_STOCK_MOTION) {
-                await page.locator('[data-stock-hand-motion]').first().waitFor();
-                if(cycle===0) {
-                    await page.setViewportSize({width:390,height:844});
-                    await page.evaluate(()=>window.stockCheck.screen.setFixedScale(1.25));
-                }
+                await page.locator('[data-card-scene-motion^="hand-return-"]').waitFor();
+                const size = cycle === 0 ? {width:390,height:844,mode:'B'} : {width:1200,height:800,mode:'A'};
+                await page.setViewportSize({width:size.width,height:size.height});
+                await page.waitForFunction(({width,height,mode}) => innerWidth === width && innerHeight === height
+                    && stockCheck.screen.panelState.mode === mode, size);
+                await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
             }
-            await page.locator(`[data-stock-acquire="${id}"]`).waitFor();
+            await page.locator(`[data-stock-acquire="${id}"]:enabled`).waitFor();
             assert.equal(await page.locator('[data-stock-acquire]').count(),1);
             assert.equal(await page.locator('.GameChoice[open]').count(),0);
+            if(process.env.MYPALETTE_STOCK_MOTION) {
+                const expected = cycle === 0 ? {width:390,height:844,mode:'B'} : {width:1200,height:800,mode:'A'};
+                const actual = await page.evaluate(() => ({width:innerWidth,height:innerHeight,mode:stockCheck.screen.panelState.mode}));
+                assert.deepEqual(actual, expected);
+                const bounds = await page.locator(`[data-stock-acquire="${id}"]`).boundingBox();
+                assert(bounds.width > 0 && bounds.height > 0 && bounds.x >= 0 && bounds.x + bounds.width <= actual.width + 1);
+                console.log(`PASS stock return/arrival/acquire cycle ${cycle + 1}: ${actual.mode} ${actual.width}x${actual.height}`);
+            }
             await page.locator(`[data-stock-acquire="${id}"]`).click({force:true});
             if(process.env.MYPALETTE_STOCK_MOTION) {
-                await page.locator('[data-stock-hand-motion]').first().waitFor();
-                const copies=await page.locator(`[data-stock-motion-card="${id}"]`).count();
-                assert.equal(copies,0,'last acquired card is not duplicated in the moving stock');
+                await page.locator('[data-card-scene-motion="stock-transfer"]').waitFor();
+                assert.equal(await page.locator(`.CardSceneCard[data-scene-id="${id}"]`).count(),1,'moving card keeps one wrapper');
+                assert.equal(await page.locator(`.PaintingCard[data-scene-card="${id}"]`).count(),1,'acquired card is not duplicated');
             }
-            await page.waitForFunction(()=>!document.querySelector('[data-stock-hand-motion],[data-stock-motion-card]'));
+            await page.waitForFunction(()=>!stockCheck.presentation.cards.busy && !document.querySelector('[data-card-scene-motion]'));
             assert.equal(await page.evaluate(id=>window.stockCheck.mounted.session.game.state.hand.find(c=>c.id===id).step,id),0);
             assert.equal(await page.locator('[data-scene-area=stock] .PaintingCard').count(),0);
         }
@@ -68,7 +78,7 @@ const settings = JSON.parse(fs.readFileSync('public/data/cards.json', 'utf8'));
             g.step(g.state.hand[0]).playEffects=[{type:'gainStockCards',count:2}];
         });
         await page.locator('.HandFixedActions button:enabled').first().click({force:true});
-        await page.waitForFunction(()=>!window.stockCheck.mounted.session.game.state.pending && !document.querySelector('[data-stock-hand-motion],[data-stock-motion-card]'));
+        await page.waitForFunction(()=>!window.stockCheck.mounted.session.game.state.pending && !stockCheck.presentation.cards.busy && !document.querySelector('[data-card-scene-motion]'));
         assert.equal(await page.locator('[data-stock-acquire]').count(),0);
         assert.equal(await page.locator('[data-hand-return]').count(),0);
         await page.waitForTimeout(1500);
@@ -85,6 +95,6 @@ const settings = JSON.parse(fs.readFileSync('public/data/cards.json', 'utf8'));
             console.log('empty stock UI',await page.locator('.LayoutScreen').innerText());
         }
         assert.deepEqual(errors,[]);
-        console.log('stock edges: empty-grade return, same-card acquisition, two exchanges, resize/scale, no duplicates, all-empty gain and ordering passed');
+        console.log('stock edges: empty-grade return, same-card acquisition, two exchanges, A/B viewport resize, no duplicates, all-empty gain and ordering passed');
     } finally { await browser.close(); }
 })().catch(error=>{console.error(error);process.exitCode=1;});

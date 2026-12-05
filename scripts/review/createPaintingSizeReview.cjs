@@ -6,7 +6,7 @@ const html = `<!doctype html><meta charset="utf-8"><meta name="viewport" content
 <strong>絵のサイズ確認 <span id="version"></span></strong><p>通常の描画・描き換え処理を使う確認画面です。ゲーム進行と保存データは変更しません。</p>
 <select id="artwork"></select><select id="step"><option value="0">0→1</option><option value="1">1→2</option><option value="2">2→3</option></select>
 <p><button id="paint">描き換え</button> <button id="restore">カードへ戻す</button></p>
-<label>固定倍率 <select id="scale"><option>1</option><option>0.7</option><option>1.3</option></select></label>
+<span>画面寸法を変更して表示を確認</span>
 <p id="status"></p><p>描き換え後のカードの絵</p><div id="source" style="width:240px;max-width:100%"></div>
 </aside><script type="module">
 import {createLayoutScreen} from './src/ui/screenLayout/createLayoutScreen.js';
@@ -40,7 +40,6 @@ function reset(){
  status.textContent=definition.id+' Step '+step+'→'+(step+1)+' / 合成画像1536×1024 / カンバス幅1.3';
 }
 select.onchange=stepSelect.onchange=reset;
-document.querySelector('#scale').onchange=event=>screen.setFixedScale(Number(event.target.value));
 document.querySelector('#paint').onclick=async()=>{
  reset();buttons.forEach(b=>b.disabled=true);controller=new AbortController();
  try{const step=Number(stepSelect.value),id=definition.id;

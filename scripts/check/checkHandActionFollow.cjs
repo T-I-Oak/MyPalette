@@ -8,12 +8,13 @@ const base = process.argv[2] || 'http://127.0.0.1:3000/MyPalette/';
     try {
         const page = await browser.newPage({ viewport: { width: 1200, height: 800 }, reducedMotion: 'no-preference' });
         const errors = [];
-        page.on('pageerror', error => errors.push(error.message));
+        page.on('pageerror', error => { errors.push(error.message); console.error(error.stack); });
         const settings = JSON.parse(fs.readFileSync('public/data/cards.json', 'utf8'));
         for (const card of settings.cards) for (const step of card.steps) { step.playEffects = [{ type: 'drawCards', count: 2 }]; step.achievementEffects = []; }
         await page.route(base, route => route.fulfill({ contentType: 'text/html', body: `
         <body class="theme-atelier texture-layout"><main class="LayoutScreen"><button class="PanelToggle"></button></main>
         <script type="module">
+        import {initializeAppVersion} from './src/version.js';initializeAppVersion();
         import {createLayoutScreen} from './src/ui/screenLayout/createLayoutScreen.js';
         import {createLayoutPresentation} from './src/game/layoutPresentation.js';
         import {mountGame} from './src/game/view.js';
@@ -59,14 +60,13 @@ const base = process.argv[2] || 'http://127.0.0.1:3000/MyPalette/';
             await page.locator('.HandFixedActions [data-card-id="'+id+'"] button').click();
             await page.waitForFunction(() => document.querySelector('[data-card-scene-motion="play"]'));
             assert.equal(await page.locator('.HandFixedActions [data-card-id="'+id+'"]').count(),0,'played action disappears at movement start');
-            if(resize) { await page.setViewportSize({width:390,height:844}); await page.evaluate(() => check.screen.setFixedScale(.65)); }
+            if(resize) { await page.setViewportSize({width:390,height:844}); }
             await idle();
             assert.equal(await page.locator('.HandFixedActions [data-card-id="'+id+'"]').count(),0);
             return id;
         };
         const first = await play(true);
         await page.setViewportSize({width:1200,height:800});
-        await page.evaluate(() => check.screen.setFixedScale(1));
         const second = await play();
         const samples = await page.evaluate(() => window.samples);
         const arrivals = await page.evaluate(() => window.arrivals);

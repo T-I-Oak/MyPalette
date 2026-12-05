@@ -8,9 +8,10 @@ html,body{margin:0;height:100%;overflow:hidden}body{display:flex;flex-direction:
 main.LayoutScreen{flex:1;min-height:0;height:0;width:100%;align-self:center}body[data-narrow=true] main{width:min(100%,390px)}
 </style></head><body class="theme-atelier texture-layout">
 <aside class="guide"><p>MP47-01 / ${version}：初日と着手時の効果ドローを観察してください。「着手」は各カードが手札へ到着してから表示されます。複数枚では先に到着したカードから表示され、演出完了まで操作できません。着手したカードのボタンは移動開始時に消え、残る手札も追従します。保存済み設定は変更しません。</p>
-<button id="restart">最初から</button><button id="width">A/B幅切替</button><label>固定倍率<select id="scale"><option value="1">1</option><option value="0.65">0.65</option><option value="1.2">1.2</option></select></label><span id="status"></span></aside>
+<button id="restart">最初から</button><button id="width">A/B幅切替</button><span>画面寸法を変更して表示を確認</span><span id="status"></span></aside>
 <main class="LayoutScreen"><button id="panel-toggle" class="PanelToggle" type="button"></button></main>
 <script type="module">
+import {initializeAppVersion} from './src/version.js';initializeAppVersion();
 import {createLayoutScreen} from './src/ui/screenLayout/createLayoutScreen.js';
 import {createLayoutPresentation} from './src/game/layoutPresentation.js';
 import {mountGame} from './src/game/view.js';import {loadSettings} from './src/settingsStorage.js';
@@ -20,10 +21,8 @@ for(const card of settings.cards)for(const step of card.steps){step.playEffects=
 const root=document.querySelector('main'),screen=createLayoutScreen(root,document.querySelector('#panel-toggle'));
 const presentation=createLayoutPresentation(screen),mounted=mountGame(root,settings,presentation);
 window.handActionReview={screen,presentation,mounted};
-screen.setFixedScale(1);
 document.querySelector('#restart').onclick=()=>location.reload();
 document.querySelector('#width').onclick=()=>{document.body.dataset.narrow=String(document.body.dataset.narrow!=='true');};
-document.querySelector('#scale').onchange=event=>screen.setFixedScale(Number(event.target.value));
 document.querySelector('#status').textContent=matchMedia('(prefers-reduced-motion: reduce)').matches?'動きを減らす：有効':'動きを減らす：無効';
 </script></body></html>`, 'utf8');
 console.log('tmp_hand_action_review.html / '+version);

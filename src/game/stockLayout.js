@@ -19,6 +19,8 @@ export const stockStandardSize = Object.freeze({
     width: Math.ceil(envelopeWidth * 3 + gap * 2 + padding * 2),
     height: Math.ceil(envelopeHeight + stackHeight + lift + labelHeight + labelGap + padding + bottomPadding),
 });
+export const stockFixedSize = Object.freeze({ width: 3 * (24 * 2 + 24 + 2 + 4), height: 36 + 40 + 36 });
+
 export const stockOffsets = Object.freeze({ topLeftOffset: { x: 0, y: 36 }, bottomRightOffset: { x: 0, y: 40 } });
 
 export function layoutStock(width, height) {

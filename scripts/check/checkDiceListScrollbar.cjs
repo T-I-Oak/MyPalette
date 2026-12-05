@@ -11,8 +11,9 @@ const base=process.argv[2]||'http://127.0.0.1:3000/MyPalette/tmp_dice_list_revie
    const scroll=page.locator('.DiceListScroll'),rail=page.locator('.ScrollBar'),thumb=page.locator('.ScrollThumb');
    const panel=page.locator('.DiceList'),status=page.locator('.ReviewTools output');
    assert.equal(await scroll.evaluate(n=>getComputedStyle(n).scrollbarWidth),'none');
-   for(const scale of [.7,1.25]) {
-    await page.evaluate(async scale=>{reviewScreen.setFixedScale(scale);document.querySelector('.DiceListScroll').scrollTop=0;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));},scale);
+   for(const height of [700,1000]) {
+    await page.setViewportSize({width,height});
+    await page.evaluate(async()=>{document.querySelector('.DiceListScroll').scrollTop=0;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));});
     assert.equal(await rail.evaluate(n=>n.classList.contains('state-inactive')),false);
     const box=await panel.boundingBox(),r=await rail.boundingBox(),t=await thumb.boundingBox();
     await page.mouse.move(t.x+t.width/2,t.y+t.height/2);await page.mouse.down();

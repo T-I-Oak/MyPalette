@@ -18,7 +18,7 @@ const base = process.argv[2] || 'http://127.0.0.1:3000/MyPalette/';
         for (const [width, height] of [[1200, 900], [390, 844], [844, 390], [320, 568]]) {
             await page.setViewportSize({ width, height });
             await start('simple');
-            await page.selectOption('#scale', '0.75');
+            await page.evaluate(() => new Promise(resolve => requestAnimationFrame(resolve)));
             const bounds = await page.locator('.EffectNoticeGroup').evaluate(node => {
                 const r = node.getBoundingClientRect();
                 return { left: r.left, right: r.right, top: r.top, bottom: r.bottom };

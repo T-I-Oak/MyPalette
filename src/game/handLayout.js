@@ -11,6 +11,8 @@ export const handStandardSize = Object.freeze({
     width: Math.ceil(padding * 2 + envelopeWidth * 4 + gap * 3),
     height: Math.ceil(padding * 2 + envelopeHeight),
 });
+export const handFixedSize = Object.freeze({ width: 4 * (24 * 2 + 24 + 2 + 4), height: 40 + 36 });
+
 export const handOffsets = Object.freeze({ topLeftOffset: { x: 0, y: 0 }, bottomRightOffset: { x: 0, y: 40 } });
 
 export function layoutHand(width, height, count) {

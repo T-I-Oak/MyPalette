@@ -46,8 +46,19 @@ const reviewUrl = new URL('tmp_use_dice_review.html', base).href;
             assert.equal(await page.locator('.GameChoice').count(), 0);
             for (const size of [{ width: 390, height: 844 }, { width: 1200, height: 800 }]) {
                 await page.setViewportSize(size);
-                await page.evaluate(() => window.useDiceReview.screen.setFixedScale(.75));
+                const mode = size.width >= size.height ? 'A' : 'B';
+                await page.waitForFunction(({width,height,mode}) => innerWidth === width && innerHeight === height
+                    && useDiceReview.screen.panelState.mode === mode, {...size,mode});
+                await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
                 await choice.waitFor();
+                const bounds = await choice.boundingBox();
+                assert(bounds.width > 0 && bounds.height > 0 && bounds.x >= 0 && bounds.x + bounds.width <= size.width + 1);
+                assert(await choice.isDisabled());
+                await selectDice(2);
+                assert(await choice.isEnabled());
+                await selectDice(2);
+                assert(await choice.isDisabled());
+                console.log(`PASS useDie ${reducedMotion}: ${mode} ${size.width}x${size.height}, selection and confirm state`);
             }
             await selectDice(2);
             assert(await choice.isEnabled());await choice.evaluate(button=>button.click());
@@ -71,7 +82,7 @@ const reviewUrl = new URL('tmp_use_dice_review.html', base).href;
                 throw error;
             });
             assert.ok(await page.evaluate(() => [...document.querySelectorAll('[data-scene-area=hand] .PaintingCard')].every(n => n.classList.contains('state-achievable'))));
-            console.log(`PASS: ${reducedMotion}, normal/special, permanent/temporary, retained faces, A/B resize, fixed scale, palette, hand glow, reuse`);
+            console.log(`PASS: ${reducedMotion}, normal/special, permanent/temporary, retained faces, A/B viewport resize, palette, hand glow, reuse`);
         }
         for (const mode of process.env.MYPALETTE_ICONS_ONLY ? [] : ['reward', 'chain', 'empty']) {
             await page.goto(reviewUrl);

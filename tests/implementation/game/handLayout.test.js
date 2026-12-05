@@ -1,3 +1,4 @@
+import { ScreenLayout } from '../../../src/ui/screenLayout/ScreenLayout.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { handStandardSize, handMetrics, layoutHand, handButtonCenter, handActionPosition } from '../../../src/game/handLayout.js';
@@ -32,23 +33,28 @@ test('幅が足りない場合だけ均等に重ね、両端を描画範囲内�
     assert.ok(cards.at(-1).x + handMetrics.cardWidth < handStandardSize.width);
 });
 
-test('ボタン中心をカードの中心から固定倍率層へ変換する', () => {
+test('画面寸法から算出された倍率でボタン中心を固定倍率層へ変換する', () => {
     const slot = { x: 200, y: 18 };
-    assert.equal(handButtonCenter(slot, 0.5, 2, 10), 10 + (200 + handMetrics.cardWidth / 2) * 0.5 / 2);
+    for (const [width, height] of [[1200, 800], [390, 844], [844, 390]]) {
+        const frame = new ScreenLayout().calculate(width, height).areas.hand;
+        assert.equal(handButtonCenter(slot, frame.scale, frame.fixedScale, 10),
+            10 + (slot.x + handMetrics.cardWidth / 2) * frame.scale / frame.fixedScale);
+    }
 });
 
-test('移動中の姿勢の中心に追従し固定倍率は座標にだけ適用する', () => {
-    const frame = { rect: { x: 50, y: 400, height: 300 }, drawRect: { x: 50, y: 400 },
-        logicalWidth: 1300, logicalHeight: 460, scale: .5, fixedScale: .8 };
-    const slot = layoutHand(1300, 460, 1)[0];
-    const matrix = [.5, 0, 0, 0, 0, .5, 0, 0, 0, 0, 1, 0, 50 + slot.x * .5, 400 + slot.y * .5, 0, 1];
-    const final = handActionPosition(matrix, frame, 40);
-    assert.equal(final.x, (matrix[12] + 147 * .5) / .8);
-    assert.ok(Math.abs(final.y - (700 / .8 - 40)) < 1e-9);
-    const moving = [...matrix]; moving[12] -= 160; moving[13] -= 240;
-    const halfway = handActionPosition(moving, frame, 40);
-    assert.equal(halfway.x, final.x - 200);
-    assert.ok(Math.abs(halfway.y - (final.y - 300)) < 1e-9);
-    assert.deepEqual(handActionPosition(moving, { ...frame, fixedScale: 1.6 }, 20),
-        { x: halfway.x / 2, y: halfway.y / 2 });
+test('画面寸法変更後も移動中の姿勢の中心に追従し固定倍率は座標にだけ適用する', () => {
+    for (const [width, height] of [[1200, 800], [390, 844], [844, 390], [1200, 180]]) {
+        const frame = new ScreenLayout().calculate(width, height).areas.hand;
+        const { scale, fixedScale } = frame;
+        const slot = layoutHand(frame.logicalWidth, frame.logicalHeight, 1)[0];
+        const matrix = [scale, 0, 0, 0, 0, scale, 0, 0, 0, 0, 1, 0,
+            frame.drawRect.x + slot.x * scale, frame.drawRect.y + slot.y * scale, 0, 1];
+        const final = handActionPosition(matrix, frame, 40);
+        assert.equal(final.x, (matrix[12] + 147 * scale) / fixedScale);
+        assert.ok(Math.abs(final.y - ((frame.rect.y + frame.rect.height) / fixedScale - 40)) < 1e-9);
+        const moving = [...matrix]; moving[12] -= 160; moving[13] -= 240;
+        const halfway = handActionPosition(moving, frame, 40);
+        assert.ok(Math.abs(halfway.x - final.x + 160 / fixedScale) < 1e-9);
+        assert.ok(Math.abs(halfway.y - final.y + 240 / fixedScale) < 1e-9);
+    }
 });

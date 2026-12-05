@@ -17,6 +17,7 @@ const base = process.argv[2] || 'http://127.0.0.1:3000/MyPalette/';
         await page.route(base, route => route.fulfill({ contentType: 'text/html', body: `
             <body class="theme-atelier texture-layout"><main class="LayoutScreen"><button id="toggle"></button></main>
             <script type="module">
+            import {initializeAppVersion} from './src/version.js';initializeAppVersion();
             import {createLayoutScreen} from './src/ui/screenLayout/createLayoutScreen.js';
             import {createLayoutPresentation} from './src/game/layoutPresentation.js';
             import {mountGame} from './src/game/view.js';
@@ -80,16 +81,15 @@ const base = process.argv[2] || 'http://127.0.0.1:3000/MyPalette/';
             assert(Math.abs(p.floatStart.y) < .01 && Math.abs(p.floatStart.angle + 3) < .01);
             assert(Math.abs(p.floatMiddle.y + 7) < .01 && Math.abs(p.floatMiddle.angle - 3) < .01);
         }
-        // Normal game render, A/B, resize and fixed scale must preserve animation objects.
+        // Normal game rendering and A/B viewport changes preserve animation objects.
         await page.locator('.PaintingTab').first().click();
         for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 800 }]) {
             await page.setViewportSize(viewport);
-            await page.evaluate(() => window.screenCheck.setFixedScale(.8));
             await page.waitForTimeout(100);
             assert(await page.evaluate(() => window.savedAnimations.every(([node, a, f]) =>
                 node.isConnected && node.getAnimations()[0] === a && node.firstElementChild.getAnimations()[0] === f)));
         }
-        await page.evaluate(() => { window.screenCheck.setFixedScale(1); for (const [, a, f] of window.savedAnimations) { a.play(); f.play(); } });
+        await page.evaluate(() => { for (const [, a, f] of window.savedAnimations) { a.play(); f.play(); } });
 
         // Record continuous natural floating, then reroll while emerging and while floating.
         const floating = await page.evaluate(async () => {
@@ -162,6 +162,6 @@ const base = process.argv[2] || 'http://127.0.0.1:3000/MyPalette/';
             getComputedStyle(v.result).animationName === 'none' && getComputedStyle(v.motion).animationName === 'none' &&
             getComputedStyle(v.result).opacity === '1' && !v.result.hidden)));
         assert.deepEqual(errors, []);
-        console.log('PASS: physical roll, per-result emergence, normal/special, float poses/time, render/A/B/scale persistence, emerging/floating absorption, same-face replay, consume/reuse, reduced motion');
+        console.log('PASS: physical roll, per-result emergence, normal/special, float poses/time, render/A/B viewport persistence, emerging/floating absorption, same-face replay, consume/reuse, reduced motion');
     } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

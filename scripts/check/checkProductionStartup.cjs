@@ -36,7 +36,7 @@ const waitForRoll=page=>page.waitForFunction(()=>{
   page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400)errors.push(`${r.status()} ${r.url()}`);});
   await page.goto(base);
   await page.getByRole('heading',{name:'My Palette',exact:true}).waitFor();
-  assert.equal(await page.locator('.TitleMetadata').textContent(),`© T.I.OAK 2026 | GameWorks OAKv${version}`);
+  assert.equal(await page.locator('.TitleMetadata').textContent(),`© T.I.OAK 2027 | GameWorks OAKv${version}`);
   assert.equal(await page.getByRole('link',{name:'GameWorks OAK',exact:true}).getAttribute('href'),'https://t-i-oak.github.io/GameWorksOAK/');
   assert.equal(await startDay(page).count(),0);
   const before=await titleGeometry(page);

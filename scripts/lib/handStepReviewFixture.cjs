@@ -1,15 +1,12 @@
 const { diceListReviewFixture } = require('./diceListReviewFixture.cjs');
 
 exports.handStepReviewFixture = () => diceListReviewFixture()
-    .replace('<button id="scale">固定倍率切替</button>', '')
-    .replace('let narrow=false,large=false;', 'let narrow=false;')
-    .replace(/    document.querySelector\('#scale'\).onclick=.*\n/, '')
-    .replace('<button id="section-frame"', `<select id="step"><option value="0">Step 0</option><option value="1">Step 1</option><option value="2" selected>Step 2</option></select>
+    .replace('<!-- review-case-controls -->', `<select id="step"><option value="0">Step 0</option><option value="1">Step 1</option><option value="2" selected>Step 2</option></select>
     <select id="timing"><option value="play">プレイ時</option><option value="reward">達成時</option></select>
     <select id="case"><option value="normal">単発</option><option value="same">同じ変更先を連続</option>
     <option value="chain">異なる変更先を連続</option><option value="one">対象1枚</option><option value="empty">対象なし</option>
     <option value="many">手札を増やす</option><option value="roll">前後にロール待機</option></select>
-    <button id="prepare">ケースを準備</button><output id="instruction"></output><button id="section-frame"`)
+    <button id="prepare">ケースを準備</button><output id="instruction"></output>`)
     .replace("    document.querySelector('#many').onclick", `
     document.querySelector('#prepare').onclick=()=>{
         const game=review.session.game,s=game.state;
@@ -41,6 +38,4 @@ exports.handStepReviewFixture = () => diceListReviewFixture()
         }
         document.querySelector('#instruction').textContent='先頭手札を着手。達成時はD1を選んで達成。手札の適用ボタン、またはカード面→詳細で適用。';
     };
-    document.querySelector('#many').onclick`)
-    .replace('<button id="section-frame" aria-pressed="true">セクション枠切替</button>', '')
-    .replace(/    document.querySelector\('#section-frame'\).onclick=event=>\{[\s\S]*?\n    \};\n/, '');
+    document.querySelector('#many').onclick`);

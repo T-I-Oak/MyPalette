@@ -66,6 +66,8 @@ export const infoStandardSize = Object.freeze({
     height: height + padding * 2,
 });
 
+export const infoFixedSize = Object.freeze({ width: 24 * 7, height: 24 + 12 });
+
 export function infoFormats(state, width) {
     const available = width - fixedWidth + 1e-6;
     const counts = flyerCounts(state);

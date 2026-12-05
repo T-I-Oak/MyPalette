@@ -12,7 +12,7 @@ main.LayoutScreen{flex:1;min-height:0;height:0;width:100%}#diagnostic{overflow-w
 <p>MP42 / ${version}：開始後にケースを準備→先頭の手札で着手。D1＝通常面・永続、D2＝名声特殊面・一時、D3＝ドロー特殊面・永続。保存設定は変更しません。</p>
 <select id="mode"><option value="play">着手時：2個使用済み化</option><option value="reward">達成時：2個使用済み化</option><option value="chain">連続：2個→2個→対象なし</option><option value="empty">対象なし</option></select>
 <button id="prepare" disabled>ケースを準備</button><button id="refresh" disabled>再利用</button><button onclick="location.reload()">最初から</button>
-<label>固定倍率<select id="scale"><option>1</option><option>0.75</option><option>1.25</option></select></label>
+<span>画面寸法を変更して表示を確認</span>
 <span id="icons"></span><p id="instruction"></p><p id="diagnostic"></p></aside>
 <main class="LayoutScreen"><button id="panel-toggle" class="PanelToggle" type="button"></button></main>
 <script type="module">
@@ -57,7 +57,6 @@ document.querySelector('#refresh').onclick=()=>{
  g.step(g.state.hand[0]).playEffects=[{type:'refreshDice'}];
  document.querySelector('.HandFixedActions button:enabled').click();
 };
-document.querySelector('#scale').onchange=e=>screen.setFixedScale(Number(e.target.value));
 setInterval(()=>{
  const s=mounted.session.game.state,ready=s.phase==='play'&&!mounted.session.game.task&&!presentation.cards.busy&&!document.querySelector('.EffectNoticeLayer .EffectNotice');
  document.querySelector('#prepare').disabled=prepared||!ready;

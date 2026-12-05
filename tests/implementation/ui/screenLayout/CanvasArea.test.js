@@ -37,7 +37,7 @@ test('固定倍率層へエリア側が描画でき、表示矩形と開閉だ�
     const custom = { textContent: 'エリア内部の情報' };
     area.fixedLayer.append(custom);
     const layout = new ScreenLayout();
-    const fixedScale = 400 / 540;
+    const fixedScale = layout.calculate(400, 800).areas.stock.fixedScale;
     for (const progress of [0, 0.5, 1]) {
         const frame = layout.calculate(400, 800, progress).areas.stock;
         area.applyLayout(frame, 2);

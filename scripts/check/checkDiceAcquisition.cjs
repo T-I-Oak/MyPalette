@@ -44,11 +44,9 @@ const base=process.argv[2]||'http://127.0.0.1:3001/MyPalette/';
    await page.waitForTimeout(3100);assert.equal(await page.locator('.DiceListFace.state-match').count(),0);
    for(const size of [{width:390,height:844},{width:844,height:390},{width:800,height:1200},{width:1200,height:800}]){
     await page.setViewportSize(size);
-    for(const scale of [.7,1,1.25]){
-     await page.evaluate(scale=>reviewScreen.setFixedScale(scale),scale);
+                await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
      const rect=await page.locator('.DiceList').boundingBox();assert(rect.x>=0&&rect.y>=0&&rect.x+rect.width<=size.width+1&&rect.y+rect.height<=size.height+1);
      const overflow=await page.locator('.DiceListScroll').evaluate(n=>n.scrollWidth-n.clientWidth);assert(overflow<=1);
-    }
    }
    await page.locator('.DiceListCandidates .DiceListFace').first().tap();
    const resize=await page.locator('.DiceListResize.se').boundingBox(), original=await page.locator('.DiceList').boundingBox();
