@@ -312,6 +312,7 @@ export function mountGame(root, settings, presentation = null, onFinished = null
         const canConfirmEffect = () => !disposed && !moving && !s.rollRequest && s.pending === diceEffectRequest &&
             canConfirmDiceEffect(diceEffectRequest, selected, s.dice);
         const selectingReturn = Boolean(presentation && s.pending?.kind === 'handReturn');
+        const selectingStep = s.pending?.kind === 'cards' && s.pending.effectType === 'changeCardStep';
         const visibleDice = s.phase === 'betweenDays' ? s.dayEndDice : s.dice;
         const diceSection = section(`画材ダイス ${visibleDice.length}個${s.phase === 'betweenDays' ? '（仕事終了時）' : ''}`, workspace, 'GameDicePane'), diceList = el('div', undefined, 'GameGrid');
         diceList.dataset.pane = 'dice';
@@ -350,11 +351,15 @@ export function mountGame(root, settings, presentation = null, onFinished = null
                 if (key === 'hand') {
                     const intervals = Math.max(3, s.hand.length - 1);
                     node.style.setProperty('--hand-position', index / intervals);
-                    const definition = cardActions.forCard(card.id).find(action => action.id === (selectingReturn ? 'return' : 'play'));
+                    const definition = cardActions.forCard(card.id).find(action => action.id === (selectingStep ? 'applyStep' : selectingReturn ? 'return' : 'play'));
                     if (definition) {
                         const action = cardActionButton(definition);
                         if (selectingReturn) {
                             action.dataset.handReturn = card.id;
+                            action.classList.toggle('state-attention', !action.disabled);
+                        }
+                        if (selectingStep) {
+                            action.dataset.handStep = card.id;
                             action.classList.toggle('state-attention', !action.disabled);
                         }
                         node.querySelector('.GameCardActions').prepend(action);
@@ -427,7 +432,7 @@ export function mountGame(root, settings, presentation = null, onFinished = null
         updateAchievements();
         const selectingStock = Boolean(presentation && s.pending?.kind === 'stock');
         const selectingCandidates = Boolean(presentation && s.pending?.kind === 'candidates');
-        if (s.pending && !selectingCandidates && !selectingDiceEffect && !selectingStock && !selectingReturn) selectionPanel(s.pending);
+        if (s.pending && !selectingCandidates && !selectingDiceEffect && !selectingStock && !selectingReturn && !selectingStep) selectionPanel(s.pending);
         presentation?.present(scroll, s, {
             waiting: moving,
             inspectCard(id, source) {

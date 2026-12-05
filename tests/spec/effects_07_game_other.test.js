@@ -6,6 +6,22 @@ import { specialEffects } from '../../src/game/effects.js';
 import { SPECIAL_FACES, SPECIAL_FACE_EFFECTS } from '../../src/effectCatalog.js';
 const settings = JSON.parse(readFileSync(new URL('../../public/data/cards.json', import.meta.url), 'utf8'));
 const make = () => new Game(settings, () => .51);
+
+test('7.3 step requests expose their effect and sequential requests accept same-step applications', () => {
+    const game = make(), s = game.state;
+    s.hand = [s.hand[0]];
+    const card = s.hand[0];
+    game.run(game.effects([0, 1, 1, 2, 0].map(step => ({ type: 'changeCardStep', step }))));
+    let previous;
+    for (const step of [0, 1, 1, 2, 0]) {
+        assert.equal(s.pending.kind, 'cards');
+        assert.equal(s.pending.effectType, 'changeCardStep');
+        assert.deepEqual(s.pending.effect, { type: 'changeCardStep', step });
+        assert.notEqual(s.pending, previous); previous = s.pending;
+        game.choose([card.id]); assert.equal(card.step, step);
+    }
+    assert.equal(s.pending, null);
+});
 test('7.2 fame can decrease, 7.3 draw reshuffles discard and stops when exhausted', () => {
     const game = make(), s = game.state;
     s.discard.push(...s.hand.splice(0));

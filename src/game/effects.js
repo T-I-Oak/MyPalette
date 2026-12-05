@@ -80,7 +80,8 @@ export function* resolveEffects(game, effects, noticeId) {
         else if (effect.type === 'gainStockCards') yield* stockCards(game, effect.count);
         else if (effect.type === 'activateSpecialFaces') yield* game.effects(specialEffects(s.dice), 'special', noticeId);
         else if (effect.type === 'changeCardStep') {
-            const [id] = yield* select(game, 'cards', `手札をステップ${effect.step}へ変更`, s.hand.map(c => ({ id: c.id })));
+            const [id] = yield* select(game, 'cards', `手札をステップ${effect.step}へ変更`, s.hand.map(c => ({ id: c.id })),
+                1, 1, effect.type, { effect: { ...effect } });
             if (id) s.hand.find(c => c.id === id).step = effect.step;
         } else if (effect.type === 'exchangeCards') {
             for (let i = 0; i < effect.count; i++) {

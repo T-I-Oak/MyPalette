@@ -11,6 +11,12 @@ export function createGameCardActions({ game, blocked, selection, act, animated 
         const pending = s.pending;
         const option = pending?.options.some(option => option.id === id);
         if (hand) {
+            if (pending?.kind === 'cards' && pending.effectType === 'changeCardStep') return [{
+                id: 'applyStep', label: text.applyEffect, effect: pending.effect,
+                description: `${id}: ${text.describeEffect(pending.effect)}`,
+                visible: true, enabled: available && option && !s.rollRequest && !s.achievement && !s.recycleRequest,
+                context: pending, execute: () => act(() => game.choose([id])),
+            }];
             if (pending?.kind === 'handReturn') return [{
                 id: 'return', label: text.returnToStock, visible: true, enabled: available && option, context: pending,
                 execute: () => act(() => game.choose([id])),

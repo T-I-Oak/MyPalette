@@ -38,3 +38,22 @@ test('達成は選択ダイスと現在のステップに照合し、古い選�
     x.select(['D1']); assert.equal(achieve.run(), true);
     assert.deepEqual(x.calls, [['achieve', 'A01', ['D1']]]);
 });
+
+test('ステップ適用は候補・要求・演出待ちを照合し、二重操作と古い要求を拒否する', () => {
+    const x = setup();
+    const request = () => ({ kind: 'cards', effectType: 'changeCardStep', effect: { type: 'changeCardStep', step: 2 }, options: [{ id: 'A01' }] });
+    x.s.pending = request();
+    const action = x.actions.forCard('A01')[0];
+    assert.equal(action.id, 'applyStep');
+    assert.deepEqual(action.effect, { type: 'changeCardStep', step: 2 });
+    assert.equal(x.actions.forCard('A02')[0].enabled, false);
+    x.block(true); assert.equal(action.run(), false);
+    x.block(false); x.s.rollRequest = {}; assert.equal(action.run(), false);
+    x.s.rollRequest = null;
+    x.s.pending = request(); assert.equal(action.run(), false);
+    const current = x.actions.forCard('A01')[0];
+    assert.equal(current.run(), true); assert.equal(current.run(), false);
+    assert.deepEqual(x.calls, [['choose', ['A01']]]);
+    const removed = x.actions.forCard('A01')[0];
+    x.s.hand.shift(); assert.equal(removed.run(), false);
+});
