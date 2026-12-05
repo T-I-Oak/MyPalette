@@ -125,7 +125,6 @@
     border-radius: .25rem;
     font-size: .85rem;
     line-height: 1.25;
-    user-select: text;
 }
 .TitleNotice:empty { padding: 0; }
 

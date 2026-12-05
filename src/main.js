@@ -1,6 +1,6 @@
 import { initializeAppVersion } from './version.js';
 import { createTitleScreen } from './ui/createTitleScreen.js';
-import { preventBrowserZoom } from './ui/browserInteraction.js';
+import { preventBrowserZoom, preventBrowserContextMenu } from './ui/browserInteraction.js';
 import './ui/browserInteraction.css';
 import { titleMenuEntries } from './ui/title/menuEntries.js';
 import { createLayoutScreen } from './ui/screenLayout/createLayoutScreen.js';
@@ -17,7 +17,11 @@ import './ui/screenLayout/layout.css';
 
 const version = initializeAppVersion();
 const disposeBrowserZoom = preventBrowserZoom(document.body);
-if (import.meta.hot) import.meta.hot.dispose(disposeBrowserZoom);
+const disposeBrowserContextMenu = preventBrowserContextMenu(document.body);
+if (import.meta.hot) import.meta.hot.dispose(() => {
+    disposeBrowserZoom();
+    disposeBrowserContextMenu();
+});
 const root = document.querySelector('#layout-screen');
 const layoutScreen = createLayoutScreen(root, document.querySelector('#panel-toggle'));
 const gameLayout = root.querySelector('.LayoutContent');

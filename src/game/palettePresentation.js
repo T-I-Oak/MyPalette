@@ -17,7 +17,6 @@ export function createPalettePresentation(area, host, relayout, resultGraphics) 
     const controls = document.createElement('div');
     controls.className = 'PaletteFixedActions';
     controls.addEventListener('pointerdown', event => event.preventDefault(), { passive: false });
-    controls.addEventListener('contextmenu', event => event.preventDefault());
     area.fixedLayer.append(controls);
     const rerolls = document.createElement('div');
     rerolls.className = 'PaletteRerolls texture-text-outline'; rerolls.setAttribute('role', 'img'); rerolls.hidden = true;
