@@ -21,9 +21,40 @@ test('手札枚数・達成可否・プレイ時効果・リロール権の組�
             game.state.dice[0].faces[0].color = effect ? 'blue' : 'red';
             game.state.dice[0].used = !achievable;
             game.state.rerolls = rerolls;
-            assert.equal(endDayAttention(game), rerolls === 0 && (count === 1 || (!achievable && !effect)),
+            assert.equal(endDayAttention(game), (rerolls === 0 || !achievable) && (count === 1 || (!achievable && !effect)),
                 JSON.stringify({ count, achievable, effect, rerolls }));
         }
+});
+
+test('リロール権と未使用ダイスの4通り、全使用済みと所持0を扱う', () => {
+    for (const rerolls of [0, 1, 2]) for (const diceState of ['unused', 'used', 'empty']) {
+        const game = fixture();
+        game.state.hand.length = 1;
+        game.state.rerolls = rerolls;
+        if (diceState === 'empty') game.state.dice = [];
+        else game.state.dice[0].used = diceState === 'used';
+        assert.equal(endDayAttention(game), rerolls === 0 || diceState !== 'unused',
+            JSON.stringify({ rerolls, diceState }));
+    }
+});
+
+test('権利が残っていても未使用ダイスがなければ注目し、再利用後は解除する', () => {
+    const game = fixture();
+    game.state.rerolls = 1;
+    game.state.dice[0].used = true;
+    assert.equal(endDayAttention(game), true);
+    game.state.hand[0].step = 1;
+    assert.equal(endDayAttention(game), false); // プレイ時効果があれば注目しない
+    game.state.hand[0].step = 0;
+    game.state.hand.length = 1;
+    for (const key of ['pending', 'achievement', 'rollRequest', 'recycleRequest', 'dayEndRequest']) {
+        game.state[key] = {};
+        assert.equal(endDayAttention(game), false, key);
+        game.state[key] = null;
+    }
+    assert.equal(endDayAttention(game, true), false);
+    game.state.dice[0].used = false;
+    assert.equal(endDayAttention(game), false);
 });
 
 test('手札の全カードを調べ、現在ステップだけを使う', () => {
