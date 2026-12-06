@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { installDom } from '../../helpers/dom.js';
 import { loadOrchestrator } from '../../helpers/loadOrchestrator.js';
-import { createSpecialNoticeCases } from '../../../scripts/review/specialNoticeCases.js';
+import { createSpecialNoticeCases } from '../../../scripts/lib/specialNoticesReviewFixture.js';
 import { Game } from '../../../src/game/engine.js';
 import { createEffectNoticeGroups } from '../../../src/game/effectNoticeGroups.js';
 import { createEffectNoticeQueue } from '../../../src/game/effectNoticeQueue.js';

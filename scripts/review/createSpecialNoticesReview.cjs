@@ -8,7 +8,7 @@ import './src/game/card.css';
 import {initializeAppVersion} from './src/version.js';initializeAppVersion();
 import {Game} from './src/game/engine.js';
 import {loadSettings} from './src/settingsStorage.js';
-import {createSpecialNoticeCases} from './scripts/review/specialNoticeCases.js';
+import {createSpecialNoticeCases} from './scripts/lib/specialNoticesReviewFixture.js';
 import {specialNoticeEffects} from './src/game/specialNoticeEffects.js';
 import {createEffectNoticeGroups} from './src/game/effectNoticeGroups.js';
 import {createEffectNotices} from './src/game/effectNotices.js';
