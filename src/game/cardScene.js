@@ -92,8 +92,7 @@ export function createCardScene(screen, play) {
             entry.wrapper.style.pointerEvents = !busy && where.area !== 'deck' && record.pose.flip % 360 === 0 ? 'auto' : 'none';
             entry.component.element.dataset.cardArea = where.area;
             entry.component.element.classList.toggle('texture-ground-shadow', where.area === 'hand');
-            const back = Math.cos(record.pose.flip * Math.PI / 180) < 0;
-            applyCardFacePose(entry.component.element, record.pose.flip);
+            const back = applyCardFacePose(entry.component.element, record.pose.flip);
             entry.wrapper.inert = busy || back;
             entry.component.element.querySelector('.PaintingFront').setAttribute('aria-hidden', String(back));
             entry.component.element.setAttribute('aria-label', back ? '裏向きのカード' : definitions[id].name + (entry.component.element.classList.contains('state-achievable') ? '・達成可能' : ''));
