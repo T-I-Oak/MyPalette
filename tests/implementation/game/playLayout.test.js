@@ -1,7 +1,32 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { playMetrics, playStandardSize, layoutPlay, paintingFacing } from '../../../src/game/playLayout.js';
-import { fitArea } from '../../../src/ui/screenLayout/ScreenLayout.js';
+import { playMetrics, playOffsets, playFixedSize, playActionBottomInset, playStandardSize, layoutPlay, paintingFacing } from '../../../src/game/playLayout.js';
+import { ScreenLayout, fitArea } from '../../../src/ui/screenLayout/ScreenLayout.js';
+
+test('A/Bとリサイズで描画下端を拡張し、固定倍率と操作位置を維持する', () => {
+    assert.deepEqual(playFixedSize, { width: 242, height: 112 });
+    const layout = new ScreenLayout();
+    for (const [width, height] of [[1200, 800], [800, 1200], [390, 844], [844, 390], [599, 600], [600, 600], [1200, 180]]) {
+        const { rect, fixedScale } = layout.calculate(width, height).areas.play;
+        for (const count of [0, 1, 2, 3, 8]) {
+            const standard = playStandardSize(count);
+            const current = fitArea(rect, { ...standard, ...playOffsets }, true, fixedScale);
+            const previous = fitArea(rect, { ...standard, bottomRightOffset: { x: 0, y: 40 } }, true, fixedScale);
+            assert.deepEqual(current.drawRect, rect);
+            assert.ok(Math.abs(current.drawRect.height - previous.drawRect.height - 40 * fixedScale) < 1e-9);
+            assert.equal(current.fixedScale, previous.fixedScale);
+            const buttonTop = rect.y + (rect.height / fixedScale - playActionBottomInset) * fixedScale;
+            const previousTop = rect.y + (rect.height / fixedScale - 40) * fixedScale;
+            assert.equal(buttonTop, previousTop);
+            assert.ok(Math.abs(rect.y + rect.height - (buttonTop + 36 * fixedScale) - 4 * fixedScale) < 1e-9);
+            for (const slot of layoutPlay(count, current.logicalWidth, current.logicalHeight)) {
+                assert.ok(slot.x >= -1e-9 && slot.y >= -1e-9);
+                assert.ok(slot.x + playMetrics.width <= current.logicalWidth + 1e-9);
+                assert.ok(slot.y + playMetrics.height <= current.logicalHeight + 1e-9);
+            }
+        }
+    }
+});
 
 test('作品1組の寸法をN個並べて標準描画寸法にする', () => {
     for (const count of [1, 2, 3, 8]) {

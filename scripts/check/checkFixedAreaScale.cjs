@@ -28,13 +28,20 @@ const base = process.argv[2] || 'http://127.0.0.1:3000/MyPalette/';
                     return { id, rect, drawRect, fixedScale, required: area.fixedSize };
                 });
                 const controls = document.querySelector('.PaletteFixedActions');
+                const play = scaleScreen.areas.get('play');
+                const playActions = document.querySelector('.PlayFixedActions');
+                const playBounds = play.fixedLayer.getBoundingClientRect();
+                const actionBounds = playActions.getBoundingClientRect();
                 const parent = controls.parentElement.getBoundingClientRect();
                 const buttons = [...controls.children].filter(node => !node.hidden).map(node => {
                     const bounds = node.getBoundingClientRect();
                     return { text: node.textContent, left: bounds.left, right: bounds.right,
                         overflow: node.scrollWidth - node.clientWidth };
                 });
-                return { frames, parent: { left: parent.left, right: parent.right }, buttons };
+                return { frames, parent: { left: parent.left, right: parent.right }, buttons,
+                    play: { rect: play.layoutFrame.rect, drawRect: play.layoutFrame.drawRect,
+                        bottomInset: (playBounds.bottom - actionBounds.top) / play.layoutFrame.fixedScale,
+                        actionHeight: actionBounds.height / play.layoutFrame.fixedScale } };
             });
             const results = [];
             for (const viewport of [{ width: 1200, height: 800 }, { width: 390, height: 844 },
@@ -43,6 +50,9 @@ const base = process.argv[2] || 'http://127.0.0.1:3000/MyPalette/';
                 await page.setViewportSize(viewport);
                 await settle();
                 const before = await inspect();
+                assert.deepEqual(before.play.drawRect, before.play.rect, 'play drawing uses the full allocation');
+                assert(Math.abs(before.play.bottomInset - 40) < 0.05, 'achievement controls retain their bottom position');
+                assert(Math.abs(before.play.actionHeight - 36) < 0.05, 'achievement controls retain their height');
                 const expected = Math.min(1, ...before.frames.flatMap(({ rect, required }) =>
                     [rect.width / required.width, rect.height / required.height]));
                 for (const frame of before.frames) {
@@ -66,8 +76,8 @@ const base = process.argv[2] || 'http://127.0.0.1:3000/MyPalette/';
             await page.locator('[data-scene-area="hand"] .PaintingCard').first().click();
             await page.locator('.GameCardDetail').waitFor();
             await page.locator('.GameCardDetail').getByRole('button', { name: '閉じる', exact: true }).click();
-            const die = page.locator('.DiceResult:visible').first();
-            await die.click();
+            const die = await page.locator('.PaletteViewport .DiceResult').first().boundingBox();
+            await page.mouse.click(die.x + die.width / 2, die.y + die.height / 2);
             await page.locator('.DiceListOpen').click();
             assert(await page.locator('.DiceListRow.state-selected').count() > 0);
             await page.locator('.DiceListClose').click();

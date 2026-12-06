@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { createEasel } from './easel/createEasel.js';
 import { createPaintingCamera, cardPlaneMatrix, canvasPlaneMatrix, orientPainting } from './easel/paintingView.js';
 import { shippedCanvas } from './infoLayout.js';
-import { playMetrics, playOffsets, playStandardSize, layoutPlay, paintingFacing } from './playLayout.js';
+import { playMetrics, playOffsets, playActionBottomInset, playStandardSize, layoutPlay, paintingFacing } from './playLayout.js';
 import { mountEffectCanvas } from './playCanvasEffects.js';
 import { animateProgress, achievementTiming } from './playAnimation.js';
 import { diagonalReveal } from './achievementMotion.js';
@@ -16,7 +16,9 @@ export function createPlayPresentation(area, host, relayout) {
     const controls = document.createElement('div'); controls.className = 'PlayFixedActions'; area.fixedLayer.append(controls);
     const endDay = document.createElement('div'); endDay.className = 'PlayEndDayAction';
     root.querySelector('.LayoutCorkBoard').before(endDay);
-    const layer = document.createElement('div'); layer.className = 'PersistentEaselLayer'; root.append(layer);
+    const layer = document.createElement('div'); layer.className = 'PersistentEaselLayer';
+    // 同じ重なり順の固定操作層より先に置き、重なる脚の参照面が達成操作を遮らないようにする。
+    area.fixedLayer.parentElement.before(layer);
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setClearColor(0, 0); renderer.domElement.className = 'PlayPaintingSurface'; layer.append(renderer.domElement);
     const row = document.createElement('div'); row.className = 'PlayPaintings'; layer.append(row);
@@ -60,7 +62,7 @@ export function createPlayPresentation(area, host, relayout) {
                 entry.actions.style.maxWidth = `${Math.max(1, f.width / frame.fixedScale - 4)}px`;
             }
         }
-        controls.style.top = `${area.layoutFrame.rect.height / area.layoutFrame.fixedScale - area.bottomRightOffset.y}px`;
+        controls.style.top = `${area.layoutFrame.rect.height / area.layoutFrame.fixedScale - playActionBottomInset}px`;
         const frame = area.layoutFrame;
         const actionWidth = frame.rect.width / frame.fixedScale;
         Object.assign(endDay.style, {
