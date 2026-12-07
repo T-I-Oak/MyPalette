@@ -1,61 +1,60 @@
 export function createIconPopovers({ createPopup, releasePopup }) {
-    const entries = [];
-    function closeFrom(index) {
-        for (const entry of entries.splice(index).reverse()) {
-            entry.anchor.setAttribute('aria-expanded', 'false');
-            releasePopup(entry.popup); entry.popup.remove();
-        }
+    let current;
+    function close() {
+        if (!current) return;
+        const { anchor, popup, view } = current;
+        current = undefined;
+        for (const [type, listener] of listeners) view.removeEventListener(type, listener, true);
+        anchor.setAttribute('aria-expanded', 'false');
+        releasePopup(popup); popup.remove();
     }
-    function position({ anchor, popup }) {
+    function position() {
+        if (!current) return;
+        const { anchor, popup, view } = current;
+        if (!anchor.isConnected) { close(); return; }
         const rect = anchor.getBoundingClientRect();
-        popup.style.left = `${Math.max(8, Math.min(rect.left, innerWidth - popup.offsetWidth - 8))}px`;
-        popup.style.top = `${Math.max(8, rect.bottom + popup.offsetHeight + 12 < innerHeight ? rect.bottom + 6 : rect.top - popup.offsetHeight - 6)}px`;
+        popup.style.left = `${Math.max(8, Math.min(rect.left, view.innerWidth - popup.offsetWidth - 8))}px`;
+        const top = rect.bottom + popup.offsetHeight + 12 < view.innerHeight ? rect.bottom + 6 : rect.top - popup.offsetHeight - 6;
+        popup.style.top = `${Math.max(8, Math.min(top, view.innerHeight - popup.offsetHeight - 8))}px`;
     }
-    function show(anchor, value, pinned) {
-        const parentIndex = entries.findLastIndex(entry => entry.popup.contains(anchor));
-        const index = parentIndex + 1;
-        const current = entries[index];
-        if (current?.anchor === anchor) {
-            if (pinned) { current.pinned = true; current.popup.classList.add('state-pinned'); }
-            return;
-        }
-        if (!pinned && current?.pinned) return;
-        closeFrom(index);
-        const popup = createPopup(value);
-        popup.classList.toggle('state-pinned', pinned);
-        (entries[parentIndex]?.popup || anchor.closest('dialog') || anchor.ownerDocument.body).append(popup);
-        entries.push({ anchor, popup, pinned });
+    function show(anchor, value, pointerId = null) {
+        close();
+        const popup = createPopup(value, pointerId !== null);
+        const view = anchor.ownerDocument.defaultView;
+        (anchor.closest('dialog') || anchor.ownerDocument.body).append(popup);
+        current = { anchor, value, popup, pointerId, view };
+        for (const [type, listener] of listeners) view.addEventListener(type, listener, true);
         anchor.setAttribute('aria-expanded', 'true');
-        position(entries.at(-1));
+        position();
     }
+    function endPress(event) {
+        if (!current || current.pointerId !== event.pointerId) return;
+        const { anchor, value } = current;
+        const underPointer = anchor.ownerDocument.elementFromPoint(event.clientX, event.clientY);
+        if (event.type === 'pointerup' && event.pointerType === 'mouse' && anchor.contains(underPointer)) show(anchor, value);
+        else close();
+    }
+    const blur = event => { if (event.target === current?.view) close(); };
+    const listeners = [['pointerup', endPress], ['pointercancel', endPress], ['scroll', close], ['blur', blur],
+        ['pagehide', close], ['visibilitychange', close]];
     return {
-        refresh() { entries.forEach(position); },
+        refresh: position,
         bind(anchor, value) {
             anchor.setAttribute('role', 'button'); anchor.tabIndex = -1;
             anchor.setAttribute('aria-expanded', 'false');
-            const tap = () => {
-                const index = entries.findIndex(entry => entry.anchor === anchor);
-                if (index >= 0 && entries[index].pinned) closeFrom(index);
-                else show(anchor, value, true);
-            };
-            anchor.addEventListener('mouseenter', () => show(anchor, value, false));
-            anchor.addEventListener('mouseleave', () => {
-                const index = entries.findIndex(entry => entry.anchor === anchor);
-                if (index >= 0 && !entries[index].pinned) closeFrom(index);
+            anchor.addEventListener('pointerenter', event => {
+                if (event.pointerType === 'mouse' && current?.pointerId == null) show(anchor, value);
             });
-            anchor.addEventListener('click', event => { event.stopPropagation(); tap(); });
+            anchor.addEventListener('pointerleave', () => { if (current?.anchor === anchor) close(); });
+            anchor.addEventListener('pointerdown', event => {
+                if (event.button !== 0) return;
+                show(anchor, value, event.pointerId);
+            });
+            // Preserve goal-search listeners on this anchor while blocking card-detail clicks.
+            anchor.addEventListener('click', event => event.stopPropagation());
         },
-        outside(target) {
-            const index = entries.findLastIndex(entry => entry.anchor.contains(target) || entry.popup.contains(target));
-            closeFrom(index + 1);
-        },
-        clearHover() {
-            const index = entries.findIndex(entry => !entry.pinned);
-            if (index >= 0) closeFrom(index);
-        },
-        release(root) {
-            const index = entries.findIndex(entry => root.contains(entry.anchor));
-            if (index >= 0) closeFrom(index);
-        },
+        outside(target) { if (current && !current.anchor.contains(target)) close(); },
+        clearHover: close,
+        release(root) { if (current && root.contains(current.anchor)) close(); },
     };
 }

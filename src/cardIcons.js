@@ -16,11 +16,15 @@ const el = (text, className) => {
 let tooltip;
 let active;
 const iconPopovers = createIconPopovers({
-    createPopup(value) {
+    createPopup(value, pressed) {
         const tip = document.createElement('div');
         tip.className = `IconTooltip ${value.kind ? 'PaintingIconDetails' : 'EffectDetails'} texture-paper`;
         tip.setAttribute('role', 'tooltip');
-        tip.append(value.kind ? descriptionBody(value) : effectBody([value]));
+        const effects = value.kind ? [] : [value];
+        if (pressed && !value.kind) {
+            for (const part of cardMessages().effectParts(value)) if (typeof part !== 'string') effects.push(part.effect);
+        }
+        tip.append(value.kind ? descriptionBody(value) : effectBody(effects, false));
         return tip;
     },
     releasePopup: releasePaintingIcons,
@@ -30,13 +34,13 @@ function effectGraphic(effect, interactive = true) {
     if (interactive) iconPopovers.bind(node, effect);
     return node;
 }
-export function effectBody(effects) {
+export function effectBody(effects, interactive = true) {
     const body = el(undefined, 'EffectBody');
     const text = cardMessages();
     for (const effect of effects) {
         const row = el(undefined, 'EffectBodyRow');
         const content = el(undefined, 'EffectBodyText');
-        for (const part of text.effectParts(effect)) content.append(typeof part === 'string' ? part : effectGraphic(part.effect));
+        for (const part of text.effectParts(effect)) content.append(typeof part === 'string' ? part : effectGraphic(part.effect, interactive));
         row.append(effectGraphic(effect, false), content); body.append(row);
     }
     return body;
@@ -118,7 +122,7 @@ function icon(value, description, render, edit, plan, withTooltip = true) {
     node.addEventListener('keydown', event => { if (event.key === 'Escape') hide(); });
     return node;
 }
-window.addEventListener('scroll', () => { if (tooltip) tooltip.hidden = true; iconPopovers.clearHover(); iconPopovers.refresh(); }, true);
+window.addEventListener('scroll', () => { if (tooltip) tooltip.hidden = true; iconPopovers.clearHover(); }, true);
 window.addEventListener('resize', () => iconPopovers.refresh());
 document.addEventListener('pointerdown', event => {
     iconPopovers.outside(event.target);

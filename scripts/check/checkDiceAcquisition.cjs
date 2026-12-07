@@ -22,7 +22,7 @@ const base=process.argv[2]||'http://127.0.0.1:3001/MyPalette/';
    await page.screenshot({path:`tmp_dice_acquisition_candidates_${reducedMotion}.png`});
    const snapshot=await page.evaluate(()=>JSON.stringify(review.session.game.state));
    await page.locator('.DiceListCandidates .DiceListFace').first().click();
-   await page.locator('.PaintingIconDetails.state-pinned').waitFor();
+   await page.locator('.PaintingIconDetails').waitFor();
    assert.equal(await page.evaluate(()=>JSON.stringify(review.session.game.state)),snapshot);
    await page.locator('.DiceListClose').click();assert(await page.locator('.DiceList').isHidden());
    await page.evaluate(()=>reviewRefresh());assert(await page.locator('.DiceList').isHidden());

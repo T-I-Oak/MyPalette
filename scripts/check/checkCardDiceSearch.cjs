@@ -1,3 +1,4 @@
+const { holdIcon } = require('../lib/holdIcon.cjs');
 const { installDayStartGate, waitDayStart, releaseDayStart } = require('../lib/dayStartGate.cjs');
 const {chromium}=require(process.env.MYPALETTE_PLAYWRIGHT_MODULE||'playwright');
 const fs=require('node:fs'),assert=require('node:assert/strict');
@@ -10,6 +11,7 @@ const base=process.argv[2]||'http://127.0.0.1:3000/MyPalette/';
  await page.route(base,route=>route.fulfill({contentType:'text/html; charset=utf-8',body:`
  <body class="theme-atelier texture-layout"><main class="LayoutScreen"><button tabindex="-1" id="panel-toggle" class="PanelToggle"></button></main>
  <script type="module">
+ import {initializeAppVersion} from './src/version.js'; initializeAppVersion();
  import {createLayoutScreen} from './src/ui/screenLayout/createLayoutScreen.js';import {createLayoutPresentation} from './src/game/layoutPresentation.js';import {mountGame} from './src/game/view.js';
  import './src/ui/theme.css';import './src/ui/layout.css';import './src/ui/textures.css';import './src/ui/states.css';import './src/ui/screenLayout/layout.css';
  const root=document.querySelector('main'),screen=createLayoutScreen(root,document.querySelector('button'));
@@ -39,8 +41,8 @@ const base=process.argv[2]||'http://127.0.0.1:3000/MyPalette/';
  const baseline=await page.evaluate(()=>JSON.stringify(window.searchCheck.session.game.state));
  for(const [condition,counts] of [[{material:'brush'},[3]],[{color:'orange'},[3,6]],[{material:'brush',color:'orange'},[2]]]){
   await goal(condition).tap();
-  assert.equal(await goal(condition).getAttribute('aria-expanded'),'true');
-  assert.equal(await page.locator('.PaintingIconDetails.state-pinned').count(),1);
+  assert.equal(await goal(condition).getAttribute('aria-expanded'),'false');
+  assert.equal(await page.locator('.PaintingIconDetails').count(),0);
   await page.waitForFunction(()=>window.searchScene.faceSearch.opacity>.9);
   assert.deepEqual(await page.evaluate(()=>window.searchScene.faceSearch.result.hits.map(h=>h.count)),counts);
   assert.equal(await page.locator('.PaletteViewport .DiceSearchBadge:not([hidden])').count(),counts.length);
@@ -62,12 +64,12 @@ const base=process.argv[2]||'http://127.0.0.1:3000/MyPalette/';
   if(width===390)await page.locator('#panel-toggle').click();
   await page.mouse.move(5,5);
   const heading=page.locator('[data-scene-area="hand"] .goal .PaintingBlockLabel').first();
-  await heading.tap();
+  await holdIcon(page,heading,true,async()=>{
   assert.equal(await page.locator('.PaintingIconDetails').innerText(),'カードの目標。');
   const rect=await page.locator('.PaintingIconDetails').boundingBox();assert(rect.x>=0&&rect.x+rect.width<=width);
   assert.equal(await page.locator('.GameCardDetail[data-open="true"]').count(),0);
   assert.equal(await page.evaluate(()=>JSON.stringify(window.searchCheck.session.game.state)),baseline);
-  await heading.tap();assert.equal(await page.locator('.PaintingIconDetails').count(),0);
+  });assert.equal(await page.locator('.PaintingIconDetails').count(),0);
  }
  assert.deepEqual(errors,[]);console.log('PASS: goal material/color/pair search, rolling and consumed dice, face counts, centered empty notice, expiry, read-only');
 }finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1;});

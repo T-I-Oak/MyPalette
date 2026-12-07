@@ -1,3 +1,4 @@
+const { holdIcon } = require('../lib/holdIcon.cjs');
 const { chromium } = require(process.env.MYPALETTE_PLAYWRIGHT_MODULE || 'playwright');
 const assert = require('node:assert/strict');
 const base = process.argv[2] || 'http://127.0.0.1:3010/MyPalette/';
@@ -33,7 +34,8 @@ const { version } = require('../../package.json');
             ['.reward .PaintingBlockLabel', 'ステップ達成時に発動する効果。'],
         ]) {
             const anchor = page.locator(selector).first();
-            await anchor.tap(); assert.equal(await popup.innerText(), description);
+            await holdIcon(page, anchor, true, async () => {
+            assert.equal(await popup.innerText(), description);
             assert.equal(await anchor.getAttribute('tabindex'), '-1');
             for (const key of ['Enter', ' ', 'Escape']) {
                 await anchor.dispatchEvent('keydown', { key, bubbles: true });
@@ -43,39 +45,39 @@ const { version } = require('../../package.json');
                 const [icon, text] = row.children;
                 return icon.getBoundingClientRect().right <= text.getBoundingClientRect().left;
             }); assert.ok(order, 'icon must be left of the explanation');
-            await anchor.tap(); assert.equal(await popup.count(), 0);
+            }); assert.equal(await popup.count(), 0);
         }
         for (const width of [1200, 390, 320]) {
             await page.setViewportSize({ width, height: 600 });
             for (const zoom of [.6, 1, 1.5]) {
                 await page.locator('#card').evaluate((node, value) => { node.style.zoom = value; }, zoom);
-                await goal.tap();
+                await holdIcon(page, goal, true, async () => {
                 await page.setViewportSize({ width: width - 20, height: 580 });
                 const bounds = await popup.boundingBox();
                 assert.ok(bounds.x >= 0 && bounds.y >= 0 && bounds.x + bounds.width <= width - 20 && bounds.y + bounds.height <= 580);
-                await page.touchscreen.tap(width - 25, 570); assert.equal(await popup.count(), 0);
+                }); assert.equal(await popup.count(), 0);
                 await page.setViewportSize({ width, height: 600 });
             }
         }
-        await goal.tap(); await page.evaluate(() => window.redraw()); assert.equal(await popup.count(), 0);
-        await page.locator('.play .CardIcon').tap();
-        assert.equal(await page.locator('.EffectDetails.state-pinned').count(), 1);
+        await holdIcon(page, goal, true, async () => { await page.evaluate(() => window.redraw()); assert.equal(await popup.count(), 0); });
+        await page.locator('.play .CardIcon').hover();
+        assert.equal(await page.locator('.EffectDetails').count(), 1);
         await goal.tap(); assert.equal(await page.locator('.EffectDetails').count(), 0);
         await page.locator('.PaintingTab').nth(1).tap(); assert.equal(await popup.count(), 0);
         await page.evaluate(() => localStorage.setItem('gameworks_portal_lang', 'en'));
-        await page.evaluate(() => window.redraw()); await goal.tap();
+        await page.evaluate(() => window.redraw()); await goal.hover();
         assert.equal(await popup.innerText(), 'Brush of any color.');
         await page.evaluate(() => localStorage.setItem('gameworks_portal_lang', 'ja'));
         await page.unroute(base);
         await page.setViewportSize({ width: 1200, height: 900 });
-        await page.goto(new URL('tmp_icon_descriptions_review.html', base).href);
+        await page.goto(new URL('tmp_icon_press_review.html', base).href);
         await page.waitForFunction(expected => document.querySelector('#version')?.textContent === expected, `v${version}`);
         await page.locator('[data-scene-area="hand"] [data-goal-condition]').first().waitFor({ timeout: 60000 });
         await page.waitForFunction(() => { const button = document.querySelector('[data-game-end-day]'); return button && !button.disabled; }, null, { timeout: 60000 });
-        await page.locator('[data-scene-area="hand"] [data-goal-condition]').first().tap();
+        await page.locator('[data-scene-area="hand"] [data-goal-condition]').first().hover();
         await page.screenshot({ path: 'tmp_icon_descriptions_review.png' });
         assert.equal(await popup.innerText(), 'いずれかの色の絵筆。');
         assert.deepEqual(errors, []);
-        console.log('PASS: normal faces, headings, icon/text order, hover/touch, keys, outside/repeat tap, replacement, cleanup, English, viewport/zoom/resize');
+        console.log('PASS: normal faces, headings, icon/text order, hover/touch, keys, release/compatibility click, replacement, cleanup, English, viewport/zoom/resize');
     } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });
