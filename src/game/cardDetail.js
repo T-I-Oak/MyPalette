@@ -32,6 +32,7 @@ export function showCardDetail({ root, label, createDetail, source, actions, onC
         actionSlot.replaceChildren();
         for (const action of actions()) {
             const button = cardActionButton({ ...action, run() { close(); return action.run(); } });
+            button.classList.toggle('state-attention', action.enabled && ['applyStep', 'return', 'acquire'].includes(action.id));
             actionSlot.append(button);
         }
         const button = document.createElement('button'); button.type = 'button'; button.tabIndex = -1;

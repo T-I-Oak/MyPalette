@@ -42,11 +42,11 @@
 .texture-easel-shadow::before { background: radial-gradient(ellipse at center, var(--ui-easel-shadow), transparent 72%); }
 .texture-surface-muted { border-color: var(--ui-surface-muted-border); background: var(--ui-surface-muted); }
 .texture-label-inverse { color: var(--ui-inverse-text); background: var(--ui-inverse-surface); }
-.texture-raised { color: var(--ui-primary); border-color: var(--ui-primary); background: linear-gradient(var(--ui-surface), var(--ui-message-surface)); box-shadow: inset 0 1px 0 var(--ui-surface), 0 1px 2px var(--ui-artwork-shadow); }
+.texture-raised { color: var(--ui-primary); border-color: var(--ui-primary); background: linear-gradient(var(--ui-surface), var(--ui-message-surface)); --ui-raised-shadow: inset 0 1px 0 var(--ui-surface), 0 1px 2px var(--ui-artwork-shadow); box-shadow: var(--ui-raised-shadow); }
 @media (hover: hover) {
     .texture-raised:hover:not(:disabled), .TitleMenuButton:hover:not(:disabled) .texture-raised { background: var(--ui-primary); color: var(--ui-on-primary); }
 }
-.texture-raised:active:not(:disabled), .TitleMenuButton:active:not(:disabled) .texture-raised { background: var(--ui-primary-hover); color: var(--ui-on-primary); box-shadow: inset 0 1px 2px var(--ui-artwork-shadow); }
+.texture-raised:active:not(:disabled), .TitleMenuButton:active:not(:disabled) .texture-raised { background: var(--ui-primary-hover); color: var(--ui-on-primary); --ui-raised-shadow: inset 0 1px 2px var(--ui-artwork-shadow); }
 .texture-artwork { filter: drop-shadow(0 5px 4px var(--ui-artwork-shadow)); }
 .texture-callout path { fill: var(--ui-surface); stroke: var(--ui-callout-border); }
 .texture-callout { filter: drop-shadow(0 2px 2px var(--ui-callout-shadow)); }

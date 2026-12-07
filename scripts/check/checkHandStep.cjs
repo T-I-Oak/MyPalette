@@ -38,7 +38,9 @@ fs.mkdirSync(output, { recursive: true });
                 if (detail) {
                     await page.locator(`[data-scene-card="${id}"]`).click();
                     if (step === 1) await page.locator('.GameCardDetail').getByRole('tab', { name: 'Step 2', exact: true }).click();
-                    await page.locator('.GameCardDetail .GameCardActions button').first().click();
+                    const detailButton = page.locator('.GameCardDetail .GameCardActions button').first();
+                    const box = await detailButton.boundingBox();
+                    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
                 } else {
                     // The existing attention pulse continuously scales the button.
                     const box = await button.boundingBox();
