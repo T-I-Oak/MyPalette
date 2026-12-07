@@ -69,6 +69,8 @@
 
 確認版は`0.63.0`。`node scripts/review/createIconPressReview.cjs`と`node scripts/review/createHandStepReview.cjs`で確認ページを生成済み。保存済み設定を変更せず、正式表示とセッションを使用する。
 
+実機の確認先は公開previewの https://t-i-oak.github.io/MyPalette/preview/ 。「ゲーム開始」後のカード・詳細・ダイスリストで確認する。`tmp_`確認ページはローカル専用で公開しない。上記3項目のIDと期待結果は公開版でも継続使用する。
+
 | ID | 理由・操作・期待結果 | 判断 |
 | --- | --- | --- |
 | ICON-01-PC | 読みやすさと操作感の判断。`tmp_icon_press_review.html`の手札の特殊面変更アイコンをホバー→押下→解除する。1行→同じ欄の2行→1行、ホバー解除で消える。 | 回答待ち |
@@ -80,3 +82,15 @@
 ## サーバー管理
 
 開始時に常用3000番はPID 55472のMyPalette Viteで、HTTP 200を確認した。常用サーバーを使用し、停止・再起動・置換・追加起動はしていない。全テスト内の一時HTTPサーバーはテスト自身がcloseする。
+
+## 実機検証用preview公開
+
+- オーナーの実機検証用公開指示に基づき、開発ブランチの途中コミット`475a2b03ee8f6f964f1fb3c5bd4049b56ecade7e`をpushし、`deploy.yml`を開発ブランチ指定で実行した。masterへのマージ・正式版更新は行っていない。
+- push直前にGameWorksOAKがmasterで、HEADとremote masterが`27c7b08495b62160160e72d1bfaf81979fd0b68e`で一致し、`src/lib`の未コミット・未追跡変更がないことを確認した。
+- `DEPLOY_BASE_PATH=/MyPalette/preview/`でローカルの本番ビルド成功。ActionsでもNode.js 24の依存復元・ビルド・配置先検査が成功した。
+- 公開ワークフロー：https://github.com/T-I-Oak/MyPalette/actions/runs/47782862423 （成功）。対象は上記途中コミット、共通ワークフローと共通checkoutはどちらも`27c7b08495b62160160e72d1bfaf81979fd0b68e`。ジョブログで確認した。
+- 配置先は`gh-pages`の`preview/`、公開コミットは`684a5a8b1daa92d5a89d6b47f796b54bcb1a8cac`。Pages反映：https://github.com/T-I-Oak/MyPalette/actions/runs/47782941555 （成功）。
+- 公開URL https://t-i-oak.github.io/MyPalette/preview/ をEdge・390×844・Chromiumタッチ・動きを減らす設定で確認した。タイトルの`0.63.0`、ゲーム開始、日付演出後の初日ロール完了、手札4枚、ダイスリスト18面、目標とダイス面の押下中説明・解除後消去が成功した。ページエラー・HTTP 400以上は0。これはSafari実機確認の代替ではない。
+- 公開previewの`data/cards.json`・`data/project_info.json`・`data/update_history.json`、指定されたロゴ・サムネイル・絵画画像がHTTP 200。ゲームでも素材読込エラーなし。
+- 正式版のindexと参照アセット5件について、公開前後のSHA-256一致を確認した。
+- 実装フェーズとオーナー検証待ちを維持する。引継ぎ書は更新していない。
