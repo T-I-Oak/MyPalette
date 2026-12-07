@@ -1,4 +1,5 @@
 const { installDayStartGate, releaseDayStart } = require('../lib/dayStartGate.cjs');
+const { holdIcon } = require('../lib/holdIcon.cjs');
 const {chromium}=require(process.env.MYPALETTE_PLAYWRIGHT_MODULE||'playwright');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
@@ -13,6 +14,7 @@ const base=process.argv[2]||'http://127.0.0.1:3000/MyPalette/';
  await page.route(base,route=>route.fulfill({contentType:'text/html',body:`
  <body class="theme-atelier texture-layout"><main class="LayoutScreen"><button id="panel-toggle"></button></main>
  <script type="module">
+ import {initializeAppVersion} from './src/version.js'; initializeAppVersion();
  import {createLayoutScreen} from './src/ui/screenLayout/createLayoutScreen.js';
  import {createLayoutPresentation} from './src/game/layoutPresentation.js';
  import {mountGame} from './src/game/view.js';
@@ -51,8 +53,9 @@ const base=process.argv[2]||'http://127.0.0.1:3000/MyPalette/';
  assert.equal(await top.locator('[aria-selected="true"]').textContent(),'Step 1');
  assert.equal(await page.locator('.GameCardDetail').count(),0,'discard tab changes only the step');
  const effect=top.locator('.PaintingBlock.reward .CardIcon[aria-expanded]').first();
- await effect.click();
- assert.equal(await page.locator('.EffectDetails.state-pinned').count(),1,'discard effect opens its explanation');
+ await holdIcon(page,effect,false,async()=>{
+ assert.equal(await page.locator('.EffectDetails').count(),1,'discard effect opens its explanation during press');
+ });
  assert.equal(await page.locator('.GameCardDetail').count(),0,'effect does not open detail');
  await effect.click();
  await page.mouse.move(1,1);

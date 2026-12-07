@@ -1,3 +1,4 @@
+const { holdIcon } = require('../lib/holdIcon.cjs');
 const {chromium}=require(process.env.MYPALETTE_PLAYWRIGHT_MODULE || 'playwright');
 const assert=require('node:assert/strict');const fs=require('node:fs');const base=process.argv[2]||'http://127.0.0.1:3000/MyPalette/';fs.mkdirSync('tmp_hand_step',{recursive:true});
 (async()=>{
@@ -19,17 +20,18 @@ const assert=require('node:assert/strict');const fs=require('node:fs');const bas
  });assert(alignment<2);
  const tip=page.locator('.IconTooltip');
  if(!touch){await icon.hover();assert(await tip.isVisible());assert((await tip.textContent()).includes('ステップを2'));await page.mouse.move(0,0);assert.equal(await tip.count(),0);}
- if(touch)await icon.tap();else await icon.click();
- assert(await tip.isVisible());await page.mouse.move(0,0);assert(await tip.isVisible());
+ await holdIcon(page,icon,touch,async()=>{
+ assert(await tip.isVisible());
  await page.screenshot({path:`tmp_hand_step/notice-description-${touch?'touch':'mouse'}.png`});
- if(touch)await icon.tap();else await icon.click();assert.equal(await tip.count(),0);
- if(touch)await icon.tap();else await icon.click();
+ });
+ if(touch)assert.equal(await tip.count(),0);else {assert(await tip.isVisible());await page.mouse.move(0,0);assert.equal(await tip.count(),0);}
+ await icon.hover();
  const button=page.locator('.HandFixedActions [data-hand-step]:enabled').first();
  const box=await button.boundingBox();await page.mouse.click(box.x+box.width/2,box.y+box.height/2);
  await page.waitForFunction(()=>!review.session.game.state.pending&&!reviewPresentation.cards.busy);
  assert.equal(await tip.count(),0);assert(await page.locator('.HandSelectionNotice').isHidden());assert.deepEqual(errors,[]);
  await page.close();
  }
- console.log('notice hover / mouse click / touch tap / unpin / apply cleanup passed');
+ console.log('notice hover / mouse press / touch press / release / apply cleanup passed');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
