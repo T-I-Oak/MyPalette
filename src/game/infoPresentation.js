@@ -1,3 +1,5 @@
+import { bindAttribute } from '../ui/localization.js';
+import { gameText } from './gameMessages.js';
 import { drawFameIcon } from '../icons/laurel.js';
 import { compactCountCharacters, creditAtRisk, flyerCounts, flyerFiles, flyerIconWidth, flyerImageSize, flyerReserveCycles, flyerReserveDuration, iconRunWidth, infoDayWidth, infoFormats, logoSize } from './infoLayout.js';
 import './info.css';
@@ -65,7 +67,7 @@ function run(kind, count, compact) {
 function renderFlyers(node, value, width, source, ordering) {
     const { completed, missing } = infoFormats(value, width);
     const counts = flyerCounts(value);
-    node.setAttribute('aria-label', `チラシ 完成済み ${counts[0]}枚、作成中 ${counts[1]}枚、未作成 ${counts[2]}枚`);
+    bindAttribute(node, 'aria-label', () => gameText('flyers', { done: counts[0], working: counts[1], empty: counts[2] }));
     node.replaceChildren(...run('completed', counts[0], completed),
         ...run('partial', counts[1], false), ...run('missing', counts[2], missing));
     if (source) node.querySelector(`[data-flyer-kind="${source}"] img`)?.classList.add('InfoFlyerSource');
@@ -135,7 +137,7 @@ function createCreditRow(reducedMotion) {
                 }
                 count = value;
                 compact = abbreviated;
-                node.setAttribute('aria-label', `信用 ${count}`);
+                bindAttribute(node, 'aria-label', () => gameText('credit', { count }));
                 applyImpacts();
             }
             const danger = risk > 0 && risk === count;
@@ -143,8 +145,7 @@ function createCreditRow(reducedMotion) {
                 image.classList.toggle('InfoCreditAtRisk', compact ? danger : index >= count - risk);
                 image.classList.toggle('InfoCreditDanger', danger);
             }
-            if (risk) node.setAttribute('aria-description', danger ? '仕事を終了すると信用が0になります' : `仕事を終了すると信用が${risk}減ります`);
-            else node.removeAttribute('aria-description');
+            bindAttribute(node, 'aria-description', () => risk ? danger ? gameText('creditZero') : gameText('creditRisk', { count: risk }) : '');
         },
     };
 }
@@ -229,7 +230,7 @@ export function createInfoPresentation(area, host, screen) {
             }
             if (state.fame !== previousFame) {
                 const image = fameIcon(state.fame);
-                fameRow.setAttribute('aria-label', `名声 ${state.fame}`);
+                bindAttribute(fameRow, 'aria-label', () => gameText('fame', { count: state.fame }));
                 fameRow.replaceChildren(image);
                 if (state.fame > previousFame && !reducedMotion.matches) animateIncrease(image);
                 previousFame = state.fame;

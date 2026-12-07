@@ -1,3 +1,5 @@
+import { gameText } from '../game/gameMessages.js';
+import { bindText, bindAttribute, bindLocalized } from './localization.js';
 import { APP_COPYRIGHT } from '../appMetadata.js';
 import './titleScreen.css';
 
@@ -11,7 +13,7 @@ function element(tag, className, text) {
 const size = (style, property) => parseFloat(style[property]);
 const paintingRatio = 3 / 2;
 
-export function createTitleScreen(version, { onSettings } = {}) {
+export function createTitleScreen(version) {
     const screen = element('section', 'TitleScreen');
     const room = element('div', 'TitleRoom');
     room.style.setProperty('--title-room-image', `url("${import.meta.env.BASE_URL}assets/title/room-wide.webp")`);
@@ -25,22 +27,11 @@ export function createTitleScreen(version, { onSettings } = {}) {
     logo.height = 161;
     heading.append(logo);
     header.append(heading);
-    if (onSettings) {
-        const settings = element('button', 'TitleSettings');
-        settings.type = 'button';
-        settings.tabIndex = -1;
-        settings.setAttribute('aria-label', '設定');
-        const icon = element('span', null, '⚙');
-        icon.setAttribute('aria-hidden', 'true');
-        settings.append(icon);
-        settings.addEventListener('click', onSettings);
-        header.append(settings);
-    }
 
     const content = element('div', 'TitleContent');
     const menuSpace = element('div', 'TitleMenuSpace');
     const menu = element('nav', 'TitleMenu');
-    menu.setAttribute('aria-label', 'タイトルメニュー');
+    bindAttribute(menu, 'aria-label', () => gameText('titleMenu'));
     const list = element('ul');
     menu.append(list);
     menuSpace.append(menu);
@@ -92,7 +83,7 @@ export function createTitleScreen(version, { onSettings } = {}) {
     observer.observe(menuSpace);
 
     function setMenuItems(items) {
-        const buttons = items.map(({ label, artwork, onSelect }) => {
+        const buttons = items.map(({ id, label, artwork, onSelect }) => {
             const button = element('button', 'TitleMenuButton');
             button.type = 'button';
             button.tabIndex = -1;
@@ -104,6 +95,7 @@ export function createTitleScreen(version, { onSettings } = {}) {
             picture.height = 2;
             frame.append(picture);
             const plaque = element('span', 'TitlePlaque Button texture-raised', label);
+            if (id) bindText(plaque, () => gameText(id));
             button.append(frame, plaque);
             button.addEventListener('click', onSelect);
             return { button, plaque };
@@ -118,5 +110,6 @@ export function createTitleScreen(version, { onSettings } = {}) {
         return buttons;
     }
 
+    bindLocalized(screen, 'menu-size', () => queueMicrotask(fitMenu));
     return { screen, notice, setMenuItems };
 }

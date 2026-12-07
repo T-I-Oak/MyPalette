@@ -1,0 +1,52 @@
+.Button.SettingsButton {
+    position: fixed;
+    top: calc(10px + env(safe-area-inset-top));
+    right: calc(10px + env(safe-area-inset-right));
+    z-index: 9600;
+    display: flex;
+    align-items: center;
+    min-height: 32px;
+    width: 32px;
+    height: 32px;
+    justify-content: center;
+    padding: 3px;
+    font-size: 14px;
+    touch-action: manipulation;
+}
+.SettingsButton::after { content: ''; position: absolute; inset: -6px; border-radius: inherit; }
+.Button.SettingsButton.state-in-area {
+    position: absolute;
+    top: 2px;
+    right: 6px;
+    z-index: auto;
+    pointer-events: auto;
+}
+.SettingsButton.state-in-area::after { inset: -2px -6px; }
+.SettingsButton svg { width: 24px; height: 24px; transition: transform 180ms ease; }
+.Button.SettingsButton[hidden] { display: none; }
+@media (hover: hover) { .SettingsButton:hover svg { transform: rotate(20deg); } }
+@media (prefers-reduced-motion: reduce) { .SettingsButton svg { transition: none; } .SettingsButton:hover svg { transform: none; } }
+.SettingsDialog {
+    color: var(--ui-text);
+    font: 16px/1.5 system-ui, sans-serif;
+    box-sizing: border-box;
+    width: min(360px, calc(100% - 32px));
+    max-height: calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    padding: clamp(12px, 3vh, 24px);
+    border: 2px solid var(--ui-primary);
+    border-radius: 10px;
+    overflow: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--ui-primary) var(--ui-message-surface);
+}
+.SettingsDialog::backdrop { background: var(--ui-scrim); }
+.SettingsDialog h2 { margin: 0 0 16px; font-size: 22px; }
+.SettingsLanguages { border: 0; margin: 0 0 20px; padding: 0; display: flex; gap: 10px; flex-wrap: wrap; }
+.SettingsLanguages legend { margin-bottom: 10px; }
+.SettingsDialog .SettingsLanguage { min-height: 44px; flex: 1; font-size: 18px; }
+.SettingsDialog .SettingsClose { display: block; margin-left: auto; min-height: 44px; font-size: 18px; }
+.SettingsDialog :focus { outline: none; }
+.SettingsDialog :focus-visible { box-shadow: 0 0 0 2px var(--ui-focus); }
+.SettingsDialog::-webkit-scrollbar { width: 8px; }
+.SettingsDialog::-webkit-scrollbar-track { background: var(--ui-message-surface); }
+.SettingsDialog::-webkit-scrollbar-thumb { background: var(--ui-primary); border-radius: 4px; }

@@ -1,3 +1,5 @@
+import { bindText, bindAttribute } from '../ui/localization.js';
+import { gameText } from './gameMessages.js';
 import { MoveObject } from '../ui/areaTransition/MoveObject.js';
 import { releasePaintingIcons } from '../cardIcons.js';
 import { createHandPresentation } from './handPresentation.js';
@@ -15,7 +17,7 @@ export function createLayoutPresentation(screen, resultGraphics) {
     const hosts = new Map();
     for (const [id, area] of screen.areas) {
         const host = document.createElement('div'); host.className = 'GameAreaHost'; host.dataset.gameArea = id;
-        host.setAttribute('aria-label', area.name);
+        bindAttribute(host, 'aria-label', () => gameText(({ info: 'infoArea', play: 'playArea', palette: 'paletteArea', stock: 'stockArea', discard: 'discard', deck: 'deck', hand: 'hand' })[id]));
         const object = new MoveObject(`game:${id}`, host);
         area.setSlot(object.id, { x: 0, y: 0, width: area.logicalWidth, height: area.logicalHeight }); area.place(object, object.id);
         hosts.set(id, { host, object });
@@ -44,14 +46,15 @@ export function createLayoutPresentation(screen, resultGraphics) {
     const timeline = createCardSceneTimeline(screen, cards, play, palette, flyer, info, () => renderGame());
     function counts() {
         if (!cards.display) return;
-        for (const [id, label] of [['deck', 'デッキ'], ['discard', '捨て札']]) {
-            const area = screen.areas.get(id), name = `${label} ${cards.counts[id]}枚`;
-            area.name = name; area.fixedLayer.querySelector('.LayoutAreaName').textContent = name;
-            area.canvas.setAttribute('aria-label', name);
+        for (const [id, label] of [['deck', 'deck'], ['discard', 'discard']]) {
+            const area = screen.areas.get(id);
+            const name = () => gameText('cardCount', { label: gameText(label), count: cards.counts[id] });
+            area.name = name(); bindText(area.fixedLayer.querySelector('.LayoutAreaName'), name);
+            bindAttribute(area.canvas, 'aria-label', name);
         }
         for (const grade of ['A', 'B', 'C']) {
             const label = hosts.get('stock').host.querySelector(`[data-stock-grade="${grade}"] h3`);
-            if (label) label.textContent = `グレード${grade} ${cards.counts.stocks[grade]}枚`;
+            if (label) bindText(label, () => gameText('gradeCount', { grade, count: cards.counts.stocks[grade] }));
         }
     }
     cards.onDraw(() => { counts(); hand.follow(); });

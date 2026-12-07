@@ -1,3 +1,6 @@
+import { bindAttribute } from '../ui/localization.js';
+import { gameText } from './gameMessages.js';
+import { cardName } from './cardNames.js';
 import { Card } from './Card.js';
 import { onCardSurfaceClick } from './cardActions.js';
 import { releasePaintingIcons } from '../cardIcons.js';
@@ -95,7 +98,7 @@ export function createCardScene(screen, play) {
             const back = applyCardFacePose(entry.component.element, record.pose.flip);
             entry.wrapper.inert = busy || back;
             entry.component.element.querySelector('.PaintingFront').setAttribute('aria-hidden', String(back));
-            entry.component.element.setAttribute('aria-label', back ? '裏向きのカード' : definitions[id].name + (entry.component.element.classList.contains('state-achievable') ? '・達成可能' : ''));
+            bindAttribute(entry.component.element, 'aria-label', () => back ? gameText('cardBack') : cardName(id, definitions[id].name) + (entry.component.element.classList.contains('state-achievable') ? gameText('achievableSuffix') : ''));
             entry.wrapper.setAttribute('aria-hidden', String(back || where.area === 'discard' && where.index !== display.discard.length - 1));
             if (where.area === 'deck') entry.component.element.dataset.deckCardId = id; else delete entry.component.element.dataset.deckCardId;
             if (where.area === 'stock') entry.component.element.dataset.stockCardId = id; else delete entry.component.element.dataset.stockCardId;

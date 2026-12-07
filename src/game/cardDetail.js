@@ -1,10 +1,12 @@
+import { bindText, bindAttribute } from '../ui/localization.js';
+import { gameText } from './gameMessages.js';
 import { releasePaintingIcons } from '../cardIcons.js';
 import { cardActionButton, onCardSurfaceClick } from './cardActions.js';
 
 export function showCardDetail({ root, label, createDetail, source, actions, onClose }) {
     const overlay = document.createElement('div'); overlay.className = 'GameCardDetail';
     overlay.dataset.open = 'true'; overlay.setAttribute('role', 'dialog');
-    overlay.setAttribute('aria-modal', 'true'); overlay.setAttribute('aria-label', label);
+    overlay.setAttribute('aria-modal', 'true'); bindAttribute(overlay, 'aria-label', () => typeof label === 'function' ? label() : label);
     const detail = createDetail(Number(source.dataset.selectedStep)), face = detail.querySelector('.PaintingCard');
     const viewport = document.createElement('div'); viewport.className = 'GameCardDetailViewport';
     face.replaceWith(viewport); viewport.append(face);
@@ -35,13 +37,14 @@ export function showCardDetail({ root, label, createDetail, source, actions, onC
             actionSlot.append(button);
         }
         const button = document.createElement('button'); button.type = 'button'; button.tabIndex = -1;
-        button.className = 'Button texture-raised'; button.textContent = '閉じる';
+        button.className = 'Button texture-raised'; bindText(button, () => gameText('close'));
         button.addEventListener('click', close); actionSlot.append(button);
     }
     overlay.addEventListener('pointerdown', event => event.preventDefault(), { signal });
     overlay.addEventListener('click', event => { event.stopPropagation(); }, { signal });
     onCardSurfaceClick(face, close, { signal });
     for (const type of ['keydown', 'keypress', 'keyup']) document.addEventListener(type, event => {
+        if (event.target.closest?.('dialog[open]')) return;
         event.preventDefault(); event.stopImmediatePropagation();
     }, { capture: true, signal });
     refresh();

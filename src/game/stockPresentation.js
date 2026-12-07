@@ -1,3 +1,5 @@
+import { bindAttribute } from '../ui/localization.js';
+import { gameText } from './gameMessages.js';
 import { cardActionButton } from './cardActions.js';
 import { layoutStock } from './stockLayout.js';
 import './stock.css';
@@ -36,7 +38,7 @@ export function createStockPresentation(area, host) {
                 if (acquire) {
                     button = cardActionButton(acquire);
                     button.classList.add('state-attention'); button.dataset.stockAcquire = id;
-                    button.setAttribute('aria-label', `グレード${node.dataset.stockGrade}の公開カードを取得`);
+                    bindAttribute(button, 'aria-label', () => gameText('acquireStock', { grade: node.dataset.stockGrade }));
                     action=document.createElement('div');action.className='StockAcquireSlot';
                     action.append(button);controls.append(action);
                 }

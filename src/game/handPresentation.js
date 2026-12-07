@@ -1,3 +1,4 @@
+import { bindText, bindAttribute } from '../ui/localization.js';
 import { layoutHand, handActionPosition, handMetrics } from './handLayout.js';
 import './hand.css';
 import { paintingIcons, releasePaintingIcons } from '../cardIcons.js';
@@ -64,9 +65,11 @@ export function createHandPresentation(area, host, scene) {
             selectionNotice.replaceChildren();
             if (!selectionNotice.hidden) {
                 const icon = paintingIcons([request.effect], 'effect');
-                const text = cardMessages();
-                selectionNotice.append(text.selectHandCard, icon, text.applyHandEffect);
-                selectionNotice.setAttribute('aria-label', request.title);
+                const before = document.createElement('span'), after = document.createElement('span');
+                bindText(before, () => cardMessages().selectHandCard);
+                bindText(after, () => cardMessages().applyHandEffect);
+                selectionNotice.append(before, icon, after);
+                bindAttribute(selectionNotice, 'aria-label', () => cardMessages().describeEffect(request.effect));
             }
             cards = [...section.querySelectorAll('.GameHandCards > .GameCardSlot')]
                 .filter(card => card.querySelector('.GameCardActions').childElementCount);
