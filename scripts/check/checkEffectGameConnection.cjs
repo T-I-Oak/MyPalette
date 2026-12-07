@@ -8,15 +8,21 @@ const base = process.argv[2] || 'http://127.0.0.1:3000/MyPalette/';
 (async () => {
     const browser = await chromium.launch({ channel: 'msedge', headless: true });
     try {
-        const page = await browser.newPage({ viewport: { width: 1200, height: 900 } });
+        const page = await browser.newPage({ viewport: { width: 1200, height: 900 }, reducedMotion: 'reduce' });
         const errors = [];
         page.on('pageerror', error => { errors.push(error.message); console.error(error.message); });
         await page.route(base, route => route.fulfill({ contentType: 'text/html', body: `
-            <meta charset="utf-8"><body class="theme-atelier"><main></main><script type="module">
+            <meta charset="utf-8"><body class="theme-atelier"><main class="LayoutScreen"><button id="toggle"></button></main><script type="module">
             import './src/ui/theme.css'; import './src/ui/textures.css'; import './src/ui/layout.css';
             import {mountGame} from './src/game/view.js';
-            Math.random=()=>.23;
-            window.check=mountGame(document.querySelector('main'),${JSON.stringify(settings)});
+            import {createLayoutScreen} from './src/ui/screenLayout/createLayoutScreen.js';
+            import {createLayoutPresentation} from './src/game/layoutPresentation.js';
+            import {initializeAppVersion} from './src/version.js';
+            import './src/ui/states.css';import './src/ui/screenLayout/layout.css';
+            initializeAppVersion();Math.random=()=>.23;
+            const root=document.querySelector('main');
+            const presentation=createLayoutPresentation(createLayoutScreen(root,document.querySelector('#toggle')));
+            window.check=mountGame(root,${JSON.stringify(settings)},presentation);
             window.notices=[];
             new MutationObserver(()=>{
                 for(const node of document.querySelectorAll('.EffectNotice'))
@@ -25,7 +31,7 @@ const base = process.argv[2] || 'http://127.0.0.1:3000/MyPalette/';
             }).observe(document.body,{childList:true,subtree:true});
             </script>` }));
         await page.goto(base);
-        const play = () => page.locator('.hand').getByRole('button', { name: '着手', exact: true }).first();
+        const play = () => page.locator('.HandFixedActions').getByRole('button', { name: '着手', exact: true }).first();
         const notice = page.locator('.EffectNotice');
         await play().waitFor();
         assert.equal(await notice.count(), 0, 'ordinary daily draw and tickets are not notified');
@@ -43,10 +49,12 @@ const base = process.argv[2] || 'http://127.0.0.1:3000/MyPalette/';
         await prepare([{ type: 'reroll' }]);
         await play().click();
         await page.locator('.EffectNotice[data-notice-id="2"]').waitFor();
-        assert.equal(await page.locator('.GameChoice[open]').count(), 1, 'choice opens while notices remain');
-        await page.locator('.GameChoice[open]').waitFor();
-        await page.locator('.GameChoice input').first().check();
-        await page.getByRole('button', { name: '選択を確定', exact: true }).click();
+        await page.locator('.PaletteEffectConfirm').waitFor();
+        assert.ok(await notice.count() > 0, 'selection opens while notices remain');
+        await page.locator('.DiceListOpen').click();
+        await page.locator('.DiceListRow:not(.state-consumed) .DiceListVisual').first().click();
+        await page.locator('.PaletteEffectConfirm').click();
+        await page.locator('.DiceListClose').click();
         await page.waitForFunction(() => !window.check.session.game.task);
         assert.ok(await notice.count() > 0, 'choice resolves before toast expiry');
         await page.waitForFunction(() => !document.querySelector('.EffectNotice'));
@@ -69,7 +77,7 @@ const base = process.argv[2] || 'http://127.0.0.1:3000/MyPalette/';
         assert.equal(await page.locator('.EffectNoticeGroup > .EffectNotice').count(), 1, 'day-end special is standalone');
         await page.waitForFunction(() => !document.querySelector('.EffectNotice'));
         const count = await page.evaluate(() => window.notices.length);
-        await page.getByRole('button', { name: '翌日の仕事を始める', exact: true }).click();
+        await page.waitForFunction(() => check.session.game.state.day === 2 && !check.session.game.state.rollRequest && document.querySelector('.HandFixedActions button:enabled'));
         assert.equal(await notice.count(), 0);
         assert.equal(await page.evaluate(() => window.notices.length), count, 'reserved effects do not notify twice');
         // A shortage only offers the remaining unused die; consumed dice stay owned.
@@ -79,10 +87,13 @@ const base = process.argv[2] || 'http://127.0.0.1:3000/MyPalette/';
             g.step(g.state.hand[0]).playEffects = [{ type: 'useDie', count: 5 }];
         });
         await play().click(); await notice.first().waitFor();
-        await page.locator('.GameChoice[open]').waitFor();
-        assert.equal(await page.locator('.GameChoice input').count(), 1);
-        await page.locator('.GameChoice input').check();
-        await page.getByRole('button', { name: '選択を確定', exact: true }).click();
+        await page.locator('.PaletteEffectConfirm').waitFor();
+        assert.equal(await page.evaluate(() => check.session.game.state.pending.options.length), 1);
+        await page.locator('.DiceListOpen').click();
+        const remaining = await page.evaluate(() => check.session.game.state.pending.options[0].id);
+        await page.locator(`.DiceListRow[data-die-id="${remaining}"] .DiceListVisual`).click();
+        await page.locator('.PaletteEffectConfirm').click();
+        await page.locator('.DiceListClose').click();
         assert.equal(await page.evaluate(() => window.check.session.game.state.dice.length), 3);
         await prepare([{ type: 'reroll' }]);
         await play().click(); await notice.first().waitFor();

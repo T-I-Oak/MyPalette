@@ -73,7 +73,6 @@ export function createLayoutPresentation(screen, resultGraphics) {
         cards, play,
         startDay: info.startDay,
         initialize: (definitions, state) => cards.initialize(definitions, state),
-        cardComponent: cards.component,
         setAchievable: cards.achievable,
         clear,
         reset() { hand.clear(); boardSelection = undefined; boardAcquisition.reset(); timeline.cancel(); cards.reset(); play.reset(); palette.reset(); info.reset(); },
@@ -98,13 +97,11 @@ export function createLayoutPresentation(screen, resultGraphics) {
                 const node = board.querySelector(selector); node.hidden = false; hosts.get(id).host.append(node); return node;
             };
             info.present(state);
-            const status = board.querySelector('.GameStatus');
-            const infoControls = board.querySelector('.GameControls');
-            palette.present(move('palette', '.GameDicePane'), state, actions);
+            palette.present(state, actions);
             play.present(move('play', '.field'), { ...state, field: cards.display.field });
-            play.setEndDayButton(infoControls.querySelector('[data-game-end-day]'));
+            play.setEndDayButton(board.querySelector('[data-game-end-day]'));
             const gameActions = document.createElement('div'); gameActions.className = 'PlaySessionActions';
-            gameActions.append(...status.querySelectorAll(':scope > .GameAnimationNotice'));
+            gameActions.append(...board.querySelectorAll('.GameAnimationNotice'));
             const handSection = move('hand', '.hand'); handSection.querySelector('h2').remove(); hand.present(handSection, state, actions.waiting);
             stock.present(move('stock', '.GameStockPane'), { ...state, stocks: cards.display.stocks, public: cards.display.public }, actions);
             // Layout updates can run before this render completes; retain its selection snapshot.
@@ -113,11 +110,7 @@ export function createLayoutPresentation(screen, resultGraphics) {
                 waiting: actions.waiting,
             }];
             updateBoardSelection();
-            board.querySelector('.discard').remove();
             play.setSessionActions(gameActions);
-            status.remove();
-            infoControls.remove();
-            board.querySelector('.GameTabs').remove(); board.querySelector('.GameWorkspace').remove();
             cards.inspect(actions.inspectCard); counts(); cards.update(); cards.draw();
         },
         dispose() {

@@ -11,10 +11,9 @@ export function showCardDetail({ root, label, createDetail, source, actions, onC
     face.classList.toggle('state-achievable', source.classList.contains('state-achievable'));
     const actionSlot = detail.querySelector('.GameCardActions');
     const controller = new AbortController(), { signal } = controller;
-    const host = source.closest('dialog[open]') || root;
+    const host = root;
     const background = [...host.children].map(node => [node, node.inert]);
     for (const [node] of background) node.inert = true;
-    // A choice dialog remains in the top layer; its inspector must share that host.
     host.append(overlay); overlay.append(detail);
     let isOpen = true;
     function close() {

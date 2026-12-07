@@ -61,7 +61,7 @@ export function bindDieFaceDescription(anchor, face) {
 const paintingDrawers = new WeakMap();
 const paintingObserver = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(entries => {
     for (const { target, contentRect } of entries) {
-        const viewport = target.closest('.GameCardDetailViewport, .GameCardAreaContent, .GameChoice .GameGrid');
+        const viewport = target.closest('.GameCardDetailViewport, .GameCardAreaContent');
         const scale = viewport ? Number(getComputedStyle(viewport).zoom) || 1 : 1;
         paintingDrawers.get(target)?.(target, contentRect.height, scale);
         iconPopovers.refresh();

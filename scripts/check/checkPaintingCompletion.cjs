@@ -87,7 +87,7 @@ fs.mkdirSync(directory, { recursive: true });
                 for (const grade of ['A', 'B', 'C']) s.public[grade] = s.stocks[grade][0]?.id ?? null;
                 for (const die of s.dice) { die.used = false; die.current = 0; die.faces = Array.from({ length: 6 }, () => ({ color: 'red', material: 'brush' })); }
                 g.definitions[id].steps[2].goals = [{ color: 'red', material: 'brush' }];
-                reviewPresentation.cards.adopt(s); reviewRefresh.click();
+                reviewPresentation.cards.adopt(s); reviewRefresh();
                 window.completionFrames = [];
             }, id);
             await page.emulateMedia({ reducedMotion: 'no-preference' });

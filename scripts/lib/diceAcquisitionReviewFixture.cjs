@@ -26,6 +26,6 @@ exports.diceAcquisitionReviewFixture = () => diceListReviewFixture().replace('</
             step.achievementEffects=mode.value==='reward'?structuredClone(effects):[];
         }
         const die=game.state.dice[0];die.faces[0]={color:'red',material:'brush'};die.current=0;die.used=false;
-        reviewRefresh.click();instructions.textContent='準備済み：'+mode.selectedOptions[0].textContent+'。手札で着手して確認してください。';
+        reviewRefresh();instructions.textContent='準備済み：'+mode.selectedOptions[0].textContent+'。手札で着手して確認してください。';
     };
     </script>`);

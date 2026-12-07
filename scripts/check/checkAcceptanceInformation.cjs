@@ -38,7 +38,7 @@ fs.mkdirSync(directory, { recursive: true });
             const state = review.session.game.state;
             const card = state.hand.shift(); card.step = 3; state.shipped.push(card);
             state.fame = 17; state.credit = 4; state.flyers = 2; state.progress = 1;
-            reviewRefresh.click(); return card.id;
+            reviewRefresh(); return card.id;
         });
         await page.waitForFunction(() => !reviewPresentation.cards.busy);
         await page.evaluate(() => { reviewPresentation.cards.adopt(review.session.game.state); reviewPresentation.cards.update(); });
@@ -108,7 +108,7 @@ fs.mkdirSync(directory, { recursive: true });
                 ['reroll-current', changed], ['rewrite-current-face', rewritten], ['remove-all', []], ['add-die', [normal[0]]]];
             const results = [];
             for (const [name, dice] of cases) {
-                review.session.dispatch(() => { game.state.dice = structuredClone(dice); }); reviewRefresh.click();
+                review.session.dispatch(() => { game.state.dice = structuredClone(dice); }); reviewRefresh();
                 await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
                 results.push({ name, cards: [...game.state.hand, ...game.state.field].map(card => ({ id: card.id,
                     expected: Boolean(matchingDice(game.step(card).goals, game.state.dice)),
