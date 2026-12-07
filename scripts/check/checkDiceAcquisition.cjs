@@ -25,7 +25,7 @@ const base=process.argv[2]||'http://127.0.0.1:3001/MyPalette/';
    await page.locator('.PaintingIconDetails.state-pinned').waitFor();
    assert.equal(await page.evaluate(()=>JSON.stringify(review.session.game.state)),snapshot);
    await page.locator('.DiceListClose').click();assert(await page.locator('.DiceList').isHidden());
-   await page.evaluate(()=>reviewRefresh.click());assert(await page.locator('.DiceList').isHidden());
+   await page.evaluate(()=>reviewRefresh());assert(await page.locator('.DiceList').isHidden());
    await page.locator('.DiceListOpen').click();
    assert.equal(await page.evaluate(()=>JSON.stringify(review.session.game.state)),snapshot);
    // Move the list clear of the hand so card inspection remains reachable.

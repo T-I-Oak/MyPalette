@@ -28,10 +28,10 @@ exports.diceListReviewFixture = () => {
     const root=document.querySelector('main');
     window.reviewScreen=createLayoutScreen(root,document.querySelector('#toggle'));
     window.reviewPresentation=createLayoutPresentation(reviewScreen);
-    const present=reviewPresentation.present;
-    reviewPresentation.present=(board,...args)=>{window.reviewRefresh=board.querySelector('.GameTabs button');return present(board,...args);};
+    const animate=reviewPresentation.animate;
+    reviewPresentation.animate=(state,render,...args)=>{window.reviewRefresh=render;return animate(state,render,...args);};
     window.review=mountGame(root,${JSON.stringify(settings)},reviewPresentation);
-    const change=action=>{review.session.dispatch(game=>action(game.state));reviewRefresh.click();};
+    const change=action=>{review.session.dispatch(game=>action(game.state));reviewRefresh();};
     document.querySelector('#many').onclick=()=>change(s=>{
         const original=s.dice[0];s.dice=Array.from({length:30},(_,i)=>({...structuredClone(original),id:'review-'+i,current:i%6,lifetime:i%2?'temporary':'permanent',used:false}));
     });

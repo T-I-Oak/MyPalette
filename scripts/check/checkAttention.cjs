@@ -125,10 +125,10 @@ fs.mkdirSync(output, { recursive: true });
         }
 
         await load(diceEffectSelectionFixture);
-        await page.evaluate(() => { review.session.dispatch(game => { game.state.dice.forEach(die => { die.used = true; }); game.state.rerolls = 0; }); reviewRefresh.click(); });
+        await page.evaluate(() => { review.session.dispatch(game => { game.state.dice.forEach(die => { die.used = true; }); game.state.rerolls = 0; }); reviewRefresh(); });
         const end = page.locator('[data-game-end-day]');
         await sizes(end, 'end-day');
-        await page.evaluate(() => { review.session.dispatch(game => { game.state.rerolls = 1; game.state.dice[0].used = false; }); reviewRefresh.click(); });
+        await page.evaluate(() => { review.session.dispatch(game => { game.state.rerolls = 1; game.state.dice[0].used = false; }); reviewRefresh(); });
         assert.equal(await end.evaluate(node => node.classList.contains('state-attention')), false);
         assert.notEqual(await end.evaluate(node => getComputedStyle(node).outlineStyle), 'solid');
         assert.deepEqual(errors, []);

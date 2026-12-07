@@ -25,8 +25,7 @@ const base = process.argv[2] || 'http://127.0.0.1:3000/MyPalette/';
             const disabledAction={id:'disabled',label:'無効操作',visible:true,enabled:false,run(){throw new Error('disabled action');}};
             const disabledButton=cardActionButton(disabledAction);disabledButton.id='disabled-action';root.append(disabledButton);
             window.detailCloseCount=0;window.executed=0;
-            window.openDetail=(choice=false)=>{
-                if(choice){const dialog=document.createElement('dialog');dialog.className='GameChoice';root.append(dialog);dialog.append(source.element);dialog.showModal();}
+            window.openDetail=()=>{
                 window.detail=showCardDetail({root,label:definition.name,source:source.element,
                     createDetail(selectedStep=0){const slot=document.createElement('div');slot.className='GameCardSlot';
                         const card=new Card(definition.id);card.setFace(definition,0,selectedStep,()=>{});
@@ -38,9 +37,9 @@ const base = process.argv[2] || 'http://127.0.0.1:3000/MyPalette/';
             </script>` }));
         await page.goto(base); await page.waitForFunction(() => window.ready);
         assert.equal(await page.locator('#hidden-action').isVisible(), false);
-        for (const choice of [false, true]) {
+        for (const attempt of [0, 1]) {
             await page.getByRole('tab', { name: 'Step 2', exact: true }).click();
-            await page.evaluate(choice => window.openDetail(choice), choice);
+            await page.evaluate(() => window.openDetail());
             const detail = page.locator('.GameCardDetail'); await detail.waitFor();
             assert.equal(await detail.getByRole('button', { name: '取得', exact: true }).count(), 0);
             const readState = button => ({ hidden: button.hidden, disabled: button.disabled, visible: getComputedStyle(button).display !== 'none' });
@@ -48,7 +47,7 @@ const base = process.argv[2] || 'http://127.0.0.1:3000/MyPalette/';
             assert.deepEqual(await detail.getByRole('button', { name: '無効操作', exact: true }).evaluate(readState), await page.locator('#disabled-action').evaluate(readState));
             assert.equal(await detail.locator('.PaintingTab[aria-selected=true]').textContent(), 'Step 2');
             assert.equal(await detail.evaluate(node => node.tagName), 'DIV');
-            assert.equal(await detail.evaluate(node => node.parentElement.matches('dialog')), choice);
+            assert.equal(await detail.evaluate(node => node.parentElement.matches('main')), true);
             await detail.getByRole('tab', { name: 'Step 1', exact: true }).click();
             await page.keyboard.press('Tab'); await page.keyboard.press('Shift+Tab');
             assert.equal(await page.evaluate(() => !document.activeElement.closest('.GameCardDetail')), true);
@@ -59,7 +58,6 @@ const base = process.argv[2] || 'http://127.0.0.1:3000/MyPalette/';
             assert.equal(await page.locator('#preserved').evaluate(node => node.inert), true);
             assert.equal(await page.locator('#background').evaluate(node => node.inert), false);
             assert.equal(await page.locator('.PaintingTab[aria-selected=true]').textContent(), 'Step 1');
-            if (choice) await page.locator('dialog').evaluate(node => { document.querySelector('#background').append(node.querySelector('.PaintingCard')); node.remove(); });
         }
         await page.evaluate(() => window.openDetail());
         for (const key of ['Escape', 'Tab', 'Shift+Tab', 'Enter', 'Space', 'ArrowRight', 'ArrowLeft']) {
@@ -72,6 +70,6 @@ const base = process.argv[2] || 'http://127.0.0.1:3000/MyPalette/';
         await page.evaluate(() => { window.openDetail(); detail.close(); detail.close(); detail.refresh(); });
         assert.deepEqual(await page.evaluate(() => [detailCloseCount, executed]), [4, 2]);
         assert.deepEqual(errors, []);
-        console.log('card detail: root/choice dialog, short viewport, tabs, focus, keyboard blocking including Escape, close-before-action, inert restoration, idempotent disposal passed');
+        console.log('card detail: root overlay, repeat open, short viewport, tabs, focus, keyboard blocking including Escape, close-before-action, inert restoration, idempotent disposal passed');
     } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

@@ -57,7 +57,7 @@ const base = process.argv[2] || 'http://127.0.0.1:3000/MyPalette/';
             assert.equal(await page.locator('.DiceListFace.state-match').count(),0);
             await page.evaluate(() => {
                 const die = review.session.game.state.dice[0];
-                die.current = die.faces.findIndex(face=>face.material==='brush'); reviewRefresh.click();
+                die.current = die.faces.findIndex(face=>face.material==='brush'); reviewRefresh();
             });
             await page.getByRole('button',{name:'すべてリロール（リロール権1個消費）',exact:true}).click();
             await page.locator('.RerollOverlay').waitFor();
@@ -97,7 +97,7 @@ const base = process.argv[2] || 'http://127.0.0.1:3000/MyPalette/';
             await used.locator('.DiceListVisual').click();
             assert.equal(await used.evaluate(node => node.classList.contains('state-selected')),false);
             const reused = await used.getAttribute('data-die-id');
-            await page.evaluate(id=>{review.session.game.state.dice.find(die=>die.id===id).used=false;reviewRefresh.click();},reused);
+            await page.evaluate(id=>{review.session.game.state.dice.find(die=>die.id===id).used=false;reviewRefresh();},reused);
             const reusedRow = page.locator(`.DiceListRow[data-die-id="${reused}"]`);
             assert.equal(await reusedRow.evaluate(node=>node.classList.contains('state-consumed')),false);
             await reusedRow.locator('.DiceListVisual').click();
