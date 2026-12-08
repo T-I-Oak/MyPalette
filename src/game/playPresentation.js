@@ -1,6 +1,6 @@
 import { bindAttribute } from '../ui/localization.js';
 import { gameText } from './gameMessages.js';
-import { cardName } from './cardNames.js';
+import { cardName } from '../cardNames.js';
 import * as THREE from 'three';
 import { createEasel } from './easel/createEasel.js';
 import { createPaintingCamera, cardPlaneMatrix, canvasPlaneMatrix, orientPainting } from './easel/paintingView.js';
@@ -124,7 +124,7 @@ export function createPlayPresentation(area, host, relayout) {
                     const pair = document.createElement('article'); pair.className = 'PlayPainting texture-easel-shadow'; pair.dataset.paintingId = card.id;
                     const info = document.createElement('div'); info.className = 'PlayCard';
                     const viewport = document.createElement('button'); viewport.type = 'button'; viewport.tabIndex = -1; viewport.className = 'PlayPaintingViewport';
-                    bindAttribute(viewport, 'aria-label', () => gameText('easel', { name: cardName(card.id, card.id) }));
+                    bindAttribute(viewport, 'aria-label', () => gameText('easel', { name: cardName(card.id) }));
                     viewport.onclick = () => cards.component(card.id).element.click();
                     pair.append(viewport, info); row.append(pair);
                     const easel = createEasel(); easel.object.visible = false; scene.add(easel.object);

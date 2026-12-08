@@ -93,8 +93,6 @@ legend { padding: 0 6px; }
 .CardDetail { padding: 10px; container-type: inline-size; }
 .CardHeading { display: flex; align-items: center; gap: 10px; }
 .CardHeading h2 { margin: 0; font-size: 1rem; flex-shrink: 0; }
-.CardHeading .Field { flex: 1; flex-direction: row; align-items: center; font-size: .75rem; white-space: nowrap; }
-.CardHeading .Field input { flex: 1; width: 0; }
 .CardHeading .Draft { margin: 0; font-size: .7rem; }
 .CardDetail input, .CardDetail select, .CardDetail .Button { font-size: 11px; min-height: 24px; padding: 2px 4px; }
 .MetadataRow { display: flex; flex-wrap: wrap; gap: 6px 12px; margin: 6px 0; }
@@ -113,7 +111,6 @@ legend { padding: 0 6px; }
 .StepGrid .Row .Field { flex-basis: 80px; }
 @container (max-width: 400px) {
     .CardHeading { flex-wrap: wrap; }
-    .CardHeading .Field { flex-basis: 200px; }
 }
 @media (max-width: 700px) {
     .Screen { padding-left: max(8px, env(safe-area-inset-left)); padding-right: max(8px, env(safe-area-inset-right)); }

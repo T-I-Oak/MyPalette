@@ -1,3 +1,4 @@
+import { japaneseCardName } from '../../src/cardNames.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -15,10 +16,10 @@ test('1.4-1 公開カウンターと各領域の枚数・カード情報を初�
     for (const grade of ['A', 'B', 'C']) {
         assert.equal(s.public[grade], s.stocks[grade][0].id);
         const definition = game.definitions[s.public[grade]];
-        assert.ok(definition.name); assert.equal(definition.steps.length, 3);
+        assert.ok(japaneseCardName(definition.id)); assert.equal(definition.steps.length, 3);
     }
     for (const card of s.hand) {
-        assert.equal(card.step, 0); assert.ok(game.definitions[card.id].name);
+        assert.equal(card.step, 0); assert.ok(japaneseCardName(card.id));
         assert.ok(game.step(card).goals.length > 0);
     }
     game.run(game.effects([{ type: 'changeFame', amount: 7 }, { type: 'gainRerolls', count: 2 }]));

@@ -1,6 +1,6 @@
 import { bindText } from '../ui/localization.js';
 import { gameText } from './gameMessages.js';
-import { cardName } from './cardNames.js';
+import { cardName } from '../cardNames.js';
 import { createGameSession } from './session.js';
 import { mountRerollControl } from './rerollControl.js';
 import { createDayStartFlow } from './dayStartFlow.js';
@@ -128,7 +128,7 @@ export function mountGame(root, settings, presentation, onFinished = null) {
     }
     function openCardDetail(card, area, source) {
         inspection?.close();
-        inspection = showCardDetail({ root, label: () => cardName(card.id, game.definitions[card.id].name),
+        inspection = showCardDetail({ root, label: () => cardName(card.id),
             createDetail: step => cardView(card, area, true, step), source, actions: () => cardActions.forCard(card.id),
             onClose() {} });
     }

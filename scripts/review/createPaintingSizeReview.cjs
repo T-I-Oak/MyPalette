@@ -13,13 +13,14 @@ import {createLayoutScreen} from './src/ui/screenLayout/createLayoutScreen.js';
 import {createPlayPresentation} from './src/game/playPresentation.js';
 import {paintingPreview} from './src/game/easel/paintingPreview.js';
 import {Card} from './src/game/Card.js';
+import {japaneseCardName} from './src/cardNames.js';
 import {releasePaintingIcons} from './src/cardIcons.js';
 import {initializeAppVersion} from './src/version.js';
 import './src/ui/theme.css';import './src/ui/layout.css';import './src/ui/textures.css';
 import './src/ui/states.css';import './src/ui/screenLayout/layout.css';
 const definitions=${JSON.stringify(settings.cards)};
 const select=document.querySelector('#artwork'), stepSelect=document.querySelector('#step'), status=document.querySelector('#status');
-for(const definition of definitions){const option=document.createElement('option');option.value=definition.id;option.textContent=definition.id+' '+definition.name;select.append(option);}
+for(const definition of definitions){const option=document.createElement('option');option.value=definition.id;option.textContent=definition.id+' '+japaneseCardName(definition.id);select.append(option);}
 document.querySelector('#version').textContent='v'+initializeAppVersion();
 const screen=createLayoutScreen(document.querySelector('main'),document.querySelector('#toggle'));
 const area=screen.areas.get('play'),play=createPlayPresentation(area,area.canvas,()=>screen.render());

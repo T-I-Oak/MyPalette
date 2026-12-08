@@ -1,6 +1,6 @@
 import { bindText, bindAttribute, bindLocalized } from '../ui/localization.js';
 
-import { cardName } from './cardNames.js';
+import { cardName } from '../cardNames.js';
 import { MoveObject } from '../ui/areaTransition/index.js';
 import { drawPaintingIcons, paintingIcons, releasePaintingIcons } from '../cardIcons.js';
 import { goalGroups } from '../goalGroups.js';
@@ -65,7 +65,7 @@ export class Card extends MoveObject {
         const sheet = make('div', 'PaintingSheet');
         const header = make('div', 'PaintingName');
         const title = make('strong', 'PaintingTitle');
-        const name = () => cardName(this.id, definition.name);
+        const name = () => cardName(this.id);
         bindText(title, name);
         bindLocalized(title, 'fit', () => {
             title.style.removeProperty('font-size');

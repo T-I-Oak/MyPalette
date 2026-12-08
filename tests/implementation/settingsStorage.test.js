@@ -49,7 +49,7 @@ test('保存APIは検証後に実ファイルを更新し、不正・競合・�
         assert.equal((await send(serializeDocument(edited), good.revision, 'http://example.com')).status, 403);
         assert.equal(await readFile(path, 'utf8'), stored);
         // 同じ版から同時保存した場合も片方を競合として拒否する。
-        edited.cards[0].name = '更新';
+        edited.cards[0].steps[0].playEffects[0].count = 3;
         const concurrent = await Promise.all([send(serializeDocument(edited), good.revision), send(original, good.revision)]);
         assert.deepEqual(concurrent.map(item => item.status), [200,409]);
     } finally { await rm(directory, { recursive: true, force: true }); }

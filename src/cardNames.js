@@ -1,4 +1,4 @@
-import { expandLanguageResource } from '../../../GameWorksOAK/src/lib/core/i18n.js';
+import { expandLanguageResource } from '../../GameWorksOAK/src/lib/core/i18n.js';
 
 export const cardNameResources = {
     "A01": {
@@ -273,6 +273,10 @@ export const cardNameResources = {
     }
 };
 
-export function cardName(id, original) {
-    return id in cardNameResources ? expandLanguageResource(cardNameResources[id]) : original;
+export function cardName(id) {
+    return expandLanguageResource(cardNameResources[id]);
+}
+
+export function japaneseCardName(id) {
+    return cardNameResources[id]['lang-store'].ja;
 }

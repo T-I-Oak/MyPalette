@@ -56,11 +56,12 @@ fs.mkdirSync(directory, { recursive: true });
         for (const count of visibleCounts) assert.equal(count.actual, `${count.id === 'deck' ? 'デッキ' : '捨て札'} ${count.expected}枚`);
         const stocks = await page.evaluate(() => Object.entries(review.session.game.state.stocks).map(([grade, cards]) => ({ grade, count: cards.length })));
         for (const stock of stocks) assert.equal(await page.locator(`[data-stock-grade="${stock.grade}"] h3`).textContent(), `グレード${stock.grade} ${stock.count}枚`);
-        const publicCards = await page.evaluate(() => {
+        const publicCards = await page.evaluate(async moduleUrl => {
+            const {cardName}=await import(moduleUrl);
             const g = review.session.game, s = g.state;
             return [...s.hand, ...Object.values(s.public).filter(Boolean).map(id => s.stocks[id[0]][0])]
-                .map(card => ({ ...card, name: g.definitions[card.id].name }));
-        });
+                .map(card => ({ ...card, name: cardName(card.id) }));
+        }, new URL('src/cardNames.js',base).href);
         for (const card of publicCards) {
             const node = page.locator(`[data-scene-card="${card.id}"]`);
             assert.equal(await node.locator('.PaintingTitle').textContent(), card.name);
@@ -121,7 +122,7 @@ fs.mkdirSync(directory, { recursive: true });
             await page.locator('.HandFixedActions button:enabled').first().click();
             await page.waitForFunction(() => !reviewPresentation.cards.busy);
         }
-        const works = await page.evaluate(() => review.session.game.state.field.map(card => ({ id: card.id, name: review.session.game.definitions[card.id].name })));
+        const works = await page.evaluate(async moduleUrl => { const {cardName}=await import(moduleUrl); return review.session.game.state.field.map(card => ({ id: card.id, name: cardName(card.id) })); }, new URL('src/cardNames.js',base).href);
         assert(works.length >= 2);
         for (const viewport of [{ width: 1200, height: 900 }, { width: 390, height: 844 }]) {
             await page.setViewportSize(viewport);

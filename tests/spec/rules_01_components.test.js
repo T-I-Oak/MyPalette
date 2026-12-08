@@ -1,3 +1,4 @@
+import { japaneseCardName } from '../../src/cardNames.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -86,7 +87,7 @@ test('1.2 絵画45枚、各グレード15枚、開始時Step0とステップ別�
     for (const card of cards) {
         assert.equal(card.step, 0);
         const definition = game.definitions[card.id];
-        assert.ok(definition.name.length > 0);
+        assert.ok(japaneseCardName(card.id).length > 0);
         // Step 3 is the completed shipment; only playable Steps 0–2 have effects.
         assert.equal(definition.steps.length, 3);
         for (const step of [0, 1, 2]) {
