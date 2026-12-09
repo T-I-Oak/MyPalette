@@ -254,7 +254,7 @@ test('復旧の待機中にdisposeした場合は遅延したcleanupをdispatch�
     assert.equal(dispatch.mock.callCount(), 0); assert.equal(errors.mock.callCount(), 0);
 });
 
-test('日末の演出完了を待って終了画面へ引き渡し、表示とイベントを解放する', async t => {
+test('日末の演出完了を待って確定結果を引き渡し、盤面はdisposeまで保持する', async t => {
     let finished = 0;
     const x = await setup(t, { onFinished: () => { finished++; } }); await x.ready();
     x.game.state.credit = 0; x.animate(true);
@@ -266,7 +266,10 @@ test('日末の演出完了を待って終了画面へ引き渡し、表示と�
     }
     assert.equal(x.game.state.phase, 'finished'); assert.equal(finished, 0);
     animation.gate.resolve(); await flushTasks();
-    assert.equal(finished, 1); assert.equal(x.root.querySelector('.GameBoard'), null);
+    assert.equal(finished, 1); assert.ok(x.root.querySelector('.GameBoard'));
+    assert.equal(x.cleanupCounts().reset, 0);
+    animation.render(); assert.equal(finished, 1);
+    x.mounted.dispose();
     assert.equal(x.root.listeners.get('click').length, 0); assert.equal(x.cleanupCounts().reset, 1);
 });
 

@@ -1,0 +1,53 @@
+.ResultScreen { position: fixed; inset: 0; z-index: 9400; display: grid; place-items: center; container-type: size; isolation: isolate; pointer-events: auto; padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)); box-sizing: border-box; }
+.ResultBackdrop { position: absolute; inset: 0; z-index: -1; opacity: 0; background: var(--ui-result-scrim); }
+.ResultGameOver { position: absolute; inset: 0; display: grid; place-items: center; color: var(--ui-inverse-text); font: 800 clamp(30px, 8vw, 90px)/1.1 system-ui, sans-serif; letter-spacing: .06em; opacity: 0; pointer-events: none; }
+.ResultGameOver.state-visible { opacity: 1; }
+.ResultJournal { position: relative; width: min(852px, 100cqw, calc((100cqh - 62px) * 66 / 52 + 32px)); display: flex; flex-direction: column; gap: 14px; min-height: 0; color: var(--ui-text); font: 16px/1.5 system-ui, sans-serif; }
+.JournalBody { display: flex; min-height: 0; gap: 10px; }
+.JournalViewport { flex: none; width: calc(100% - 32px); aspect-ratio: 66 / 52; container-type: inline-size; min-width: 0; overflow: auto; scrollbar-width: none; overscroll-behavior: contain; touch-action: pan-y; transform-origin: top left; }
+.JournalViewport.texture-journal-page { background: radial-gradient(ellipse 9px 4.5px at center, var(--ui-journal-ring-light) 35%, var(--ui-journal-spine) 75%, transparent 100%) left top / 24px 44px repeat-y, linear-gradient(to right, var(--ui-journal-spine) 14px, transparent 14px), repeating-linear-gradient(to bottom, transparent 0 32px, var(--ui-journal-rule) 32px 33px), var(--ui-journal-paper); border-radius: 5px 8px 8px 5px; box-shadow: inset 0 0 0 2px var(--ui-journal-edge), 0 3px var(--ui-journal-paper), 0 7px var(--ui-journal-spine), 0 9px 10px var(--ui-cork-shadow); }
+.JournalViewport::-webkit-scrollbar { display: none; }
+.JournalContent { height: 100%; }
+.JournalCover { box-sizing: border-box; height: 100%; min-height: 0; display: flex; flex-direction: column; padding: 4.6cqw 4.6cqw 4.6cqw 6.8cqw; gap: 2.5cqw; text-align: center; }
+.JournalCoverTitle { margin: 0; font-size: 4.8cqw; line-height: 1.3; font-weight: 800; }
+.JournalCoverBody { display: flex; flex-direction: column; flex: 1; min-height: 0; gap: 2.5cqw; }
+.JournalCoverTitleText { position: relative; display: inline-block; isolation: isolate; }
+.JournalCoverTitleText::before { content: ''; position: absolute; z-index: -1; left: -.35em; right: -.35em; top: .4em; bottom: .08em; background: var(--ui-journal-title-wash); clip-path: polygon(0 18%, 15% 8%, 38% 14%, 65% 2%, 88% 12%, 100% 6%, 99% 85%, 78% 94%, 54% 86%, 27% 100%, 1% 90%); }
+.JournalCoverTitleText::after { content: ''; position: absolute; left: -.12em; right: -.12em; bottom: -.17em; height: .12em; background: var(--ui-journal-title-pencil); clip-path: polygon(0 15%, 24% 0, 52% 22%, 77% 7%, 100% 20%, 100% 38%, 76% 26%, 51% 44%, 23% 24%, 0 38%, 0 75%, 26% 58%, 55% 78%, 80% 57%, 98% 70%, 98% 87%, 80% 77%, 54% 100%, 25% 80%, 0 96%); transform: rotate(-.35deg); }
+.JournalStats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; justify-content: center; gap: 1.5cqw 3cqw; }
+.JournalStats > div { display: flex; flex-direction: column; align-items: center; gap: .5cqw; }
+.JournalStats > :nth-child(2) { grid-row: 1; grid-column: 1 / -1; margin-bottom: -14cqw; }
+.JournalStats > :first-child { grid-row: 2; grid-column: 1; }
+.JournalStats > :last-child { grid-row: 2; grid-column: 2; }
+.JournalStatLabel { font-size: 3.3cqw; font-weight: 600; text-align: center; }
+.JournalStats strong { display: flex; align-items: baseline; justify-content: center; font-size: 11.4cqw; line-height: 1; font-variant-numeric: tabular-nums; }
+.JournalStats small { font-size: .3em; margin-left: .15em; }
+.JournalFame { display: block; width: 25.4cqw; height: auto; margin: auto; }
+.JournalCover.state-empty .JournalCoverBody { justify-content: center; }
+.JournalPaintings { position: relative; flex: 1; min-height: 0; }
+.JournalPainting { position: absolute; object-fit: contain; box-shadow: 1px 2px 4px var(--ui-cork-shadow); }
+.JournalRecap { padding: clamp(20px, 4vw, 40px) clamp(20px, 4vw, 40px) clamp(20px, 4vw, 40px) clamp(34px, 5vw, 54px); border-top: 2px solid var(--ui-journal-edge); font-size: clamp(18px, 2.6vw, 24px); }
+.JournalDay + .JournalDay { margin-top: 30px; }
+.JournalDay h2 { margin: 0 0 18px; font-size: clamp(26px, 4vw, 36px); border-bottom: 1px solid var(--ui-journal-edge); }
+.JournalEvent { display: flex; align-items: center; gap: 14px; margin-block: 12px; min-height: 54px; }
+.JournalEvent p { margin: 0; }
+.JournalThumbnail { display: block; flex: 0 0 clamp(74px, 15vw, 120px); width: clamp(74px, 15vw, 120px); padding: 0; border: 0; background: none; cursor: pointer; }
+.JournalThumbnail .PaintingArtwork { margin: 0; }
+.JournalThumbnail:focus-visible { outline: 3px solid var(--ui-focus); }
+.JournalEventIcon { width: clamp(74px, 15vw, 120px); height: 70px; object-fit: contain; flex: 0 0 clamp(74px, 15vw, 120px); }
+.JournalScrollControls { display: flex; flex-direction: column; width: 22px; flex: 0 0 22px; }
+.JournalScrollControls .ScrollBar { flex: 1; width: 18px; margin: 4px 2px; border-radius: 3px; }
+.JournalScrollControls .ScrollThumb { border-radius: 2px; }
+.JournalScrollArrow { padding: 0; height: 25px; border: 0; background: transparent; color: var(--ui-journal-paper); cursor: pointer; }
+.JournalActions { display: flex; justify-content: center; gap: 24px; padding-right: 32px; }
+.JournalActions .Button { min-height: 48px; min-width: 120px; font-size: 24px; }
+.ResultScreen.state-preparing .ResultJournal { visibility: hidden; }
+.ResultScreen.state-expanding .JournalRecap, .ResultScreen.state-expanding .JournalScrollControls, .ResultScreen.state-expanding .JournalActions { visibility: hidden; }
+.ResultScreen.state-expanding .JournalViewport { overflow: visible; }
+.JournalPainting.state-unavailable { background: var(--ui-journal-paper); border: 1px solid var(--ui-journal-edge); }
+.texture-journal-track { background: var(--ui-journal-spine); }
+.texture-journal-thumb { background: var(--ui-journal-paper); border-color: var(--ui-journal-edge); color: var(--ui-journal-spine); }
+@media (max-height: 480px) {
+    .ResultJournal { gap: 8px; width: min(852px, 100cqw, calc((100cqh - 38px) * 66 / 52 + 32px)); }
+    .JournalActions .Button { min-height: 30px; height: 30px; font-size: 16px; }
+}

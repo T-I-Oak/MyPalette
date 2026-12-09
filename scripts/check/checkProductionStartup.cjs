@@ -18,7 +18,7 @@ const waitForRoll=page=>page.waitForFunction(()=>{
  console.error('roll wait state',await page.evaluate(()=>({
   titleVisible:!document.querySelector('.TitleScreen')?.hidden,
   notice:document.querySelector('.TitleNotice')?.textContent,
-  resultVisible:!document.querySelector('.GameStartup')?.hidden,
+  resultVisible:!!document.querySelector('.ResultJournal'),
   day:document.querySelector('.InfoDay')?.textContent,
   buttons:[...document.querySelectorAll('.PaletteFixedActions button')].map(n=>({text:n.textContent,disabled:n.disabled})),
   canvasCount:document.querySelectorAll('canvas').length
@@ -86,27 +86,27 @@ const waitForRoll=page=>page.waitForFunction(()=>{
   const metrics=await page.evaluate(()=>({settledMs:performance.now()}));
   runs.push({viewport,readyMs:Math.round(readyMs),...metrics});
   if(i<2){
-   const result=page.getByRole('heading',{name:'ゲーム終了',exact:true});
+   const result=page.locator('.ResultJournal');
    for(let day=1;day<=4;day++){
     await waitForRoll(page);
     assert.match(await page.locator('.InfoDay').textContent(),new RegExp('Day '+day));
     await endDay(page).click();
-    await page.waitForFunction(()=>document.querySelector('.GameStartup:not([hidden]) h1')?.textContent==='ゲーム終了' || document.querySelector('[data-game-end-day]')?.disabled===false,null,{timeout:60000});
+    await page.waitForFunction(()=>document.querySelector('.ResultJournal')?.inert===false || document.querySelector('[data-game-end-day]')?.disabled===false,null,{timeout:60000});
     if(await result.isVisible())break;
    }
    assert.ok(await result.isVisible());
-   finalScreens.push({viewport,text:await page.locator('.GameStartup:not([hidden])').innerText()});
+   finalScreens.push({viewport,text:await result.innerText()});
    if(process.env.MYPALETTE_ACCEPTANCE_EVIDENCE){
     fs.mkdirSync(process.env.MYPALETTE_ACCEPTANCE_EVIDENCE,{recursive:true});
     await page.screenshot({path:require('node:path').join(process.env.MYPALETTE_ACCEPTANCE_EVIDENCE,`final-result-${i===1?'B':'A'}.png`)});
    }
-   assert.equal(await page.getByRole('button',{name:'タイトルへ戻る',exact:true}).getAttribute('tabindex'),'-1');
-   assert.equal(await page.evaluate(()=>document.activeElement.textContent==='タイトルへ戻る'),false);
+   assert.equal(await page.locator('.JournalActions button').nth(1).getAttribute('tabindex'),'-1');
+   assert.equal(await page.evaluate(()=>document.activeElement.textContent==='終了'),false);
    for(const key of ['Tab','Shift+Tab']){
     await page.keyboard.press(key);
-    assert.equal(await page.evaluate(()=>document.activeElement.closest('.GameStartup')!==null),false);
+    assert.equal(await page.evaluate(()=>document.activeElement.closest('.ResultJournal')!==null),false);
    }
-   await page.getByRole('button',{name:'タイトルへ戻る',exact:true}).click();
+   await page.locator('.JournalActions button').nth(1).click();
    assert.equal(await page.evaluate(()=>document.activeElement.classList.contains('TitleMenuButton')),false);
    await startTitle(page).click();await waitForRoll(page);
    assert.match(await page.locator('.InfoDay').textContent(),/Day 1/);

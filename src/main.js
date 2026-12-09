@@ -13,6 +13,7 @@ import { loadResultGraphics } from './dice/resultGraphics.js';
 import { gameIssues } from './game/engine.js';
 import { mountGame } from './game/view.js';
 import { createLayoutPresentation } from './game/layoutPresentation.js';
+import { createResultScreen } from './game/resultScreen.js';
 import './ui/theme.css';
 import './ui/layout.css';
 import './ui/textures.css';
@@ -20,6 +21,7 @@ import './ui/states.css';
 import './ui/screenLayout/layout.css';
 
 const version = initializeAppVersion();
+let applicationDisposed = false;
 const settingsUI = createSettings(document.body);
 const unsubscribeLanguage = onLanguageChange(() => {
     document.documentElement.lang = getActiveLanguage();
@@ -29,6 +31,8 @@ document.documentElement.lang = getActiveLanguage();
 const disposeBrowserZoom = preventBrowserZoom(document.body);
 const disposeBrowserContextMenu = preventBrowserContextMenu(document.body);
 if (import.meta.hot) import.meta.hot.dispose(() => {
+    applicationDisposed = true;
+    disposeGame();
     unsubscribeLanguage();
     settingsUI.dispose();
     disposeBrowserZoom();
@@ -50,22 +54,19 @@ function setPreparing(preparing) {
     startButton.classList.toggle('state-preparing', preparing);
 }
 
-const result = document.createElement('section');
-result.className = 'GameStartup';
-const resultHeading = document.createElement('h1');
-bindText(resultHeading, () => gameText('finished'));
-const returnButton = document.createElement('button');
-returnButton.type = 'button';
-returnButton.tabIndex = -1;
-returnButton.className = 'Button texture-raised';
-bindText(returnButton, () => gameText('returnTitle'));
-result.append(resultHeading, returnButton);
-root.append(title, result);
+root.append(title);
+let activeGame, activePresentation, resultScreen;
+function disposeGame() {
+    settingsUI.attachTo(null);
+    resultScreen?.dispose(); resultScreen = null;
+    activeGame?.dispose(); activeGame = null;
+    activePresentation?.dispose(); activePresentation = null;
+}
 
 function showTitle() {
+    disposeGame();
     settingsUI.attachTo(null);
     gameLayout.hidden = true;
-    result.hidden = true;
     title.hidden = false;
     startupMessage = ''; notice.textContent = '';
     setPreparing(false);
@@ -83,21 +84,21 @@ async function start() {
         const issues = gameIssues(settings);
         if (issues.length) throw new Error(`設定が制作途中のため開始できません。\n${issues.join('\n')}`);
     } catch {
+        if (applicationDisposed) return;
         startupMessage = 'startFailed'; notice.textContent = gameText(startupMessage);
         setPreparing(false);
         return;
     }
+    if (applicationDisposed) return;
     title.hidden = true;
     gameLayout.hidden = false;
     settingsUI.attachTo(layoutScreen.areas.get('stock').fixedLayer);
     layoutScreen.render();
     const presentation = createLayoutPresentation(layoutScreen, graphics);
-    mountGame(root, settings, presentation, () => {
-        presentation.dispose();
-        settingsUI.attachTo(null);
-        gameLayout.hidden = true;
-        result.hidden = false;
-    });
+    activePresentation = presentation;
+    resultScreen = createResultScreen(root, { onExit: showTitle,
+        onReady: () => settingsUI.attachTo(null) });
+    activeGame = mountGame(root, settings, presentation, result => { void resultScreen.show(result); },
+        { onEnding: () => resultScreen.begin() });
 }
-returnButton.addEventListener('click', showTitle);
 showTitle();

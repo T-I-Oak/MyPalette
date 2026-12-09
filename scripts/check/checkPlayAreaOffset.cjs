@@ -8,7 +8,7 @@ const base = process.argv[2] || 'http://127.0.0.1:3000/MyPalette/';
  try { for (const reducedMotion of ['reduce','no-preference']) {
   const page=await browser.newPage({viewport:{width:1200,height:800},reducedMotion});
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
-  await page.route('**/src/main.js',async route=>{const response=await route.fetch();await route.fulfill({response,body:(await response.text()).replace('    mountGame(root, settings, presentation, () => {','    window.layoutPresentation = presentation; window.layoutGame = mountGame(root, settings, presentation, () => {')+'\nwindow.layoutTestScreen = layoutScreen;'});});
+  await page.route('**/src/main.js',async route=>{const response=await route.fetch();await route.fulfill({response,body:(await response.text()).replace('    activeGame = mountGame(','    window.layoutPresentation = presentation; activeGame = window.layoutGame = mountGame(')+'\nwindow.layoutTestScreen = layoutScreen;'});});
   await page.goto(base);
   await page.getByRole('button',{name:'ゲーム開始',exact:true}).click();
   await page.waitForFunction(()=>document.querySelector('.HandFixedActions button:enabled')&&!layoutPresentation.cards.busy,null,{timeout:90000});
