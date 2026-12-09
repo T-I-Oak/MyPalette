@@ -1,3 +1,4 @@
+import { bindPainting, releasePaintings } from './paintingImages.js';
 import { bindAttribute } from '../ui/localization.js';
 import { gameText } from './gameMessages.js';
 import { cardName } from '../cardNames.js';
@@ -28,7 +29,7 @@ function createShippedArtwork(id, wrapper, image) {
         image = document.createElement('img');
         image.alt = '';
         image.draggable = false;
-        image.src = `${import.meta.env.BASE_URL}assets/paintings/${id}-3.png`;
+        bindPainting(image, id, 3);
     }
     image.className = 'SceneShippedArtwork';
     canvas.append(image);
@@ -220,7 +221,7 @@ export function createCardScene(screen, play) {
         restoreVisibility() { for (const record of model.cards.values()) record.opacity = 1; draw(); },
         reset() {
             controller.abort(); controller = new AbortController();
-            for (const { component, wrapper } of cards.values()) { releasePaintingIcons(component.element); wrapper.remove(); }
+            for (const { component, wrapper } of cards.values()) { releasePaintings(component.element); releasePaintingIcons(component.element); wrapper.remove(); }
             cards.clear(); content.clear(); placements.clear(); selected.clear(); initialized = false; busy = false; model = null; activeShipment = undefined;
         },
         dispose() { this.reset(); for (const layer of layers.values()) layer.remove(); },

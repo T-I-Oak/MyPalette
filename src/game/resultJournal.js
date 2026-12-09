@@ -1,3 +1,4 @@
+import { bindPainting, releasePaintings } from './paintingImages.js';
 import { bindText, bindAttribute } from '../ui/localization.js';
 import { gameText } from './gameMessages.js';
 import { cardName } from '../cardNames.js';
@@ -45,7 +46,7 @@ export function createResultJournal(root, result, onExit) {
                 artwork.classList.toggle('state-incomplete', event.card.step < 3);
                 for (const layer of artworkLayers(event.card.step)) {
                     const image = element('img', 'PaintingImage'); image.alt = ''; image.draggable = false;
-                    image.src = `${import.meta.env.BASE_URL}assets/paintings/${event.card.id}-${layer.step}.png`;
+                    bindPainting(image, event.card.id, layer.step);
                     image.classList.toggle('state-masked', layer.masked); artwork.append(image);
                 }
                 thumbnail.append(artwork);
@@ -73,5 +74,5 @@ export function createResultJournal(root, result, onExit) {
     bindText(share, () => gameText('journalShare')); bindText(exit, () => gameText('journalExit'));
     exit.addEventListener('click', onExit); footer.append(share, exit); panel.append(body, footer);
     return { panel, cover, viewport, refresh() { cover.draw(); bar.refresh(); },
-        dispose() { inspection?.close(); bar.dispose(); cover.dispose(); releasePaintingIcons(panel); panel.remove(); } };
+        dispose() { releasePaintings(panel); inspection?.close(); bar.dispose(); cover.dispose(); releasePaintingIcons(panel); panel.remove(); } };
 }

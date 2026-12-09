@@ -1,3 +1,4 @@
+import { bindPainting, releasePaintings } from './paintingImages.js';
 import { bindText, bindAttribute } from '../ui/localization.js';
 import { gameText } from './gameMessages.js';
 import { cardName } from '../cardNames.js';
@@ -35,7 +36,7 @@ export function createResultCover(result) {
         const gallery = document.createElement('div'); gallery.className = 'JournalPaintings'; body.append(gallery);
         const items = result.shipped.map(card => {
             const image = document.createElement('img'); image.className = 'JournalPainting';
-            image.src = `${import.meta.env.BASE_URL}assets/paintings/${card.id}-3.png`;
+            bindPainting(image, card.id, 3);
             bindAttribute(image, 'alt', () => cardName(card.id)); image.draggable = false;
             gallery.append(image); return image;
         });
@@ -53,7 +54,7 @@ export function createResultCover(result) {
             });
         };
         resize = new ResizeObserver(draw); resize.observe(gallery);
-        return { element, draw, get layout() { return layout; }, dispose() { resize.disconnect(); } };
+        return { element, draw, get layout() { return layout; }, dispose() { releasePaintings(element); resize.disconnect(); } };
     }
     element.classList.add('state-empty');
     return { element, draw() {}, get layout() { return null; }, dispose() {} };

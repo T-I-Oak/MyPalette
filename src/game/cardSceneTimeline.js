@@ -240,7 +240,8 @@ export function createCardSceneTimeline(screen, cards, play, palette, flyer, inf
                 if (state.achievement) {
                     const id = state.achievement.id, card = cards.display.field.find(item => item.id === id), nextStep = card.step + 1;
                     root.dataset.cardSceneMotion = 'achievement-canvas';
-                    const images = await Promise.all([paintingPreview(id, card.step), paintingPreview(id, card.step + 1)]);
+                    const images = await Promise.all([paintingPreview(id, card.step, { signal }), paintingPreview(id, card.step + 1, { signal })]);
+                    if (signal.aborted) return;
                     palette.beginAchievement(action.diceIds);
                     await play.fadeOut(id, images[0], signal);
                     if (signal.aborted) return;

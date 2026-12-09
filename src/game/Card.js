@@ -1,3 +1,4 @@
+import { bindPainting, releasePaintings } from './paintingImages.js';
 import { bindText, bindAttribute, bindLocalized } from '../ui/localization.js';
 
 import { cardName } from '../cardNames.js';
@@ -18,7 +19,7 @@ const make = (tag, className, text) => {
 };
 const artwork = (id, step, alt) => {
     const image = make('img', 'PaintingImage');
-    image.src = `${import.meta.env.BASE_URL}assets/paintings/${id}-${step}.png`;
+    bindPainting(image, id, step);
     image.alt = alt;
     image.draggable = false;
     return image;
@@ -46,6 +47,7 @@ export class Card extends MoveObject {
     }
 
     setBack() {
+        releasePaintings(this.element);
         releasePaintingIcons(this.element);
         this.element.classList.add('PaintingCardBackOnly');
         this.element.setAttribute('aria-hidden', 'true');
@@ -53,6 +55,7 @@ export class Card extends MoveObject {
     }
 
     setFace(definition, currentStep, selectedStep, onSelect) {
+        releasePaintings(this.element);
         releasePaintingIcons(this.element);
         const text = cardMessages();
         const root = this.element;

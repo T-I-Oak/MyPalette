@@ -1,3 +1,4 @@
+import { releasePaintings } from './paintingImages.js';
 import { bindText, bindAttribute } from '../ui/localization.js';
 import { gameText } from './gameMessages.js';
 import { releasePaintingIcons } from '../cardIcons.js';
@@ -24,7 +25,7 @@ export function showCardDetail({ root, label, createDetail, source, actions, onC
         const selectedTab = face.querySelector('[aria-selected="true"]');
         const sourceTab = [...source.querySelectorAll('[role="tab"]')].find(tab => tab.textContent === selectedTab?.textContent);
         if (source.isConnected && sourceTab?.getAttribute('aria-selected') !== 'true') sourceTab?.click();
-        releasePaintingIcons(overlay); overlay.remove();
+        releasePaintings(overlay); releasePaintingIcons(overlay); overlay.remove();
         for (const [node, inert] of background) node.inert = inert;
         onClose();
     }
