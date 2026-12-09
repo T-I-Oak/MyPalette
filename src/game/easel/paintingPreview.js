@@ -1,15 +1,11 @@
+import { loadPainting, missingPainting } from '../paintingImages.js';
 import { artworkLayers, artworkMask, artworkMaskLine, paintingSize } from '../paintingArtwork.js';
 
-async function loadImage(id, step) {
-    const image = new Image();
-    image.src = `${import.meta.env.BASE_URL}assets/paintings/${id}-${step}.png`;
-    await image.decode();
-    return image;
-}
-
-export async function paintingPreview(id, step) {
+export async function paintingPreview(id, step, options) {
     const layers = artworkLayers(step);
-    const images = await Promise.all(layers.map(layer => loadImage(id, layer.step)));
+    const results = await Promise.all(layers.map(layer => loadPainting(id, layer.step, options)));
+    if (options?.signal?.aborted) return null;
+    const images = results.map(result => result.status === 'success' ? result.image : missingPainting());
     const canvas = document.createElement('canvas');
     const { width, height } = paintingSize;
     canvas.width = width; canvas.height = height;

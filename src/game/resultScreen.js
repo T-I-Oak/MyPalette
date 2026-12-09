@@ -1,23 +1,12 @@
+import { imageTimeout, paintingReady } from './paintingImages.js';
 import { createResultJournal } from './resultJournal.js';
 import { animateProgress } from './playAnimation.js';
 import './resultScreen.css';
 
-export const resultTiming = Object.freeze({ darken: 300, gameOver: 1000, expand: 600, images: 4000 });
+export const resultTiming = Object.freeze({ darken: 300, gameOver: 1000, expand: 600, images: imageTimeout });
 
 function prepareImages(host, signal) {
-    return Promise.all([...host.querySelectorAll('img')].map(image => new Promise(resolve => {
-        let timer;
-        function finish() {
-            clearTimeout(timer); image.removeEventListener('load', finish); image.removeEventListener('error', finish);
-            signal.removeEventListener('abort', finish);
-            const success = image.complete && image.naturalWidth > 0;
-            image.classList.toggle('state-unavailable', !success); resolve(success);
-        }
-        if (image.complete || signal.aborted) { finish(); return; }
-        timer = setTimeout(finish, resultTiming.images);
-        image.addEventListener('load', finish); image.addEventListener('error', finish);
-        signal.addEventListener('abort', finish, { once: true });
-    })));
+    return Promise.all([...host.querySelectorAll('img')].map(image => paintingReady(image, signal)));
 }
 
 export function createResultScreen(root, { onExit, onReady }) {

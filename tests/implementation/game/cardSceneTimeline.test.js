@@ -2,10 +2,32 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createCardSceneTimeline } from '../../../src/game/cardSceneTimeline.js';
 import { cardSceneSnapshot } from '../../../src/game/cardSceneLayout.js';
+import { loadOrchestrator, deferred } from '../../helpers/loadOrchestrator.js';
 
 globalThis.matchMedia = () => ({ matches: false });
 const card = id => ({ id, step: 0 });
 const empty = () => ({ deck: [], hand: [], field: [], discard: [], shipped: [], stocks: { A: [], B: [], C: [] }, public: { A: null, B: null, C: null }, phase: 'play' });
+
+test('画像合成の待機中に破棄・再開始しても旧達成と表示を再開しない', async t => {
+    const image = deferred(), signals = [];
+    const { createCardSceneTimeline: create } = await loadOrchestrator(t,
+        new URL('../../../src/game/cardSceneTimeline.js', import.meta.url), {
+            './easel/paintingPreview.js': { paintingPreview(id, step, { signal }) { signals.push(signal); return image.promise; } },
+        });
+    const root = { dataset: {} }, state = empty(); state.field = [card('A01')]; state.achievement = { id: 'A01' };
+    let completed = 0, faded = 0;
+    const cards = { display: cardSceneSnapshot(state), cancel() {}, adopt() {}, update() {} };
+    const timeline = create({ areas: new Map([['play', { canvas: { closest: () => root } }]]) }, cards,
+        { fadeOut() { faded++; } }, { beginAchievement() {}, endAchievement() {} }, { clear() {} }, { clearCreditImpacts() {} }, () => {});
+    timeline.begin({ kind: 'achieve', diceIds: [] });
+    const running = timeline.run(state, () => { completed++; }, () => {}, () => {});
+    assert.equal(signals.length, 2);
+    timeline.cancel(); timeline.begin(); root.dataset.cardSceneMotion = 'new-game';
+    assert.ok(signals.every(signal => signal.aborted));
+    image.resolve(null); await running;
+    assert.equal(completed, 0); assert.equal(faded, 0);
+    assert.equal(root.dataset.cardSceneMotion, 'new-game');
+});
 function setup(initial, panel = { mode: 'B', open: false, progress: 0 }) {
     const root = { dataset: {} }, moves = [];
     const screen = { panelState: panel, areas: new Map([['play', { canvas: { closest: () => root } }], ['discard', {}]]) };

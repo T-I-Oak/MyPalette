@@ -12,14 +12,17 @@ fs.mkdirSync(directory, { recursive: true });
     const results = [];
     try {
         const page = await browser.newPage({ viewport: { width: 1600, height: 1100 }, deviceScaleFactor: 1 });
+        if (process.env.MYPALETTE_ARTWORK_FAILURE) await page.route('**/assets/paintings/*.png', route =>
+            process.env.MYPALETTE_ARTWORK_FAILURE === 'all' || route.request().url().endsWith('-3.png') ? route.abort() : route.continue());
         const errors = []; page.on('pageerror', e => errors.push(e.message));
         await page.goto(new URL('dev.html', base).href);
         await page.evaluate(async () => {
             const { Card } = await import('./src/game/Card.js');
             const { releasePaintingIcons } = await import('./src/cardIcons.js');
             const { paintingPreview } = await import('./src/game/easel/paintingPreview.js');
+            const { paintingReady } = await import('./src/game/paintingImages.js');
             document.body.replaceChildren();
-            window.artworkCheck = { Card, releasePaintingIcons, paintingPreview };
+            window.artworkCheck = { Card, releasePaintingIcons, paintingPreview, paintingReady };
         });
         for (const definition of definitions) {
             for (const step of [0, 1, 2, 3]) {
@@ -29,7 +32,9 @@ fs.mkdirSync(directory, { recursive: true });
                     const art = card.element.querySelector('.PaintingArtwork');
                     art.style.cssText += ';position:fixed;left:0;top:0;width:1536px;height:1024px;aspect-ratio:auto;border:0;margin:0';
                     document.body.replaceChildren(art); releasePaintingIcons(card.element);
-                    await Promise.all([...art.querySelectorAll('img')].map(image => image.decode()));
+                    await Promise.all([...art.querySelectorAll('img')].map(async image => {
+                        await artworkCheck.paintingReady(image); await image.decode();
+                    }));
                 }, { definition, step });
                 const screenshot = await page.locator('.PaintingArtwork').screenshot();
                 const result = await page.evaluate(async ({ encoded, id, step }) => {
