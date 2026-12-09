@@ -21,14 +21,16 @@ function button(text, action, disabled = false) {
     const node = el('button', text, 'Button texture-raised'); node.type = 'button'; node.disabled = disabled;
     node.addEventListener('click', action); return node;
 }
-export function mountGame(root, settings, presentation, onFinished = null) {
+export function mountGame(root, settings, presentation, onFinished = null, { onEnding } = {}) {
     if (!presentation) throw new TypeError('mountGame requires a presentation');
     const session = createGameSession(settings, {
         manualRolls: true, manualDayStart: true, manualRecycle: true, manualDayEnd: true,
+        onEnding: state => { ending = true; inspection?.close(); onEnding?.(state); },
     });
     const game = session.game;
     presentation.initialize(game.definitions, game.state);
     let disposed = false;
+    let ending = false, finished = false;
     let selected = new Set();
     let moving = false;
     let animationError = '';
@@ -53,7 +55,7 @@ export function mountGame(root, settings, presentation, onFinished = null) {
         id => act(() => game.reroll(id)));
     function searchGoal(event) {
         const icon = event.target.closest?.('[data-goal-condition]');
-        if (!icon) return;
+        if (!icon || ending) return;
         event.preventDefault();
         presentation.searchFaces(JSON.parse(icon.dataset.goalCondition));
     }
@@ -70,7 +72,7 @@ export function mountGame(root, settings, presentation, onFinished = null) {
         }
     }
     function act(action, animation = null) {
-        if (disposed || moving) return;
+        if (disposed || moving || ending) return;
         presentation.beginAction(animation, game.state, game.definitions);
         session.dispatch(action);
         selected = new Set();
@@ -146,9 +148,10 @@ export function mountGame(root, settings, presentation, onFinished = null) {
     }
     function render() {
         if (disposed) return;
+        if (finished) return;
         if (onFinished && !moving && game.state.phase === 'finished') {
-            dispose();
-            onFinished();
+            finished = true;
+            onFinished(game.result());
             return;
         }
         inspection?.close();
@@ -275,6 +278,7 @@ export function mountGame(root, settings, presentation, onFinished = null) {
         if (moving) setActionLock(true);
     }
     function dispose() {
+        if (disposed) return;
         disposed = true;
         inspection?.close();
         rerollControl.dispose();

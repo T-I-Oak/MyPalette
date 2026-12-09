@@ -55,6 +55,7 @@ export function* stockCards(game, count, destination = 'discard') {
         const card = game.state.stocks[grade].shift();
         game.state.public[grade] = game.state.stocks[grade][0]?.id ?? null;
         game.state[destination].push(card);
+        game.journal.request(game.state.day, card);
         game.log(`${id}を${destination === 'hand' ? '手札' : '捨て札'}へ取得`);
     }
 }
@@ -82,7 +83,11 @@ export function* resolveEffects(game, effects, noticeId) {
         else if (effect.type === 'changeCardStep') {
             const [id] = yield* select(game, 'cards', `手札をステップ${effect.step}へ変更`, s.hand.map(c => ({ id: c.id })),
                 1, 1, effect.type, { effect: { ...effect } });
-            if (id) s.hand.find(c => c.id === id).step = effect.step;
+            if (id) {
+                const card = s.hand.find(c => c.id === id);
+                card.step = effect.step;
+                game.journal.progress(s.day, card);
+            }
         } else if (effect.type === 'exchangeCards') {
             for (let i = 0; i < effect.count; i++) {
                 const [id] = yield* select(game, 'handReturn', `ストックへ戻す手札 ${i + 1}/${effect.count}`, s.hand.map(c => ({ id: c.id })));

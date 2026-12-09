@@ -44,6 +44,7 @@
     --ui-choice-surface: #edf6f1;
     --ui-success-text: #23634b;
     --ui-scrim: #302c2866;
+    --ui-result-scrim: #17130fe0;
     --ui-surface-muted-border: #d4dfd7;
     --ui-surface-muted: #f4f6ef;
     --ui-inverse-text: #fff;
@@ -70,6 +71,8 @@
     --ui-journal-edge: #a58765;
     --ui-journal-spine: #754c33;
     --ui-journal-rule: #bda07d45;
+    --ui-journal-title-wash: #d8b66c38;
+    --ui-journal-title-pencil: #826a4899;
     --ui-journal-ring-light: #d5b885;
     --ui-easel-shadow: #39200e66;
 }

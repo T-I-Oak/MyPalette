@@ -17,9 +17,13 @@ const base = process.argv[2] || 'http://127.0.0.1:3000/MyPalette/';
             if (process.env.MYPALETTE_VERIFY_DIST !== '1') {
                 await page.route('**/src/main.js', async route => {
                     const response = await route.fetch();
-                    const body = (await response.text())
-                        .replace('mountGame(root, settings, presentation, () => {', 'mountGame(root, settings, presentation, window.finishContextGame = () => {');
-                    await route.fulfill({ response, body: body + '\nwindow.contextLayout = layoutScreen;' });
+                    const body = await response.text();
+                    await route.fulfill({ response, body: body + `
+window.contextLayout = layoutScreen;
+window.finishContextGame = () => {
+    const game = activeGame.session.game, state = game.state;
+    return resultScreen.show({day: state.day, fame: state.fame, shipped: state.shipped, journal: game.journal.snapshot(), definitions: game.definitions});
+};` });
                 });
             }
             await page.goto(base);
@@ -102,8 +106,8 @@ const base = process.argv[2] || 'http://127.0.0.1:3000/MyPalette/';
             await page.locator('#context-dialog').evaluate(node => node.remove());
             if (process.env.MYPALETTE_VERIFY_DIST !== '1') {
                 await page.evaluate(() => finishContextGame());
-                await check('.GameStartup, .GameStartup button');
-                await page.getByRole('button', { name: 'タイトルへ戻る', exact: true }).click();
+                await check('.ResultJournal, .JournalActions button');
+                await page.locator('.JournalActions button').nth(1).click();
                 await check('.TitleSign img');
                 await page.getByRole('button', { name: 'ゲーム開始', exact: true }).click();
                 await page.locator('.DiceListOpen').waitFor();

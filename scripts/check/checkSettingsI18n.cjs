@@ -10,9 +10,14 @@ const nextFrame = page => page.evaluate(() => new Promise(resolve => requestAnim
 async function instrument(page) {
     await page.route(/\/src\/main\.js(?:\?.*)?$/, async route => {
         const response = await route.fetch();
-        const body = (await response.text()).replace('mountGame(root, settings, presentation, () => {',
-            'window.settingsPresentation = presentation; window.settingsGame = mountGame(root, settings, presentation, window.finishSettingsGame = () => {');
-        await route.fulfill({ response, body: body + '\nwindow.settingsLayout = layoutScreen;' });
+        const body = (await response.text()).replace('activeGame = mountGame(',
+            'window.settingsPresentation = presentation; activeGame = window.settingsGame = mountGame(');
+        await route.fulfill({ response, body: body + `
+window.settingsLayout = layoutScreen;
+window.finishSettingsGame = () => {
+    const game = activeGame.session.game, state = game.state;
+    return resultScreen.show({day: state.day, fame: state.fame, shipped: state.shipped, journal: game.journal.snapshot(), definitions: game.definitions});
+};` });
     });
     await page.route(/\/src\/game\/view\.js(?:\?.*)?$/, async route => {
         const response = await route.fetch();
@@ -172,10 +177,10 @@ function rectangles(page) {
                     await page.screenshot({path:`${output}/shipped-${count}-${reducedMotion}-${viewport.width}x${viewport.height}.png`});
                 }
             }
-            await page.evaluate(() => { settingsGame.dispose(); finishSettingsGame(); });
-            assert.equal(await page.locator('.GameStartup').isVisible(),true);
-            await language(page,'en'); assert.equal(await page.locator('.GameStartup h1').textContent(),'Game over');
-            await page.locator('.GameStartup button').click();
+            await page.evaluate(() => finishSettingsGame());
+            assert.equal(await page.locator('.ResultJournal').isVisible(),true);
+            await language(page,'en'); assert.equal(await page.locator('.ResultJournal').getAttribute('aria-label'),'Work journal');
+            await page.locator('.JournalActions button').nth(1).click();
             assert.equal(await page.locator('.TitleScreen').isVisible(),true);
             assert.equal(await page.locator('.SettingsButton').count(),1);
             await page.locator('.TitleMenuButton').click(); await ready(page);

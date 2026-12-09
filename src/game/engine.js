@@ -3,6 +3,7 @@ import { describeEffect } from '../cardSummary.js';
 import { initialFaces, shuffle, roll, currentFace } from './dice.js';
 import { satisfiesSelection } from './goals.js';
 import { resolveEffects, stockCards, specialEffects } from './effects.js';
+import { createRunJournal } from './runJournal.js';
 
 export const FLYER_PROGRESS_PER_FLYER = 2;
 
@@ -12,11 +13,13 @@ export function gameIssues(settings) {
     return settings.cards.flatMap(card => draftIssues(card).map(issue => `${card.id}：${issue}`));
 }
 export class Game {
-    constructor(settings, random = Math.random, { onCandidateAcquired, manualStartRoll = false, manualRolls = manualStartRoll, manualDayStart = false, manualRecycle = false, manualDayEnd = false } = {}) {
+    constructor(settings, random = Math.random, { onCandidateAcquired, onEnding, manualStartRoll = false, manualRolls = manualStartRoll, manualDayStart = false, manualRecycle = false, manualDayEnd = false } = {}) {
         const issues = gameIssues(settings);
         if (issues.length) throw new Error(issues.join('\n'));
         this.random = random;
         this.onCandidateAcquired = onCandidateAcquired;
+        this.onEnding = onEnding;
+        this.journal = createRunJournal();
         this.manualRolls = manualRolls; this.rollSequence = 0;
         this.manualDayStart = manualDayStart;
         this.definitions = Object.fromEntries(structuredClone(settings.cards).map(card => [card.id, card]));
@@ -39,6 +42,11 @@ export class Game {
         this.nextDay();
     }
     effectLabel(effect) { return describeEffect(effect); }
+    result() {
+        if (this.state.phase !== 'finished') throw new Error('結果は未確定です。');
+        const { day, fame, shipped } = this.state;
+        return structuredClone({ day, fame, shipped, journal: this.journal.snapshot(), definitions: this.definitions });
+    }
     log(text) { this.state.logs.push(`${this.state.day}日目：${text}`); }
     makeDie(faces, lifetime) { return { id: `D${++this.sequence}`, faces, current: 0, used: false, lifetime }; }
     step(card) { return this.definitions[card.id].steps[card.step]; }
@@ -144,6 +152,7 @@ export class Game {
         for (const die of s.dice) { die.used = false; die.current = null; }
         if (s.day === 1) {
             s.deck = s.stocks.A.splice(0, 7);
+            for (const card of s.deck) this.journal.request(s.day, card);
             this.deckEvents.push({ kind: 'deal', cards: structuredClone(s.deck) });
         }
         for (const grade of ['A', 'B', 'C']) s.public[grade] = s.stocks[grade][0]?.id ?? null;
@@ -181,8 +190,10 @@ export class Game {
         const s = this.state;
         const effects = this.step(card).achievementEffects;
         card.step++; s.field.splice(s.field.indexOf(card), 1);
+        this.journal.progress(s.day, card);
         if (card.step === 3) {
             s.shipped.push(card); s.credit++; this.log(`${card.id}を出荷、信用＋1`);
+            this.journal.credit(s.day, s.credit);
         } else { s.discard.push(card); this.log(`${card.id}をステップ${card.step}で捨て札へ`); }
         yield* this.effects(effects, 'reward');
     }
@@ -250,6 +261,7 @@ export class Game {
         orders += yield* this.prepareFlyerOrders();
         if (loss) yield* this.waitForDayEnd({ kind: 'credit', diceIds: unused.slice(flyerDice.length).map(die => die.id) });
         s.credit = Math.max(0, s.credit - loss); this.log(`未使用ダイス${loss}個：信用−${loss} → ${s.credit}`);
+        if (!s.credit) this.onEnding?.(s);
         if (s.credit) {
             for (let i = 0; i < orders; i++) {
                 yield* stockCards(this, 1);

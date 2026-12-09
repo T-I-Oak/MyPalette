@@ -14,7 +14,7 @@ const base = process.argv[2] || 'http://127.0.0.1:3000/MyPalette/';
             page.on('pageerror', error => errors.push(error.message));
             await page.route('**/src/main.js', async route => {
                 const response = await route.fetch();
-                await route.fulfill({ response, body: (await response.text()).replace('    mountGame(root, settings, presentation, () => {', '    window.scaleGame = mountGame(root, settings, presentation, () => {') + '\nwindow.scaleScreen = layoutScreen;' });
+                await route.fulfill({ response, body: (await response.text()).replace('    activeGame = mountGame(', '    activeGame = window.scaleGame = mountGame(') + '\nwindow.scaleScreen = layoutScreen;' });
             });
             await page.goto(base);
             assert.match(await page.locator('.TitleMetadata').textContent(), new RegExp(`v${version.replaceAll('.', '\\.')}$`));
