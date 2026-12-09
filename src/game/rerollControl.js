@@ -1,3 +1,5 @@
+import { bindText, bindAttribute } from '../ui/localization.js';
+import { gameText } from './gameMessages.js';
 import { matchingDice } from './goals.js';
 
 export function needsRerollConfirmation(game) {
@@ -38,8 +40,8 @@ export function mountRerollControl(root, game, blocked, execute) {
             const dialog = document.createElement('section');
             dialog.className = 'RerollConfirmation texture-floating';
             dialog.setAttribute('role', 'dialog'); dialog.setAttribute('aria-modal', 'true');
-            dialog.setAttribute('aria-label', '達成可能なカードがあります');
-            const message = document.createElement('p'); message.textContent = '達成可能なカードがあります';
+            bindAttribute(dialog, 'aria-label', () => gameText('achievable'));
+            const message = document.createElement('p'); bindText(message, () => gameText('achievable'));
             const actions = document.createElement('div'); actions.className = 'RerollConfirmationActions';
             const background = [...root.children];
             const inert = background.map(node => node.inert);
@@ -50,9 +52,9 @@ export function mountRerollControl(root, game, blocked, execute) {
                 background.forEach((node, index) => { node.inert = inert[index]; });
             };
             const finish = accepted => { close(); answer(accepted); };
-            for (const [label, accepted] of [['戻る', false], ['リロールする', true]]) {
+            for (const [label, accepted] of [['back', false], ['reroll', true]]) {
                 const button = document.createElement('button'); button.type = 'button'; button.tabIndex = -1;
-                button.className = 'Button texture-raised'; button.textContent = label;
+                button.className = 'Button texture-raised'; bindText(button, () => gameText(label));
                 button.addEventListener('click', () => finish(accepted)); actions.append(button);
             }
             function onKey(event) {

@@ -7,7 +7,6 @@ test('45枚の制作途中データを保存・復元できる', () => {
     const data = createDocument();
     assert.equal(data.cards.length, 45);
     assert.equal(data.cards[44].id, 'C15');
-    data.cards[0].name = '朝のアトリエ <作品>';
     data.cards[0].steps[0].goals = [{ color: 'red', material: 'brush' }, { color: null, material: 'pastel' }];
     assert.deepEqual(validateDocument(data), []);
     assert.deepEqual(readDocument(serializeDocument(data)), data);
@@ -15,7 +14,6 @@ test('45枚の制作途中データを保存・復元できる', () => {
 
 test('未設定の目標・効果パラメータと任意のカード順を保持する', () => {
     const data = createDocument();
-    data.cards[0].name = '';
     data.cards[0].steps[0].goals.push({ color: null, material: null });
     data.cards[0].steps[0].playEffects.push({ type: 'gainColorDice', count: null, lifetime: null, colors: null });
     data.cards.reverse();
@@ -101,13 +99,13 @@ test('メタ情報と各グレード15枚を初期表示用データに持つ', 
     for (const grade of ['A', 'B', 'C']) assert.equal(cards.filter(c => c.id[0] === grade).length, 15);
     const attributes = id => {
         const card = cards.find(c => c.id === id);
-        return [card.name, Object.keys(card.metadata.materials).filter(k => card.metadata.materials[k]), Object.keys(card.metadata.colors).filter(k => card.metadata.colors[k])];
+        return [Object.keys(card.metadata.materials).filter(k => card.metadata.materials[k]), Object.keys(card.metadata.colors).filter(k => card.metadata.colors[k])];
     };
-    assert.deepEqual(attributes('A01'), ['レモンのある静物', ['brush'], ['yellow']]);
-    assert.deepEqual(attributes('A03'), ['赤毛の少女', ['brush'], ['orange', 'green']]);
-    assert.deepEqual(attributes('B09'), ['星空のサーカス', ['brush', 'pastel'], ['orange', 'blue', 'purple', 'red']]);
-    assert.deepEqual(attributes('C14'), ['硝子職人の工房', ['brush', 'pastel', 'airbrush'], ['orange', 'yellow', 'red']]);
-    assert.deepEqual(attributes('C15'), ['光の継承', ['brush', 'pastel', 'airbrush'], ['orange', 'yellow', 'green', 'blue', 'purple', 'red']]);
+    assert.deepEqual(attributes('A01'), [['brush'], ['yellow']]);
+    assert.deepEqual(attributes('A03'), [['brush'], ['orange', 'green']]);
+    assert.deepEqual(attributes('B09'), [['brush', 'pastel'], ['orange', 'blue', 'purple', 'red']]);
+    assert.deepEqual(attributes('C14'), [['brush', 'pastel', 'airbrush'], ['orange', 'yellow', 'red']]);
+    assert.deepEqual(attributes('C15'), [['brush', 'pastel', 'airbrush'], ['orange', 'yellow', 'green', 'blue', 'purple', 'red']]);
 });
 
 test('目標3形態・重複条件・効果の順番を保存して復元する', () => {
@@ -128,4 +126,15 @@ test('目標3形態・重複条件・効果の順番を保存して復元する'
     card.steps[1].goals = [{ color: 'green', material: null }];
     card.steps[2].goals = [{ color: null, material: 'airbrush' }];
     assert.deepEqual(draftIssues(card), []);
+});
+
+
+test('固定名は設定データに含めず、旧name項目は読込・保存で拒否する', () => {
+    const data = createDocument();
+    for (const card of data.cards) assert.equal(Object.hasOwn(card, 'name'), false);
+    assert.deepEqual(readDocument(serializeDocument(data)), data);
+    data.cards[0].name = '編集した名前';
+    assert.ok(validateDocument(data).some(issue => issue.path === 'A01.name'));
+    assert.throws(() => readDocument(JSON.stringify(data)));
+    assert.throws(() => serializeDocument(data));
 });

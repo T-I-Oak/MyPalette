@@ -1,3 +1,6 @@
+import { bindText } from '../ui/localization.js';
+import { gameText } from './gameMessages.js';
+import { cardName } from '../cardNames.js';
 import { createGameSession } from './session.js';
 import { mountRerollControl } from './rerollControl.js';
 import { createDayStartFlow } from './dayStartFlow.js';
@@ -98,7 +101,7 @@ export function mountGame(root, settings, presentation, onFinished = null) {
             }
             if (disposed) return;
             console.error(error);
-            animationError = '演出を表示できなかったため、現在のゲーム状態を表示しました。';
+            animationError = 'animationFailed';
         }).finally(() => {
             if (disposed) return;
             moving = false; render();
@@ -125,7 +128,7 @@ export function mountGame(root, settings, presentation, onFinished = null) {
     }
     function openCardDetail(card, area, source) {
         inspection?.close();
-        inspection = showCardDetail({ root, label: game.definitions[card.id].name,
+        inspection = showCardDetail({ root, label: () => cardName(card.id),
             createDetail: step => cardView(card, area, true, step), source, actions: () => cardActions.forCard(card.id),
             onClose() {} });
     }
@@ -156,7 +159,7 @@ export function mountGame(root, settings, presentation, onFinished = null) {
         presentation.clear();
         scroll.replaceChildren(); const s = game.state;
         if (animationError) {
-            const notice = el('p', animationError, 'GameAnimationNotice'); notice.setAttribute('role', 'status'); scroll.append(notice);
+            const notice = el('p', undefined, 'GameAnimationNotice'); bindText(notice, () => gameText(animationError)); notice.setAttribute('role', 'status'); scroll.append(notice);
         }
         const canPlay = s.phase === 'play' && !s.pending && !s.achievement && !s.rollRequest && !s.recycleRequest;
         const unusedDice = s.dice.filter(die => !die.used);
@@ -175,9 +178,10 @@ export function mountGame(root, settings, presentation, onFinished = null) {
             for (const { card, node } of achieveButtons) node.updateCardAction(cardActions.forCard(card.id)[0]);
             inspection?.refresh();
         };
-        const cardZones = [['field', '制作中'], ['hand', '手札']];
+        const cardZones = [['field', 'field'], ['hand', 'hand']];
         for (const [key, label] of cardZones) {
-            const zone = section(`${label} ${s[key].length}枚`, scroll, `GameCardsPane ${key}`);
+            const zone = section('', scroll, `GameCardsPane ${key}`);
+            bindText(zone.querySelector('h2'), () => gameText('cardCount', { label: gameText(label), count: s[key].length }));
             const list = cardArea(zone, key);
             const visibleCards = key === 'field' ? presentation.field(s) : presentation.hand(s);
             for (const card of visibleCards) {
@@ -209,19 +213,21 @@ export function mountGame(root, settings, presentation, onFinished = null) {
                 list.append(node);
             }
         }
-        const stocks = section('公開ストック', scroll, 'GameStockPane');
+        const stocks = section('', scroll, 'GameStockPane');
+        bindText(stocks.querySelector('h2'), () => gameText('stock'));
         const stockList = cardArea(stocks, 'stock');
         const stockState = presentation.stock(s);
         for (const grade of ['A', 'B', 'C']) {
             const cards = stockState.stocks[grade];
             const node = el('div');
             node.dataset.stockGrade = grade;
-            node.append(el('h3', `グレード${grade} ${cards.length}枚`));
+            node.append(bindText(el('h3'), () => gameText('gradeCount', { grade, count: cards.length })));
             stockList.append(node);
         }
         if (['play', 'awaitingStart', 'start', 'end', 'betweenDays'].includes(s.phase)) {
-            const endDay = gameButton('今日の仕事を終える',
+            const endDay = gameButton(gameText('endDay'),
                 () => act(() => game.endDay()), !canPlay);
+            bindText(endDay, () => gameText('endDay'));
             endDay.dataset.gameEndDay = '';
             endDay.classList.toggle('state-attention', endDayAttention(game, moving));
             scroll.append(endDay);

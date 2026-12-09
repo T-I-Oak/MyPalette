@@ -1,3 +1,5 @@
+import { bindText, bindAttribute } from '../ui/localization.js';
+
 export function onCardSurfaceClick(node, run, options) {
     node.addEventListener('click', event => {
         if (!event.target.closest('button, .CardIcon')) run();
@@ -28,8 +30,9 @@ export function cardActionButton(action) {
     button.className = 'Button texture-raised'; button.dataset.gameAction = '';
     button.updateCardAction = next => {
         action = next;
-        button.textContent = action.label; button.hidden = !action.visible; button.disabled = !action.enabled;
-        button.setAttribute('aria-label', action.description || action.label);
+        bindText(button, () => action.readLabel?.() ?? action.label);
+        button.hidden = !action.visible; button.disabled = !action.enabled;
+        bindAttribute(button, 'aria-label', () => action.readDescription?.() ?? action.description ?? button.textContent);
     };
     button.updateCardAction(action);
     button.addEventListener('click', () => action.run());

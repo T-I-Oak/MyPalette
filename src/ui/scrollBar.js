@@ -1,3 +1,5 @@
+import { bindAttribute } from './localization.js';
+import { gameText } from '../game/gameMessages.js';
 const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
 export function scrollBarMetrics(viewport,content,track,scrollTop) {
     const maxScroll=Math.max(0,content-viewport);
@@ -10,7 +12,7 @@ export function scrollForThumb(top,metrics) {
 }
 export function createScrollBar(viewport,content,{trackTexture,thumbTexture}) {
     const element=document.createElement('div');element.className=`ScrollBar ${trackTexture}`;
-    element.setAttribute('role','scrollbar');element.setAttribute('aria-label','リストのスクロール');
+    element.setAttribute('role','scrollbar');bindAttribute(element, 'aria-label', () => gameText('scrollList'));
     element.setAttribute('aria-orientation','vertical');element.tabIndex=-1;
     const thumb=document.createElement('div');thumb.className=`ScrollThumb ${thumbTexture}`;element.append(thumb);
     const controller=new AbortController(),{signal}=controller;

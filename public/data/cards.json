@@ -2,7 +2,6 @@
   "cards": [
     {
       "id": "A01",
-      "name": "レモンのある静物",
       "metadata": {
         "materials": {
           "brush": true,
@@ -102,7 +101,6 @@
     },
     {
       "id": "A02",
-      "name": "すみれの花束",
       "metadata": {
         "materials": {
           "brush": true,
@@ -189,7 +187,6 @@
     },
     {
       "id": "A03",
-      "name": "赤毛の少女",
       "metadata": {
         "materials": {
           "brush": true,
@@ -280,7 +277,6 @@
     },
     {
       "id": "A04",
-      "name": "赤い自転車",
       "metadata": {
         "materials": {
           "brush": true,
@@ -370,7 +366,6 @@
     },
     {
       "id": "A05",
-      "name": "新緑のトンネル",
       "metadata": {
         "materials": {
           "brush": false,
@@ -461,7 +456,6 @@
     },
     {
       "id": "A06",
-      "name": "赤い手袋",
       "metadata": {
         "materials": {
           "brush": false,
@@ -539,7 +533,6 @@
     },
     {
       "id": "A07",
-      "name": "夏の麦わら帽子",
       "metadata": {
         "materials": {
           "brush": false,
@@ -631,7 +624,6 @@
     },
     {
       "id": "A08",
-      "name": "夕焼けの路面電車",
       "metadata": {
         "materials": {
           "brush": false,
@@ -722,7 +714,6 @@
     },
     {
       "id": "A09",
-      "name": "青いビー玉",
       "metadata": {
         "materials": {
           "brush": false,
@@ -822,7 +813,6 @@
     },
     {
       "id": "A10",
-      "name": "窓辺のマーマレード",
       "metadata": {
         "materials": {
           "brush": false,
@@ -900,7 +890,6 @@
     },
     {
       "id": "A11",
-      "name": "森のブランコ",
       "metadata": {
         "materials": {
           "brush": false,
@@ -991,7 +980,6 @@
     },
     {
       "id": "A12",
-      "name": "黄色い風",
       "metadata": {
         "materials": {
           "brush": false,
@@ -1081,7 +1069,6 @@
     },
     {
       "id": "A13",
-      "name": "踊る赤い花",
       "metadata": {
         "materials": {
           "brush": true,
@@ -1169,7 +1156,6 @@
     },
     {
       "id": "A14",
-      "name": "夏のプールサイド",
       "metadata": {
         "materials": {
           "brush": true,
@@ -1274,7 +1260,6 @@
     },
     {
       "id": "A15",
-      "name": "灯りのともる窓",
       "metadata": {
         "materials": {
           "brush": false,
@@ -1397,7 +1382,6 @@
     },
     {
       "id": "B01",
-      "name": "黄昏の砂丘",
       "metadata": {
         "materials": {
           "brush": true,
@@ -1499,7 +1483,6 @@
     },
     {
       "id": "B02",
-      "name": "翠雨の竹林",
       "metadata": {
         "materials": {
           "brush": true,
@@ -1599,7 +1582,6 @@
     },
     {
       "id": "B03",
-      "name": "孔雀石の夢",
       "metadata": {
         "materials": {
           "brush": false,
@@ -1697,7 +1679,6 @@
     },
     {
       "id": "B04",
-      "name": "紅のフラメンコ",
       "metadata": {
         "materials": {
           "brush": false,
@@ -1793,7 +1774,6 @@
     },
     {
       "id": "B05",
-      "name": "珊瑚の楽園",
       "metadata": {
         "materials": {
           "brush": false,
@@ -1891,7 +1871,6 @@
     },
     {
       "id": "B06",
-      "name": "光の回廊",
       "metadata": {
         "materials": {
           "brush": false,
@@ -1987,7 +1966,6 @@
     },
     {
       "id": "B07",
-      "name": "彩色の街並み",
       "metadata": {
         "materials": {
           "brush": true,
@@ -2094,7 +2072,6 @@
     },
     {
       "id": "B08",
-      "name": "果実の饗宴",
       "metadata": {
         "materials": {
           "brush": true,
@@ -2206,7 +2183,6 @@
     },
     {
       "id": "B09",
-      "name": "星空のサーカス",
       "metadata": {
         "materials": {
           "brush": true,
@@ -2325,7 +2301,6 @@
     },
     {
       "id": "B10",
-      "name": "雨上がりの花市場",
       "metadata": {
         "materials": {
           "brush": true,
@@ -2438,7 +2413,6 @@
     },
     {
       "id": "B11",
-      "name": "水晶の洞窟",
       "metadata": {
         "materials": {
           "brush": true,
@@ -2556,7 +2530,6 @@
     },
     {
       "id": "B12",
-      "name": "夕暮れのランタン祭り",
       "metadata": {
         "materials": {
           "brush": true,
@@ -2692,7 +2665,6 @@
     },
     {
       "id": "B13",
-      "name": "夏の記憶",
       "metadata": {
         "materials": {
           "brush": false,
@@ -2831,7 +2803,6 @@
     },
     {
       "id": "B14",
-      "name": "青いヴァイオリン",
       "metadata": {
         "materials": {
           "brush": false,
@@ -2975,7 +2946,6 @@
     },
     {
       "id": "B15",
-      "name": "水槽の向こう側",
       "metadata": {
         "materials": {
           "brush": false,
@@ -3094,7 +3064,6 @@
     },
     {
       "id": "C01",
-      "name": "収穫の祝祭",
       "metadata": {
         "materials": {
           "brush": true,
@@ -3202,7 +3171,6 @@
     },
     {
       "id": "C02",
-      "name": "翡翠の舞踏",
       "metadata": {
         "materials": {
           "brush": false,
@@ -3319,7 +3287,6 @@
     },
     {
       "id": "C03",
-      "name": "薄暮の祈り",
       "metadata": {
         "materials": {
           "brush": false,
@@ -3431,7 +3398,6 @@
     },
     {
       "id": "C04",
-      "name": "陽光の果樹園",
       "metadata": {
         "materials": {
           "brush": true,
@@ -3563,7 +3529,6 @@
     },
     {
       "id": "C05",
-      "name": "夜想曲",
       "metadata": {
         "materials": {
           "brush": true,
@@ -3688,7 +3653,6 @@
     },
     {
       "id": "C06",
-      "name": "紅蓮の騎行",
       "metadata": {
         "materials": {
           "brush": true,
@@ -3817,7 +3781,6 @@
     },
     {
       "id": "C07",
-      "name": "月下の藤棚",
       "metadata": {
         "materials": {
           "brush": true,
@@ -3949,7 +3912,6 @@
     },
     {
       "id": "C08",
-      "name": "薔薇と硝子",
       "metadata": {
         "materials": {
           "brush": true,
@@ -4074,7 +4036,6 @@
     },
     {
       "id": "C09",
-      "name": "千年の夕映え",
       "metadata": {
         "materials": {
           "brush": true,
@@ -4203,7 +4164,6 @@
     },
     {
       "id": "C10",
-      "name": "革命の朝",
       "metadata": {
         "materials": {
           "brush": false,
@@ -4335,7 +4295,6 @@
     },
     {
       "id": "C11",
-      "name": "密林の王",
       "metadata": {
         "materials": {
           "brush": false,
@@ -4460,7 +4419,6 @@
     },
     {
       "id": "C12",
-      "name": "蒼天のひまわり",
       "metadata": {
         "materials": {
           "brush": false,
@@ -4589,7 +4547,6 @@
     },
     {
       "id": "C13",
-      "name": "玻璃の蝶",
       "metadata": {
         "materials": {
           "brush": true,
@@ -4748,7 +4705,6 @@
     },
     {
       "id": "C14",
-      "name": "硝子職人の工房",
       "metadata": {
         "materials": {
           "brush": true,
@@ -4907,7 +4863,6 @@
     },
     {
       "id": "C15",
-      "name": "光の継承",
       "metadata": {
         "materials": {
           "brush": true,

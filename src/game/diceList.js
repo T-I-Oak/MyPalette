@@ -1,6 +1,8 @@
+import { bindText, bindAttribute } from '../ui/localization.js';
+import { gameText } from './gameMessages.js';
 import { DiceAcquisitionState } from './diceAcquisitionState.js';
 import { faceCanvas } from '../dice/icons.js';
-import { SPECIAL_FACE_EFFECTS, displayLabel } from '../effectCatalog.js';
+import { SPECIAL_FACE_EFFECTS } from '../effectCatalog.js';
 import { cardMessages } from './cardMessages.js';
 import { DiceListState, clampListPosition, resizeListBounds } from './diceListState.js';
 import { createDiceListPreview } from './diceListPreview.js';
@@ -17,7 +19,7 @@ function button(label, className) {
 }
 function faceExplanation(face) {
     const text = cardMessages();
-    return face.special ? `${displayLabel(face.special)}：${text.describeEffect(SPECIAL_FACE_EFFECTS[face.special])}`
+    return face.special ? `${text.labels[face.special]}：${text.describeEffect(SPECIAL_FACE_EFFECTS[face.special])}`
         : text.describeGoal(face);
 }
 export function createDiceList(host, toggleDie, onVisibilityChange = () => {}) {
@@ -25,15 +27,16 @@ export function createDiceList(host, toggleDie, onVisibilityChange = () => {}) {
     let acquireCandidate, canAcquire = false, renderedRequest = null;
     const panel = document.createElement('section');
     panel.className = 'DiceList texture-tinted'; panel.hidden = true;
-    panel.setAttribute('role','dialog'); panel.setAttribute('aria-label','ダイスリスト');
+    panel.setAttribute('role','dialog'); bindAttribute(panel, 'aria-label', () => gameText('diceList'));
     const heading = document.createElement('header'); heading.className = 'DiceListHeading texture-label-inverse';
-    const title = document.createElement('span'); title.textContent = 'ダイスリスト';
-    const close = button('ダイスリストを閉じる','Button DiceListClose texture-raised');
+    const title = document.createElement('span'); bindText(title, () => gameText('diceList'));
+    const close = button('', 'Button DiceListClose texture-raised');
+    bindAttribute(close, 'aria-label', () => gameText('closeDiceList'));
     close.append(controlIconElement('close'));
     heading.append(title,close);
     const scroll = document.createElement('div'); scroll.className = 'DiceListScroll';
     const section = document.createElement('section'); section.className = 'DiceListSection FramedSection texture-frame texture-divided state-framed';
-    section.setAttribute('aria-label','所持ダイス');
+    bindAttribute(section, 'aria-label', () => gameText('ownedDice'));
     const content = document.createElement('div'); content.className = 'DiceListSections';
     const candidates = document.createElement('section');
     candidates.className = 'DiceListCandidates FramedSection texture-frame texture-divided state-framed'; candidates.hidden = true;
@@ -44,7 +47,7 @@ export function createDiceList(host, toggleDie, onVisibilityChange = () => {}) {
     scrollArea.append(scrollBar.element);
     const handles = ['n','e','s','w','ne','se','sw','nw'].map(direction => {
         const handle = document.createElement('div'); handle.className = `DiceListResize ${direction}`;
-        handle.setAttribute('role','separator'); handle.setAttribute('aria-label','ダイスリストのサイズを変更');
+        handle.setAttribute('role','separator'); bindAttribute(handle, 'aria-label', () => gameText('resizeDiceList'));
         if (direction==='se') for (let i=0;i<2;i++) { const grip=document.createElement('span'); grip.className='texture-ink'; handle.append(grip); }
         panel.append(handle); return {handle,direction};
     });
@@ -90,7 +93,8 @@ export function createDiceList(host, toggleDie, onVisibilityChange = () => {}) {
     function faceElements(die) {
         const faces = document.createElement('div'); faces.className = 'DiceListFaces';
         die.faces.forEach((face,index) => {
-            const target = button(`面${index+1}：${faceExplanation(face)}`,'DiceListFace texture-paper-muted texture-glow');
+            const target = button('', 'DiceListFace texture-paper-muted texture-glow');
+            bindAttribute(target, 'aria-label', () => gameText('face', { index: index + 1, description: faceExplanation(face) }));
             target.dataset.faceIndex = index;
             target.classList.toggle('state-current',die.current === index);
             if (die.current === index) target.setAttribute('aria-current','true');
@@ -111,13 +115,14 @@ export function createDiceList(host, toggleDie, onVisibilityChange = () => {}) {
             renderedRequest = request; candidates.hidden = !request;
             if (request) {
                 const title = document.createElement('h2');
-                const lifetime = request.options[0].lifetime === 'temporary' ? '一時' : '永続';
-                title.textContent = `獲得する${lifetime}ダイスの選択 (${request.acquisitionIndex}/${request.acquisitionCount})`;
+                bindText(title, () => gameText('acquireDice', { lifetime: gameText(request.options[0].lifetime), index: request.acquisitionIndex, count: request.acquisitionCount }));
                 candidates.append(title);
                 for (const option of request.options) {
                     const row = document.createElement('div'); row.className = 'DiceListRow'; row.dataset.candidateId = option.id;
                     const faces = faceElements(option);
-                    const choose = button(`候補${Number(option.id)+1}を獲得`,'Button DiceListAcquire texture-raised'); choose.textContent = '獲得';
+                    const choose = button('', 'Button DiceListAcquire texture-raised');
+                    bindAttribute(choose, 'aria-label', () => gameText('candidate', { index: Number(option.id) + 1 }));
+                    bindText(choose, () => gameText('gain'));
                     choose.addEventListener('click',() => {
                         if (acquisition.request !== request) return;
                         acquireCandidate(request,option.id);
@@ -139,18 +144,19 @@ export function createDiceList(host, toggleDie, onVisibilityChange = () => {}) {
         for (const [id,row] of rows) if (!ids.has(id)) { releasePaintingIcons(row.node); row.node.remove(); rows.delete(id); }
         section.querySelector('.DiceListEmpty')?.remove();
         if (!dice.length) {
-            const empty = document.createElement('p'); empty.className = 'DiceListEmpty'; empty.textContent = '所持ダイスはありません'; section.append(empty);
+            const empty = document.createElement('p'); empty.className = 'DiceListEmpty'; bindText(empty, () => gameText('noDice')); section.append(empty);
         }
         for (const die of dice) {
             let row = rows.get(die.id);
             const signature = JSON.stringify([die.faces,die.current,die.used,die.lifetime]);
             if (!row || row.signature !== signature) {
                 const node = document.createElement('div'); node.className = 'DiceListRow'; node.dataset.dieId = die.id;
-                const visual = button('ダイスを選択／解除','DiceListVisual texture-clear');
+                const visual = button('', 'DiceListVisual texture-clear');
+                bindAttribute(visual, 'aria-label', () => gameText('toggleDie'));
                 const canvas = document.createElement('canvas'); canvas.setAttribute('aria-hidden','true');
                 // An unresolved die has no preview top face that could be mistaken for its result.
                 if (die.current !== null) { preview ??= createDiceListPreview(); preview.draw(die,canvas); visual.append(canvas); }
-                else { const pending = document.createElement('span'); pending.className = 'DiceListUnresolved'; pending.textContent = '未確定'; visual.append(pending); }
+                else { const pending = document.createElement('span'); pending.className = 'DiceListUnresolved'; bindText(pending, () => gameText('unresolved')); visual.append(pending); }
                 visual.addEventListener('click',() => toggleDie(die.id));
                 const contents = document.createElement('div'); contents.className = 'DiceListContents';
                 const faces = faceElements(die);

@@ -1,3 +1,4 @@
+import { japaneseCardName } from './cardNames.js';
 import { COLORS, MATERIALS, EFFECTS, displayLabel } from './effectCatalog.js';
 import { draftIssues } from './cardData.js';
 import { saveSettings, saveSettingsFile } from './settingsStorage.js';
@@ -146,7 +147,7 @@ export function mountEditor(root, savedDocument, savedRevision, savedEvaluation)
                 state.selected = card.id; renderList(); renderDetail(); detail.scrollTop = 0; showView('editor');
             });
             id.append(link);
-            row.append(id, cell(card.name || '名称未設定', 'card-name'));
+            row.append(id, cell(japaneseCardName(card.id), 'card-name'));
             for (const key of ['materials', 'colors']) row.append(cell(Object.keys(card.metadata[key]).filter(value => card.metadata[key][value]).map(displayLabel).join('・') || '—'));
             const difficulty = el('td'); difficulty.append(probability.difficultyOutput(card.steps, card.id[0])); row.append(difficulty);
             const score = el('td'); score.append(scoreOutput(card)); row.append(score);
@@ -164,7 +165,7 @@ export function mountEditor(root, savedDocument, savedRevision, savedEvaluation)
         for (const grade of ['A', 'B', 'C']) {
             sidebar.append(el('h2', `グレード${grade}`));
             for (const card of state.document.cards.filter(c => c.id[0] === grade).sort((a, b) => a.id.localeCompare(b.id))) {
-                const entry = button(`${card.id}　${card.name || '名称未設定'}`, () => {
+                const entry = button(`${card.id}　${japaneseCardName(card.id)}`, () => {
                     state.selected = card.id; renderList(); renderDetail(); detail.scrollTop = 0;
                 });
                 entry.setAttribute('aria-current', String(card.id === state.selected)); sidebar.append(entry);
@@ -323,11 +324,10 @@ export function mountEditor(root, savedDocument, savedRevision, savedEvaluation)
     }
     function renderDetail() {
         const card = current(); const heading = el('div', undefined, 'CardHeading'); heading.append(el('h2', `${card.id}`)); detail.replaceChildren(heading);
-        const label = el('label', 'カード名', 'Field'); const name = el('input'); name.type = 'text'; name.value = card.name;
-        name.addEventListener('input', () => { card.name = name.value; changed(); }); label.append(name);
+        const name = el('span', japaneseCardName(card.id), 'CardName');
         const difficulty = el('span', '難易度 ', 'DifficultyLabel'); difficulty.append(probability.difficultyOutput(card.steps, card.id[0]));
         const score = el('span', '評価点 ', 'DifficultyLabel'); score.append(scoreOutput(card));
-        heading.append(label, difficulty, score, draft); renderDraft();
+        heading.append(name, difficulty, score, draft); renderDraft();
         const meta = el('div', undefined, 'MetadataRow');
         meta.append(metadata(card, 'materials', '画材', MATERIALS), metadata(card, 'colors', '色', COLORS)); detail.append(meta);
         const grid = el('div', undefined, 'StepGrid'); grid.setAttribute('aria-label', 'ステップ別設定');

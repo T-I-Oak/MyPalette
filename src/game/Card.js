@@ -1,3 +1,6 @@
+import { bindText, bindAttribute, bindLocalized } from '../ui/localization.js';
+
+import { cardName } from '../cardNames.js';
 import { MoveObject } from '../ui/areaTransition/index.js';
 import { drawPaintingIcons, paintingIcons, releasePaintingIcons } from '../cardIcons.js';
 import { goalGroups } from '../goalGroups.js';
@@ -61,27 +64,34 @@ export class Card extends MoveObject {
 
         const sheet = make('div', 'PaintingSheet');
         const header = make('div', 'PaintingName');
-        const title = make('strong', 'PaintingTitle', definition.name);
+        const title = make('strong', 'PaintingTitle');
+        const name = () => cardName(this.id);
+        bindText(title, name);
+        bindLocalized(title, 'fit', () => {
+            title.style.removeProperty('font-size');
+            queueMicrotask(fitTitle);
+        });
         header.append(make('span', 'PaintingGrade', this.id[0]), title);
-        queueMicrotask(() => {
+        function fitTitle() {
             const available = title.clientWidth;
             const required = title.scrollWidth;
             if (available && required > available) {
                 const size = parseFloat(getComputedStyle(title).fontSize);
                 title.style.fontSize = (size * (available - 1) / required) + 'px';
             }
-        });
+        }
         const art = make('div', 'PaintingArtwork');
         art.style.setProperty('--painting-mask', artworkMask.css);
         for (const layer of artworkLayers(currentStep)) {
-            const image = artwork(this.id, layer.step, layer.step === currentStep || currentStep === 0 ? definition.name : '');
+            const image = artwork(this.id, layer.step, '');
+            bindAttribute(image, 'alt', () => layer.step === currentStep || currentStep === 0 ? name() : '');
             image.classList.toggle('state-masked', layer.masked); art.append(image);
         }
         art.classList.toggle('state-incomplete', currentStep < 3);
 
         const tabs = make('div', 'PaintingTabs');
         tabs.setAttribute('role', 'tablist');
-        tabs.setAttribute('aria-label', text.steps);
+        bindAttribute(tabs, 'aria-label', () => cardMessages().steps);
         const panel = make('div', 'PaintingPanel');
         panel.setAttribute('role', 'tabpanel');
         const labels = definition.steps.map((_, index) => 'Step ' + index);
@@ -105,6 +115,7 @@ export class Card extends MoveObject {
             return paintingBlock(kind, content, text[kind], true);
         }
         function select(index) {
+            const text = cardMessages();
             root.dataset.selectedStep = String(index);
             releasePaintingIcons(panel);
             buttons.forEach((tab, i) => {
@@ -119,7 +130,7 @@ export class Card extends MoveObject {
                 signature.append(make('span', 'PaintingAtelierLabel', 'Atelier'), ' My Palette');
                 certificate.append(
                     make('span', 'PaintingCertificateNumber', root.dataset.cardId),
-                    make('strong', 'PaintingCertificateTitle', definition.name),
+                    bindText(make('strong', 'PaintingCertificateTitle'), name),
                     signature,
                 );
                 completion.append(certificate);
@@ -130,7 +141,7 @@ export class Card extends MoveObject {
             const step = definition.steps[index];
             const empty = () => {
                 const node = make('span', 'PaintingEmpty', '—');
-                node.setAttribute('aria-label', text.none);
+                bindAttribute(node, 'aria-label', () => cardMessages().none);
                 return node;
             };
             const groups = goalGroups(step.goals);
@@ -140,7 +151,7 @@ export class Card extends MoveObject {
             groups.forEach((group, groupIndex) => {
                 if (groupIndex) {
                     const separator = make('div', 'PaintingOr', 'or');
-                    separator.setAttribute('aria-label', text.or);
+                    bindAttribute(separator, 'aria-label', () => cardMessages().or);
                     goals.append(separator);
                 }
                 goals.append(paintingIcons(group, 'goal', text.describeGoal));

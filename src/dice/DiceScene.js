@@ -1,3 +1,5 @@
+import { bindAttribute } from '../ui/localization.js';
+import { gameText } from '../game/gameMessages.js';
 import * as THREE from 'three';
 import { FIELD_WIDTH, FIELD_DEPTH, FIELD_CAMERA_POSITION } from './field.js';
 import { paletteCameraBounds } from './paletteLayout.js';
@@ -29,7 +31,7 @@ export class DiceScene {
         this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
         this.renderer.shadowMap.enabled = true;
         this.renderer.shadowMap.type = THREE.PCFShadowMap;
-        this.renderer.domElement.setAttribute('aria-label', '物理ロールする3Dダイス。操作と出目は隣の一覧から確認できます');
+        bindAttribute(this.renderer.domElement, 'aria-label', () => gameText('physicalDice'));
         container.append(this.renderer.domElement);
         this.overlay = document.createElement('div'); this.overlay.className = 'DiceOverlay'; container.append(this.overlay);
         this.scene.add(new THREE.HemisphereLight('#fffaf0', '#677970', 2.7));
@@ -128,7 +130,7 @@ export class DiceScene {
         const selected = this.selected.has(die.id) && !die.consumed && die.state === 'settled' && !this.group.rolling;
         visual.outline.visible = selected;
         visual.label.classList.toggle('state-selected', selected);
-        visual.result.setAttribute('aria-label', selected ? '選択中' : '未選択');
+        bindAttribute(visual.result, 'aria-label', () => gameText(selected ? 'selected' : 'unselected'));
     }
     getScreenPositions() {
         if(this.disposed)return [];

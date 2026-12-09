@@ -6,8 +6,9 @@ import { sortDocumentGoals } from '../../src/goalOrdering.js';
 import { installDom, namedButton } from '../helpers/dom.js';
 import { deferred, loadOrchestrator } from '../helpers/loadOrchestrator.js';
 
-async function setup(t) {
-    const dom = installDom(t), settings = createDocument(), evaluation = createEvaluation(), writes = [];
+async function setup(t, { language = 'ja' } = {}) {
+    const dom = installDom(t); globalThis.localStorage = { getItem: () => language };
+    const settings = createDocument(), evaluation = createEvaluation(), writes = [];
     settings.cards[0].steps[0].goals = [{ material: 'pastel', color: 'red' }, { material: 'brush', color: 'blue' }];
     const icon = value => { const node = document.createElement('span'); node.textContent = JSON.stringify(value); return node; };
     const { mountEvaluationEditor } = await loadOrchestrator(t, new URL('../../src/evaluationEditor.js', import.meta.url), {
@@ -25,9 +26,9 @@ async function setup(t) {
     mountEditor(dom.root, settings, 'cards-base', { document: evaluation, revision: 'evaluation-base' });
     return { ...dom, settings, evaluation, writes, respond: fn => { respond = fn; },
         save: () => namedButton(dom.root, 'ゲーム設定を保存').click(),
-        rename: async name => {
-            const input = dom.root.querySelector('.CardDetail').querySelector('input');
-            input.value = name; await input.emit('input');
+        editMaterial: async checked => {
+            const input = dom.root.querySelector('.MetadataRow').querySelector('input');
+            input.checked = checked; await input.emit('change');
         } };
 }
 
@@ -36,20 +37,21 @@ test('一覧から編集し、一覧・カード切替後も変更と未保存�
     assert.equal(x.root.querySelector('.EditorLayout').hidden, true);
     await x.root.querySelector('.OverviewCardLink').click();
     assert.equal(x.root.querySelector('.Overview').hidden, true);
-    await x.rename('変更した作品');
+    await x.editMaterial(false);
     assert.match(x.root.textContent, /未保存の変更あり/);
     assert.equal((await x.window.emit('beforeunload')).defaultPrevented, true);
     await namedButton(x.root, '全体一覧').click();
-    assert.match(x.root.querySelector('.Overview').textContent, /変更した作品/);
+    assert.match(x.root.querySelector('.Overview').textContent, /レモンのある静物/);
     await x.root.querySelectorAll('.OverviewCardLink')[1].click();
-    await namedButton(x.root, 'A01　変更した作品').click();
-    assert.equal(x.root.querySelector('.CardDetail').querySelector('input').value, '変更した作品');
+    await namedButton(x.root, 'A01　レモンのある静物').click();
+    assert.equal(x.root.querySelector('.MetadataRow').querySelector('input').checked, false);
+    assert.equal(x.root.querySelector('.CardHeading').querySelector('input'), null);
     assert.equal(x.writes.length, 0);
 });
 
 test('保存待機中は操作を止め、成功後はソート済み目標と保存状態を画面へ反映する', async t => {
     const x = await setup(t), gate = deferred();
-    await x.rename('保存する作品');
+    await x.editMaterial(false);
     x.respond(() => gate.promise);
     const saving = x.save();
     assert.equal(x.root.querySelector('.EditorLayout').inert, true);
@@ -67,12 +69,12 @@ test('保存待機中は操作を止め、成功後はソート済み目標と�
     assert.equal((await x.window.emit('beforeunload')).defaultPrevented, false);
     assert.equal(x.root.querySelector('.EditorLayout').inert, false);
     await x.save(); assert.equal(x.writes.length, 1, '保存済み内容を再送しない');
-    await x.rename('次の変更'); x.respond(() => ({ ok: true, json: async () => ({ revision: 'cards-latest' }) }));
+    await x.editMaterial(true); x.respond(() => ({ ok: true, json: async () => ({ revision: 'cards-latest' }) }));
     await x.save(); assert.equal(x.writes[1].headers['If-Match'], 'cards-new');
 });
 
 for (const failure of ['network', 'conflict']) test(`カード保存失敗（${failure}）で編集・revisionを保持し操作を復帰する`, async t => {
-    const x = await setup(t); await x.rename('失敗しても保持');
+    const x = await setup(t); await x.editMaterial(false);
     x.respond(() => {
         if (failure === 'network') throw new Error('offline');
         return { ok: false, headers: new Headers({ 'content-type': 'application/json' }), json: async () => ({ error: '別のタブが更新しました' }) };
@@ -80,7 +82,7 @@ for (const failure of ['network', 'conflict']) test(`カード保存失敗（${f
     await x.save();
     assert.match(x.root.querySelector('.Message').textContent, /保存できませんでした。編集内容は保持/);
     assert.match(x.root.querySelector('.Message').textContent, failure === 'network' ? /offline/ : /別のタブ/);
-    assert.equal(x.root.querySelector('.CardDetail').querySelector('input').value, '失敗しても保持');
+    assert.equal(x.root.querySelector('.MetadataRow').querySelector('input').checked, false);
     assert.equal((await x.window.emit('beforeunload')).defaultPrevented, true);
     for (const selector of ['.EditorLayout', '.Overview', '.EvaluationScreen', '.Toolbar']) assert.equal(x.root.querySelector(selector).inert, false);
     x.respond(() => ({ ok: true, json: async () => ({ revision: 'retried' }) }));
@@ -89,7 +91,7 @@ for (const failure of ['network', 'conflict']) test(`カード保存失敗（${f
 });
 
 test('カード保存後の評価保存失敗では部分成功を表示し、再試行は評価だけを保存する', async t => {
-    const x = await setup(t); await x.rename('カードは保存できた');
+    const x = await setup(t); await x.editMaterial(false);
     await namedButton(x.root, '効果の評価設定').click();
     const multiplier = x.root.querySelector('[aria-label="ステップ0の倍率"]');
     multiplier.value = '2'; await multiplier.emit('input');
@@ -112,4 +114,15 @@ test('カード保存後の評価保存失敗では部分成功を表示し、�
     assert.equal((await x.window.emit('beforeunload')).defaultPrevented, false);
     multiplier.value = '3'; await multiplier.emit('input'); await x.save();
     assert.equal(x.writes[3].headers['If-Match'], 'evaluation-new');
+});
+
+
+test('固定名は一覧・サイドバー・詳細で一致し、保存データに名前を追加しない', async t => {
+    const x = await setup(t, {language:'en'});
+    assert.match(x.root.querySelector('.Overview').textContent, /レモンのある静物/);
+    assert.ok(namedButton(x.root, 'A01　レモンのある静物'));
+    assert.match(x.root.querySelector('.CardHeading').textContent, /レモンのある静物/);
+    assert.equal(x.root.querySelector('.CardHeading').querySelector('input'), null);
+    await x.editMaterial(false); await x.save();
+    for (const card of JSON.parse(x.writes[0].body).cards) assert.equal(Object.hasOwn(card, 'name'), false);
 });

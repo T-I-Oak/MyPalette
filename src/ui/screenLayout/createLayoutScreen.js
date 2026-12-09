@@ -1,3 +1,5 @@
+import { bindText, bindAttribute } from '../localization.js';
+import { gameText } from '../../game/gameMessages.js';
 import { ScreenLayout, areaDefinitions } from './ScreenLayout.js';
 import { CanvasArea } from './CanvasArea.js';
 import { createDomTransitionSurface } from '../areaTransition/index.js';
@@ -44,13 +46,15 @@ export function createLayoutScreen(viewport, button) {
         canvas.className = 'LayoutArea';
         canvas.dataset.area = id;
         canvas.setAttribute('role', 'img');
-        canvas.setAttribute('aria-label', definition.name);
+        const name = () => gameText(({ info: 'infoArea', play: 'playArea', palette: 'paletteArea', stock: 'stockArea', discard: 'discard', deck: 'deck', hand: 'hand' })[id]);
+        bindAttribute(canvas, 'aria-label', name);
         root.append(canvas);
         const fixedLayer = document.createElement('div');
         fixedLayer.className = 'LayoutAreaFixed';
         fixedLayer.dataset.area = id;
         (panelAreas.has(id) ? panelFixedLayer : mainFixedLayer).append(fixedLayer);
         const area = new CanvasArea(id, surface, definition, canvas, fixedLayer);
+        bindText(fixedLayer.querySelector('.LayoutAreaName'), name);
         if (panelAreas.has(id)) {
             fixedLayer.firstElementChild.classList.replace('texture-text-outline', 'texture-sticky-note');
         }
@@ -92,7 +96,7 @@ export function createLayoutScreen(viewport, button) {
         button.style.right = `${width - stock.x}px`;
         button.style.top = `${stock.y}px`;
         button.setAttribute('aria-expanded', String(target === 1));
-        button.setAttribute('aria-label', target === 1 ? 'サイドパネルを閉じる' : 'サイドパネルを開く');
+        bindAttribute(button, 'aria-label', () => gameText(target === 1 ? 'closePanel' : 'openPanel'));
     }
 
     function tick(time) {

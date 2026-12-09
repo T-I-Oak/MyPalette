@@ -14,6 +14,7 @@ const base = process.argv[2] || 'http://127.0.0.1:3000/MyPalette/';
             import {preventBrowserZoom} from './src/ui/browserInteraction.js';
             import './src/ui/browserInteraction.css';
             preventBrowserZoom(document.body);
+            import {cardName} from './src/cardNames.js';
             import {Card} from './src/game/Card.js';import {showCardDetail} from './src/game/cardDetail.js';
             import {cardActionButton} from './src/game/cardActions.js';
             import './src/game/view.css';import './src/ui/theme.css';import './src/ui/layout.css';import './src/ui/states.css';import './src/ui/textures.css';
@@ -26,7 +27,7 @@ const base = process.argv[2] || 'http://127.0.0.1:3000/MyPalette/';
             const disabledButton=cardActionButton(disabledAction);disabledButton.id='disabled-action';root.append(disabledButton);
             window.detailCloseCount=0;window.executed=0;
             window.openDetail=()=>{
-                window.detail=showCardDetail({root,label:definition.name,source:source.element,
+                window.detail=showCardDetail({root,label:()=>cardName(definition.id),source:source.element,
                     createDetail(selectedStep=0){const slot=document.createElement('div');slot.className='GameCardSlot';
                         const card=new Card(definition.id);card.setFace(definition,0,selectedStep,()=>{});
                         const actions=document.createElement('div');actions.className='GameCardActions';slot.append(card.element,actions);return slot;},

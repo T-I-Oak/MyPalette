@@ -1,3 +1,4 @@
+import { bindLocalized, bindText, bindAttribute } from './ui/localization.js';
 import { effectIconCanvas, goalIconCanvas, iconAspect } from './icons/render.js';
 import { effectIconPlan, goalIconPlan } from './icons/iconPlan.js';
 import { faceCanvas } from './dice/icons.js';
@@ -31,16 +32,19 @@ const iconPopovers = createIconPopovers({
 });
 function effectGraphic(effect, interactive = true) {
     const node = icon(effect, cardMessages().describeEffect(effect), effectIconCanvas, null, effectIconPlan(effect), false);
+    bindAttribute(node, 'aria-label', () => cardMessages().describeEffect(effect));
     if (interactive) iconPopovers.bind(node, effect);
     return node;
 }
 export function effectBody(effects, interactive = true) {
     const body = el(undefined, 'EffectBody');
-    const text = cardMessages();
     for (const effect of effects) {
         const row = el(undefined, 'EffectBodyRow');
         const content = el(undefined, 'EffectBodyText');
-        for (const part of text.effectParts(effect)) content.append(typeof part === 'string' ? part : effectGraphic(part.effect, interactive));
+        bindLocalized(content, 'effect-description', () => {
+            releasePaintingIcons(content); content.replaceChildren();
+            for (const part of cardMessages().effectParts(effect)) content.append(typeof part === 'string' ? part : effectGraphic(part.effect, interactive));
+        });
         row.append(effectGraphic(effect, false), content); body.append(row);
     }
     return body;
@@ -53,7 +57,9 @@ function descriptionBody(value) {
         : paintingBlockIcon(value.kind, description);
     const body = el(undefined, 'EffectBody');
     const row = el(undefined, 'EffectBodyRow');
-    row.append(graphic, el(description, 'EffectBodyText')); body.append(row);
+    const read = () => { const text = cardMessages(); return value.kind === 'face' ? text.describeGoal(value.face) : text.iconDescriptions[value.kind]; };
+    bindAttribute(value.kind === 'face' ? graphic : graphic.firstElementChild, 'aria-label', read);
+    row.append(graphic, bindText(el(undefined, 'EffectBodyText'), read)); body.append(row);
     return body;
 }
 export function bindPaintingHeading(anchor, kind) {
@@ -153,6 +159,7 @@ export function paintingIcons(values, kind, describe) {
             const condition = Object.fromEntries(Object.entries({ material: value.material, color: value.color })
                 .filter(([, entry]) => entry !== null));
             const goal = icon(condition, describe(value), goalIconCanvas, null, goalIconPlan(condition), false);
+            bindAttribute(goal, 'aria-label', () => cardMessages().describeGoal(value));
             goal.dataset.goalCondition = JSON.stringify(condition);
             iconPopovers.bind(goal, { kind: 'face', face: condition });
             row.append(goal);

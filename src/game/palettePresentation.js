@@ -1,3 +1,6 @@
+import { bindText, bindAttribute } from '../ui/localization.js';
+import { gameText } from './gameMessages.js';
+import { cardMessages } from './cardMessages.js';
 import { DiceGroup } from '../dice/DiceGroup.js';
 import { DiceScene } from '../dice/DiceScene.js';
 import { loadResultGraphics } from '../dice/resultGraphics.js';
@@ -5,7 +8,6 @@ import { syncPaletteSnapshot } from './paletteSnapshot.js';
 import { rerollTicketCanvas, controlIconElement, goalIconCanvas } from '../icons/render.js';
 import {paletteSizeForScale} from '../dice/paletteLayout.js';
 import { specialIconCanvas } from '../dice/icons.js';
-import { displayLabel } from '../effectCatalog.js';
 import { createDiceList } from './diceList.js';
 import '../dice/layout.css';
 import '../dice/states.css';
@@ -36,14 +38,14 @@ export function createPalettePresentation(area, host, relayout, resultGraphics) 
         openList.setAttribute('aria-expanded',String(visible));
         openList.setAttribute('aria-pressed',String(visible));
         openList.classList.toggle('state-selected',visible);
-        openList.setAttribute('aria-label',visible ? 'ダイスリストを閉じる' : 'ダイスリストを開く');
+        bindAttribute(openList, 'aria-label', () => gameText(openList.getAttribute('aria-expanded') === 'true' ? 'closeDiceList' : 'openDiceList'));
     });
     const openList = document.createElement('button'); openList.type = 'button'; openList.tabIndex = -1;
-    openList.className = 'Button DiceListOpen texture-raised'; openList.setAttribute('aria-label','ダイスリストを開く');
+    openList.className = 'Button DiceListOpen texture-raised'; bindAttribute(openList, 'aria-label', () => gameText(openList.getAttribute('aria-expanded') === 'true' ? 'closeDiceList' : 'openDiceList'));
     openList.setAttribute('aria-expanded','false');
     openList.setAttribute('aria-pressed','false');
     openList.append(controlIconElement('list'));
-    const listLabel = document.createElement('span'); listLabel.textContent = 'ダイスリスト'; openList.append(listLabel);
+    const listLabel = document.createElement('span'); bindText(listLabel, () => gameText('diceList')); openList.append(listLabel);
     openList.addEventListener('click',() => list.toggle()); area.fixedLayer.append(openList);
     function toggleDie(id) {
         const ids = actions.toggleDie(id); actions.selectedDice = ids;
@@ -58,7 +60,7 @@ export function createPalettePresentation(area, host, relayout, resultGraphics) 
     noticeText.setAttribute('role', 'status');
     notice.append(noticeText);
     const retry = document.createElement('button'); retry.tabIndex = -1; retry.type = 'button';
-    retry.className = 'Button texture-raised'; retry.textContent = '再読み込み';
+    retry.className = 'Button texture-raised'; bindText(retry, () => gameText('reload'));
     retry.addEventListener('click', initialize);
     function updateActions() {
         controls.replaceChildren(rerolls);
@@ -66,33 +68,36 @@ export function createPalettePresentation(area, host, relayout, resultGraphics) 
             const button = document.createElement('button'); button.type = 'button'; button.tabIndex = -1;
             button.className = 'Button PaletteEffectConfirm texture-raised state-attention';
             const selection = actions.diceEffectSelection;
-            const count = selection.effectType === 'reroll' ? '1個以上' : `${selection.min}個`;
-            const prefix = `${count}選択して`;
+            const count = () => selection.effectType === 'reroll' ? gameText('atLeastOne') : selection.min === 1 ? gameText('oneDie') : gameText('diceCount', { count: selection.min });
             if (selection.effectType === 'reroll' || selection.effectType === 'useDie') {
-                button.textContent = prefix + (selection.effectType === 'reroll' ? 'リロールする' : '使用済みにする');
-                button.setAttribute('aria-label', button.textContent);
+                bindText(button, () => gameText(selection.effectType === 'reroll' ? 'selectReroll' : 'selectUse', { count: count() }));
+                bindAttribute(button, 'aria-label', () => button.textContent);
             } else {
                 const effect = selection.effect;
                 const target = effect.color ?? effect.material ?? effect.face;
                 const icon = effect.type === 'changeSpecialFace' ? specialIconCanvas(effect.face, 32)
                     : goalIconCanvas(effect.type === 'changeColor' ? {color: effect.color} : {material: effect.material}, 32);
                 icon.setAttribute('aria-hidden', 'true');
-                button.append(`${prefix}面を`, icon, 'に変更する');
-                button.setAttribute('aria-label', `${prefix}面を${displayLabel(target)}に変更する`);
+                const before = document.createElement('span'), after = document.createElement('span');
+                bindText(before, () => gameText('selectChangeBefore', { count: count() }));
+                bindText(after, () => gameText('selectChangeAfter'));
+                button.append(before, icon, after);
+                bindAttribute(button, 'aria-label', () => gameText('selectChange', { count: count(), target: cardMessages().labels[target] }));
             }
             button.disabled = !actions.canConfirmDiceEffect(); button.dataset.gameAction = '';
             button.addEventListener('click', actions.confirmDiceEffect); controls.append(button); return;
         }
         {
             for (const [text, enabled, handler] of [
-                ['すべてリロール', actions.canChangeAll(), actions.changeAll],
-                ['1個リロール', actions.canChangeOne(), actions.changeOne],
+                ['rerollAll', actions.canChangeAll(), actions.changeAll],
+                ['rerollOne', actions.canChangeOne(), actions.changeOne],
             ]) {
                 const button = document.createElement('button'); button.type = 'button'; button.tabIndex = -1;
                 button.className = 'Button texture-raised';
                 const cost = document.createElement('span'); cost.className = 'RerollCost'; cost.setAttribute('aria-hidden', 'true');
-                cost.append(rerollTicketCanvas()); button.append(cost, text);
-                button.setAttribute('aria-label', `${text}（リロール権1個消費）`);
+                const label = document.createElement('span'); bindText(label, () => gameText(text));
+                cost.append(rerollTicketCanvas()); button.append(cost, label);
+                bindAttribute(button, 'aria-label', () => gameText('rerollCost', { label: gameText(text) }));
                 button.disabled = !!request || !enabled; button.dataset.gameAction = '';
                 button.addEventListener('click', handler); controls.append(button);
             }
@@ -121,7 +126,7 @@ export function createPalettePresentation(area, host, relayout, resultGraphics) 
         scene?.dispose(); scene = null; group = null;
         retry.remove();
         if (!resultGraphics) {
-            noticeText.textContent = '画材を読み込んでいます…';
+            bindText(noticeText, () => gameText('loadingMaterials'));
             viewport.replaceChildren(notice);
         }
         let graphics, pendingGroup;
@@ -146,7 +151,8 @@ export function createPalettePresentation(area, host, relayout, resultGraphics) 
         } catch (error) {
             pendingGroup?.dispose(); graphics?.dispose();
             if (disposed || token !== generation) return;
-            noticeText.textContent = `画材を表示できませんでした。${error.message}`;
+            console.error(error);
+            bindText(noticeText, () => gameText('materialsFailed'));
             notice.append(retry);
             viewport.replaceChildren(notice);
         }
@@ -234,14 +240,16 @@ export function createPalettePresentation(area, host, relayout, resultGraphics) 
             }
             rerolls.hidden = state.phase === 'awaitingStart';
             quantity.textContent = `×${state.rerolls}`;
-            rerolls.setAttribute('aria-label', `リロール権 ${state.rerolls}個`);
+            bindAttribute(rerolls, 'aria-label', () => gameText('rerolls', { count: state.rerolls }));
             request = state.rollRequest ? structuredClone(state.rollRequest) : null;
             actions = callbacks;
             const showingDayEnd = state.phase === 'betweenDays' || state.dayEndRequest?.kind === 'cleanup';
             snapshot = structuredClone(showingDayEnd ? state.dayEndDice ?? [] : state.dice);
             const resized=resizePalette(false);
-            viewport.setAttribute('aria-label', `パレット：${snapshot.map(die =>
-                `${die.lifetime === 'permanent' ? '永続' : '一時'}ダイス、${die.used ? '消費済み' : '未使用'}、${die.current === null ? 'ロール待ち' : `面${die.current + 1}`}`).join('。')}`);
+            bindAttribute(viewport, 'aria-label', () => gameText('palette', { dice: snapshot.map(die => gameText('die', {
+                lifetime: gameText(die.lifetime), status: gameText(die.used ? 'used' : 'unused'),
+                face: die.current === null ? gameText('rollWaiting') : gameText('faceNumber', { index: die.current + 1 }),
+            })).join('; ') }));
             if (viewport.parentNode !== host) host.append(viewport);
             if (group) syncSnapshot();
             else if (!started) initialize();

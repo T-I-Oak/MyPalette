@@ -19,20 +19,6 @@
 .TitleSign { margin: 0 auto; max-width: 23rem; }
 .TitleSign img { display: block; width: 100%; height: auto; filter: drop-shadow(1px 6px 4px #65482c66); }
 
-.TitleSettings {
-    position: absolute;
-    top: .9rem;
-    right: .9rem;
-    width: 3rem;
-    height: 3rem;
-    border: 1px solid #806242;
-    border-radius: 50%;
-    background: linear-gradient(#fff4d8, #d9ba83);
-    color: #4d3823;
-    box-shadow: 0 2px 4px #63432440;
-    font-size: 1.45rem;
-    cursor: pointer;
-}
 
 .TitleContent {
     --title-floor-clearance: max(3rem, 14vh);
@@ -143,7 +129,6 @@
     .TitleRoom { background-image: var(--title-room-image-tall); }
     .TitleHeader { padding: max(3.4rem, env(safe-area-inset-top)) 4.25rem .35rem; }
     .TitleSign { max-width: 13rem; }
-    .TitleSettings { top: max(2.85rem, env(safe-area-inset-top)); }
     .TitleContent { --title-floor-clearance: max(4.75rem, 12dvh); padding: .8rem 1.8rem var(--title-floor-clearance); }
     .TitleMenu { max-width: 23rem; }
     .TitleMenu ul { grid-template-columns: minmax(0, 1fr); gap: .8rem; }
@@ -155,7 +140,6 @@
 @media (orientation: portrait) and (max-height: 835px) {
     .TitleHeader { padding: max(2.25rem, env(safe-area-inset-top)) 4rem .45rem; }
     .TitleSign { max-width: min(11rem, 48vw); }
-    .TitleSettings { top: max(1.9rem, env(safe-area-inset-top)); width: 2.75rem; height: 2.75rem; }
     .TitleContent { --title-floor-clearance: max(2.5rem, 11dvh); padding: .35rem 1.1rem var(--title-floor-clearance); }
     .TitleMenu { max-width: 22rem; }
     .TitleMenu ul { gap: clamp(.3rem, 1.5dvh, .7rem); }

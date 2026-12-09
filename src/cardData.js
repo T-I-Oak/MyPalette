@@ -8,10 +8,10 @@ const CARD_IDS = ['A', 'B', 'C'].flatMap(grade =>
 export function createDocument() {
     return {
         cards: CARD_IDS.map((id, i) => ({
-            id, name: INITIAL_CARDS[i][0],
+            id,
             metadata: {
-                materials: Object.fromEntries(MATERIALS.map(value => [value, INITIAL_CARDS[i][1].includes(displayLabel(value))])),
-                colors: Object.fromEntries(COLORS.map(value => [value, INITIAL_CARDS[i][2].includes(displayLabel(value))])),
+                materials: Object.fromEntries(MATERIALS.map(value => [value, INITIAL_CARDS[i][0].includes(displayLabel(value))])),
+                colors: Object.fromEntries(COLORS.map(value => [value, INITIAL_CARDS[i][1].includes(displayLabel(value))])),
             },
             steps: Array.from({ length: 3 }, () => ({ goals: [], playEffects: [], achievementEffects: [] })),
         })),
@@ -58,11 +58,10 @@ export function validateDocument(data) {
     const seen = new Set();
     data.cards.forEach((card, i) => {
         const path = CARD_IDS.includes(card?.id) ? card.id : `cards[${i + 1}]`;
-        if (!object(card, ['id', 'name', 'metadata', 'steps'], path)) return;
+        if (!object(card, ['id', 'metadata', 'steps'], path)) return;
         if (!CARD_IDS.includes(card.id)) issue(`${path}.id`, 'IDはA01～A15／B01～B15／C01～C15です。');
         if (seen.has(card.id)) issue(`${path}.id`, 'IDが重複しています。');
         seen.add(card.id);
-        if (typeof card.name !== 'string') issue(`${path}.name`, 'カード名は文字列で指定してください。');
         if (object(card.metadata, ['materials', 'colors'], `${path}.metadata`)) {
             for (const [key, values] of [['materials', MATERIALS], ['colors', COLORS]]) {
                 const at = `${path}.metadata.${key}`;
@@ -114,7 +113,6 @@ export function readDocument(json) {
 
 export function draftIssues(card) {
     const issues = [];
-    if (!card.name.trim()) issues.push('カード名が未設定');
     card.steps.forEach((step, n) => {
         if (!step.goals.length) issues.push(`ステップ${n}の目標が未設定`);
         if (step.goals.some(goal => goal.color === null && goal.material === null)) issues.push(`ステップ${n}に未設定の目標あり`);

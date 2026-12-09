@@ -1,0 +1,61 @@
+import { expandLanguageResource } from '../../../GameWorksOAK/src/lib/core/i18n.js';
+
+const translated = (ja, en) => ({ 'lang-store': { ja, en } });
+export const gameMessageResources = Object.fromEntries(Object.entries({
+    settings: ['設定', 'Settings'], language: ['言語', 'Language'], close: ['閉じる', 'Close'],
+    titleMenu: ['タイトルメニュー', 'Title menu'], start: ['ゲーム開始', 'Start game'],
+    records: ['記録', 'Records'], gallery: ['ギャラリー', 'Gallery'],
+    preparing: ['ゲームの準備をしています…', 'Preparing your game…'],
+    startFailed: ['ゲームを開始できませんでした。\n「ゲーム開始」を押して、もう一度お試しください。', 'The game could not start.\nPress “Start game” to try again.'],
+    finished: ['ゲーム終了', 'Game over'], returnTitle: ['タイトルへ戻る', 'Return to title'],
+    animationFailed: ['演出を表示できなかったため、現在のゲーム状態を表示しました。', 'An animation could not be shown. The current game state is displayed.'],
+    field: ['制作中', 'In progress'], hand: ['手札', 'Hand'], stock: ['公開ストック', 'Revealed stock'],
+    deck: ['デッキ', 'Deck'], discard: ['捨て札', 'Discard'],
+    cardCount: ['{label} {count}枚', '{label}: {count} cards'], gradeCount: ['グレード{grade} {count}枚', '{grade}: {count} cards'],
+    endDay: ['今日の仕事を終える', 'Finish today’s work'], achieve: ['達成', 'Complete'],
+    achieveDescription: ['選択ダイスで達成', 'Complete with selected dice'], acquire: ['取得', 'Take'],
+    cardBack: ['裏向きのカード', 'Face-down card'], achievableSuffix: ['・達成可能', ' · Can complete'],
+    easel: ['{name}のイーゼル・カードを拡大', 'Enlarge the easel and card for {name}'],
+    acquireStock: ['グレード{grade}の公開カードを取得', 'Take the revealed grade {grade} card'],
+    diceList: ['ダイスリスト', 'Dice list'], closeDiceList: ['ダイスリストを閉じる', 'Close dice list'],
+    openDiceList: ['ダイスリストを開く', 'Open dice list'], ownedDice: ['所持ダイス', 'Owned dice'],
+    resizeDiceList: ['ダイスリストのサイズを変更', 'Resize dice list'],
+    face: ['面{index}：{description}', 'Face {index}: {description}'],
+    acquireDice: ['獲得する{lifetime}ダイスの選択 ({index}/{count})', 'Choose a {lifetime} die ({index}/{count})'],
+    candidate: ['候補{index}を獲得', 'Gain candidate {index}'], gain: ['獲得', 'Gain'],
+    noDice: ['所持ダイスはありません', 'You have no dice'], toggleDie: ['ダイスを選択／解除', 'Select or deselect die'],
+    unresolved: ['未確定', 'Unresolved'], temporary: ['一時', 'temporary'], permanent: ['永続', 'permanent'],
+    reload: ['再読み込み', 'Reload'], atLeastOne: ['1個以上', 'one or more dice'], oneDie: ['1個', 'one die'], diceCount: ['{count}個', '{count} dice'],
+    selectReroll: ['{count}選択してリロールする', 'Select {count} and reroll'],
+    selectUse: ['{count}選択して使用済みにする', 'Select {count} and mark as used'],
+    selectChangeBefore: ['{count}選択して面を', 'Select {count} and change to '], selectChangeAfter: ['に変更する', ''],
+    selectChange: ['{count}選択して面を{target}に変更する', 'Select {count} and change the face to {target}'],
+    rerollAll: ['すべてリロール', 'Reroll all'], rerollOne: ['1個リロール', 'Reroll one'],
+    rerollCost: ['{label}（リロール権1個消費）', '{label} (costs one reroll ticket)'],
+    loadingMaterials: ['画材を読み込んでいます…', 'Loading painting materials…'],
+    materialsFailed: ['画材を表示できませんでした。再読み込みをお試しください。', 'Painting materials could not be displayed. Please try reloading.'],
+    rerolls: ['リロール権 {count}個', 'Reroll tickets: {count}'],
+    palette: ['パレット：{dice}', 'Palette: {dice}'],
+    die: ['{lifetime}ダイス、{status}、{face}', '{lifetime} die, {status}, {face}'],
+    used: ['消費済み', 'used'], unused: ['未使用', 'unused'], rollWaiting: ['ロール待ち', 'waiting for roll'],
+    faceNumber: ['面{index}', 'face {index}'],
+    achievable: ['達成可能なカードがあります', 'Some cards can be completed'],
+    back: ['戻る', 'Back'], reroll: ['リロールする', 'Reroll'],
+    flyers: ['チラシ 完成済み {done}枚、作成中 {working}枚、未作成 {empty}枚', 'Flyers: {done} finished, {working} in progress, {empty} not started'],
+    credit: ['信用 {count}', 'Credit: {count}'],
+    creditZero: ['仕事を終了すると信用が0になります', 'Finishing work will reduce credit to zero'],
+    creditRisk: ['仕事を終了すると信用が{count}減ります', 'Finishing work will reduce credit by {count}'],
+    fame: ['名声 {count}', 'Fame: {count}'],
+    infoArea: ['情報表示エリア', 'Information area'], playArea: ['プレイエリア', 'Play area'],
+    paletteArea: ['パレットエリア', 'Palette area'], stockArea: ['ストック', 'Stock'],
+    openPanel: ['サイドパネルを開く', 'Open side panel'], closePanel: ['サイドパネルを閉じる', 'Close side panel'],
+    physicalDice: ['物理ロールする3Dダイス。操作と出目は隣の一覧から確認できます', '3D dice with physical rolls. Use the adjacent list to inspect results and operate dice.'],
+    scrollList: ['リストのスクロール', 'Scroll list'],
+    selected: ['選択中', 'Selected'], unselected: ['未選択', 'Not selected'],
+}).map(([key, [ja, en]]) => [key, translated(ja, en)]));
+
+export const gameMessages = () => expandLanguageResource(gameMessageResources);
+
+export function gameText(key, values = {}) {
+    return gameMessages()[key].replace(/\{(\w+)\}/g, (_, name) => String(values[name]));
+}
