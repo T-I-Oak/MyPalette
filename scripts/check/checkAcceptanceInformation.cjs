@@ -75,16 +75,64 @@ fs.mkdirSync(directory, { recursive: true });
             }
             await detail.getByRole('button', { name: '閉じる', exact: true }).click();
         }
-        const privateFaces = await page.evaluate(() => {
+        const inspectPrivateFaces = () => {
             const s = review.session.game.state;
             const hidden = [...s.deck, ...Object.values(s.stocks).flat().filter(card => s.public[card.id[0]] !== card.id)];
             return hidden.filter(card => {
                 const node = document.querySelector(`[data-scene-card="${card.id}"]`), front = node.querySelector('.PaintingFront');
                 return node.dataset.sceneBack !== 'true' || !node.parentElement.inert ||
-                    front.getAttribute('aria-hidden') !== 'true' || getComputedStyle(front).backfaceVisibility !== 'hidden';
+                    front.getAttribute('aria-hidden') !== 'true' || getComputedStyle(front).visibility !== 'hidden';
             }).map(card => card.id);
-        });
+        };
+        const privateFaces = await page.evaluate(inspectPrivateFaces);
         assert.deepEqual(privateFaces, [], 'unrevealed deck/stock card information is not exposed');
+        // Each broken boundary must be rejected by the same predicate used above.
+        for (const boundary of ['face', 'back', 'inert', 'aria']) {
+            const id = await page.evaluate(boundary => {
+                const id = review.session.game.state.deck[0].id;
+                const node = document.querySelector(`[data-scene-card="${id}"]`);
+                const front = node.querySelector('.PaintingFront');
+                if (boundary === 'face') front.style.visibility = 'visible';
+                if (boundary === 'back') node.dataset.sceneBack = 'false';
+                if (boundary === 'inert') node.parentElement.inert = false;
+                if (boundary === 'aria') front.setAttribute('aria-hidden', 'false');
+                return id;
+            }, boundary);
+            try {
+                assert.ok((await page.evaluate(inspectPrivateFaces)).includes(id), `detect broken ${boundary} boundary`);
+            } finally {
+                await page.evaluate(({ id, boundary }) => {
+                    const node = document.querySelector(`[data-scene-card="${id}"]`);
+                    const front = node.querySelector('.PaintingFront');
+                    if (boundary === 'face') front.style.removeProperty('visibility');
+                    if (boundary === 'back') node.dataset.sceneBack = 'true';
+                    if (boundary === 'inert') node.parentElement.inert = true;
+                    if (boundary === 'aria') front.setAttribute('aria-hidden', 'true');
+                }, { id, boundary });
+            }
+        }
+        assert.deepEqual(await page.evaluate(inspectPrivateFaces), []);
+        // Freeze real face poses on a page-only copy, avoiding frame timing races.
+        const flippingFaces = await page.evaluate(async () => {
+            const { applyCardFacePose } = await import('./src/game/cardFacePose.js');
+            const node = document.querySelector('[data-scene-back="true"]').cloneNode(true);
+            document.body.append(node);
+            try {
+                return [45, 135].map(angle => {
+                    const back = applyCardFacePose(node, angle);
+                    return { angle, back, flipping: node.classList.contains('state-flipping'),
+                        faces: ['.PaintingFront', '.PaintingBack'].map(selector => {
+                            const style = getComputedStyle(node.querySelector(selector));
+                            return { visibility: style.visibility, backface: style.backfaceVisibility };
+                        }) };
+                });
+            } finally { node.remove(); }
+        });
+        for (const pose of flippingFaces) {
+            assert.equal(pose.flipping, true);
+            assert.equal(pose.back, pose.angle > 90);
+            assert.deepEqual(pose.faces, Array(2).fill({ visibility: 'visible', backface: 'hidden' }));
+        }
         const shipped = page.locator(`[data-scene-card="${shippedId}"]`);
         assert.equal(await shipped.locator('.SceneShippedArtwork').getAttribute('src'), `/MyPalette/assets/paintings/${shippedId}-3.png`);
         await shipped.click(); await detail.waitFor();
@@ -137,7 +185,7 @@ fs.mkdirSync(directory, { recursive: true });
         assert.deepEqual(errors, []);
         fs.writeFileSync(`${directory}/information-capture.json`, JSON.stringify({ version, browser: browser.version(), base,
             fixture: 'diceListReviewFixture: page-only empty effects/brush goals; one card played; hand card assigned step3/shipped; fame17/credit4/flyers2/progress1',
-            viewports: ['1200x900 fixed1 reduce A', '390x844 fixed0.7 reduce B'], shippedId, visibleCounts, stocks, publicCards, privateFaces, availability, works, errors }, null, 2) + '\n');
+            viewports: ['1200x900 fixed1 reduce A', '390x844 fixed0.7 reduce B'], shippedId, visibleCounts, stocks, publicCards, privateFaces, flippingFaces, availability, works, errors }, null, 2) + '\n');
         console.log('PASS: field/current-vs-inspected steps/read-only state/shipped detail/finished art/fame/credit/A-B detail; availability after consume/reuse/current/face/remove/add');
     } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

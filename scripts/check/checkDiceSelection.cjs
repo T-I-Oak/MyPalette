@@ -10,9 +10,12 @@ const base=process.argv[2]||'http://127.0.0.1:3000/MyPalette/';
  await page.route(base,route=>route.fulfill({contentType:'text/html',body:`
  <body class="theme-atelier texture-layout GameBrowserSurface"><main class="LayoutScreen"><button tabindex="-1" id="panel-toggle" class="PanelToggle"></button></main>
  <script type="module">
- import {preventBrowserZoom} from './src/ui/browserInteraction.js';
+ import {initializeAppVersion} from './src/version.js';
+ import {preventBrowserZoom,preventBrowserContextMenu} from './src/ui/browserInteraction.js';
  import './src/ui/browserInteraction.css';
+ initializeAppVersion();
  preventBrowserZoom(document.body);
+ preventBrowserContextMenu(document.body);
  import {createLayoutScreen} from './src/ui/screenLayout/createLayoutScreen.js';
  import {createLayoutPresentation} from './src/game/layoutPresentation.js';
  import {mountGame} from './src/game/view.js';
