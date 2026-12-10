@@ -59,8 +59,8 @@ const {diceListReviewFixture}=require('../lib/diceListReviewFixture.cjs');
    await drag(direction,-dx,-dy);
   }
   const savedAfterEdges=await page.evaluate(()=>localStorage.getItem('MyPalette'));
-  await page.setViewportSize({width:320,height:480});await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
-  const fitted=await panel.boundingBox();assert(fitted.x>=0&&fitted.y>=0&&fitted.x+fitted.width<=321&&fitted.y+fitted.height<=481);
+  await page.setViewportSize({width:375,height:553});await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+  const fitted=await panel.boundingBox();assert(fitted.x>=0&&fitted.y>=0&&fitted.x+fitted.width<=376&&fitted.y+fitted.height<=554);
   assert.equal(await page.evaluate(()=>localStorage.getItem('MyPalette')),savedAfterEdges,'automatic correction does not overwrite preference');
   await page.setViewportSize({width,height:844});await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));const restored=await panel.boundingBox();
   for(const key of ['x','y','width','height'])assert(Math.abs(restored[key]-moved[key])<1,`restored ${key} differs by a CSS pixel`);

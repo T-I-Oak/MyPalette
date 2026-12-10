@@ -1,3 +1,4 @@
+// Extreme dimensions below exercise coordinate arithmetic only, not supported-device display.
 import { ScreenLayout } from '../../../src/ui/screenLayout/ScreenLayout.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';

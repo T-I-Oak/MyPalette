@@ -55,7 +55,7 @@ requestAnimationFrame(observe);
     try {
         for (const reducedMotion of ['no-preference', 'reduce']) for (const viewport of [
             { width: 1200, height: 800 }, { width: 800, height: 1200 },
-            { width: 390, height: 844 }, { width: 844, height: 390 }, { width: 1200, height: 180 },
+            { width: 390, height: 844 }, { width: 844, height: 390 }, { width: 667, height: 285 },
         ]) {
             const key = `${viewport.width}x${viewport.height}-${reducedMotion}`;
             if (process.env.MYPALETTE_CARD_CASE && process.env.MYPALETTE_CARD_CASE !== key) continue;

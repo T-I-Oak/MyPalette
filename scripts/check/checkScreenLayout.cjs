@@ -109,7 +109,7 @@ const assert = require('node:assert/strict');
         assert.equal(await page.locator('.LayoutArea:visible').count(), 4);
         assert.equal(await board.isVisible(), false);
         await page.screenshot({ path: 'tmp_layout_portrait_closed.png' });
-        for (const viewport of [{ width: 900, height: 360 }, { width: 1200, height: 180 }, { width: 768, height: 1024 }, { width: 1024, height: 768 }, { width: 600, height: 600 }]) {
+        for (const viewport of [{ width: 900, height: 360 }, { width: 667, height: 285 }, { width: 768, height: 1024 }, { width: 1024, height: 768 }, { width: 600, height: 600 }]) {
             await page.setViewportSize(viewport);
             const expectedScale = layout.calculate(viewport.width, viewport.height).areas.hand.fixedScale;
             const expectedMode = viewport.width >= viewport.height ? 'A' : 'B';

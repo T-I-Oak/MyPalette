@@ -45,8 +45,8 @@ const base = process.argv[2] || 'http://127.0.0.1:3000/MyPalette/';
             });
             const results = [];
             for (const viewport of [{ width: 1200, height: 800 }, { width: 390, height: 844 },
-                { width: 844, height: 390 }, { width: 320, height: 568 },
-                { width: 600, height: 600 }, { width: 599, height: 600 }, { width: 1200, height: 180 }]) {
+                { width: 844, height: 390 }, { width: 375, height: 553 },
+                { width: 600, height: 600 }, { width: 599, height: 600 }, { width: 667, height: 285 }]) {
                 await page.setViewportSize(viewport);
                 await settle();
                 const before = await inspect();

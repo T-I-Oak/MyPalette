@@ -3,7 +3,7 @@ const { chromium } = require(process.env.MYPALETTE_PLAYWRIGHT_MODULE || 'playwri
 
 const base = process.argv[2] || 'http://127.0.0.1:3000/MyPalette/';
 const fixture = new URL('?title-menu-check', base).href;
-const sizes = [[290, 772], [320, 480], [390, 844], [390, 1000], [568, 320], [1200, 900]];
+const sizes = [[375, 667], [375, 553], [390, 844], [390, 1000], [667, 375], [667, 285], [1200, 900]];
 
 async function checkLayout(page, count, [width, height]) {
     await page.setViewportSize({ width, height });

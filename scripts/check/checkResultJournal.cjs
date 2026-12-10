@@ -67,7 +67,7 @@ async function endGame(page) {
             await page.locator('[data-language="en"]').click(); await page.locator('.SettingsClose').click();
             assert.equal(await page.locator('.ResultJournal .JournalActions button').first().textContent(), 'Share');
             assert.equal(await page.locator('.ResultJournal .JournalViewport').evaluate(node => node.scrollTop), top);
-            for (const size of [{ width: 800, height: 1200 }, { width: 390, height: 844 }, { width: 844, height: 390 }, { width: 1200, height: 180 }]) {
+            for (const size of require('../lib/viewportCases.cjs').journalViewports) {
                 await page.setViewportSize(size);
                 await page.locator('.ResultJournal .JournalActions button').nth(1).scrollIntoViewIfNeeded();
                 const bounds = await page.locator('.ResultJournal').boundingBox();

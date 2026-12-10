@@ -1,6 +1,49 @@
 # ゲーム結果のシェア 実装報告
 
-## 実装内容
+## レビュー指摘への対応（v0.69.1）
+
+2026-12-10、同じ`feature/v0.69-result-share`でR01・R02へ対応した。package.json・package-lock.jsonと確認画面のバージョンは0.69.1。以下のv0.69.0の実装・検証履歴は履歴として保持し、1200×180等の過去の成功を現在の表示保証として扱わない。
+
+### SHARE-01-R01
+
+- `ResultShareConfirm .Button:focus`で標準枠を抑止し、`:focus-visible`でテーマ色`--ui-focus`の3px solid枠と3pxのオフセットを表示する。単にフォーカスを見えなくする対応にはしていない。
+- Tab・Shift+Tabの2ボタン内循環、Escapeで閉じる、明示操作でのみXを開く挙動を維持した。
+- 作業日誌仕様へ、共有確認が開いている間だけ許可する要素・操作（Tab・Shift+Tab・Enter・Space・Escape）、理由（投稿を開く／閉じるの選択）、背面への移動禁止と独自の表示を明記した。
+- ブラウザーテストを先に追加し、既存のoutline:autoがsolidではないことを再現した。修正後は独自枠とフォーカス保持を確認した。
+
+### SHARE-01-R02
+
+- スマホ下限の目安はSE第2・第3世代相当375×667 CSS px。日誌・共有確認の代表条件を`scripts/lib/viewportCases.cjs`へ集約した。
+- 検証は1200×800、800×1200、375×667、667×375、375×553、667×285、390×844、844×390の8viewport。375×553は縦のUI占有114px、667×285は横のUI占有90pxを想定したEdge上の検証であり、Safari実機のバー寸法を測った値ではない。
+- 共有確認はborder-boxによる幅制限とdvhによる高さ制限を使い、短い横画面では余白・文字寸法を調整する。案内と44px以上の2ボタンが全体表示され、標準スクロールに依存せず到達できることを確認した。共有PNGは1584×1640pxを維持する。
+- 検証手順、レイアウト仕様、日誌仕様、計画を是正した。要求仕様は変更していない。
+- 既存ブラウザー検証の1200×180、320×568、320×480、290px幅等を通常利用の表示判定から除き、SE相当とUI占有想定の条件へ置き換えた。対象は日誌、固定倍率、カード表示・枚数、画面レイアウト、効果通知・アイコン、タイトル、ダイスリストの検証コード。
+- handLayout・playLayout・stockLayout・specialFrameLayoutの極端な寸法は純粋な座標計算の境界テストとして維持し、端末での表示保証ではないことをコードと文書へ明記した。
+- リサイズによる本文高さの変化ではscrollTopが上限へ補正される。確認を閉じるだけの位置保持と、回転による再配置を混同していた新規検証を是正し、同じviewportでの位置保持と確認中の回転を分けて検証した。
+
+### 再検証
+
+環境はNode.js v25.6.1、Edge 158.0.4370.61。既存3000番（PID 3176）を使用し、サーバーの停止・再起動・追加起動は行っていない。
+
+| コマンド | 結果 |
+| --- | --- |
+| `node scripts/check/checkResultShareViewport.cjs http://127.0.0.1:3000/MyPalette/` | 日英×通常／動きを減らす×8viewportの32条件で成功。日誌の収まり・本文スクロール、確認全体とボタンの参照、独自フォーカス・Tab循環・Escape・閉じる、確認中のサイズ変更、終了・再開始を確認。Enterで閉じる・SpaceでX起動もスタブで検証する。 |
+| `node scripts/check/checkResultJournal.cjs http://127.0.0.1:3000/MyPalette/` | 正式入口の信用減算→日誌、日英変更・詳細・スクロール保持・8viewport・終了／再開始・HMR破棄に成功。通常／動きを減らす双方を検証。 |
+| `node scripts/check/checkResultJournalReview.cjs http://127.0.0.1:3000/MyPalette/` | 出荷0・1・2・3・20・44枚×8viewportの枠内配置、角度保持、タッチスクロール・つまみ・カード詳細に成功。 |
+| `node scripts/check/checkResultShare.cjs http://127.0.0.1:3000/MyPalette/` | 日英8ケースのPNG、絵画全体の2倍サンプリング、固定寸法、実PNGコピー・読取り・貼り付け、共有例外と競合・破棄、共通代替画像に成功。比較ページはpackage.jsonのバージョンを使うよう是正した。 |
+| `node scripts/check/checkFixedAreaScale.cjs http://127.0.0.1:3000/MyPalette/` | 通常／動きを減らす双方でPC・390px級縦横・375×553・667×285・A/B境界、固定倍率、詳細・選択・リロール中リサイズに成功。 |
+| `MYPALETTE_CARD_CASE=667x285-reduce`および`667x285-no-preference`で`node scripts/check/checkCardReadability.cjs http://127.0.0.1:3000/MyPalette/` | 置換した横向きUI占有想定で静止・演出中のカード表示・面・枠・バージョン確認に成功。 |
+| `node --test tests/implementation/game/resultShare.test.js` | 5件成功。 |
+| `node --test tests/implementation/game/resultShare.test.js tests/implementation/game/handLayout.test.js tests/implementation/game/playLayout.test.js tests/implementation/game/stockLayout.test.js` | 18件成功。 |
+| `npm.cmd test` | 全396件成功、失敗0。 |
+| `npm.cmd run build` | v0.69.1の既定baseによる本番ビルド成功。 |
+| `node --check`（変更した検証コード）・`git diff --check` | 構文と差分を確認。日誌・共有確認以外の条件置換した全UIスイートの通し実行までは行っていない。 |
+
+ブラウザー検証の指定は既存と同じ`MYPALETTE_PLAYWRIGHT_MODULE=C:/Users/tioak/AppData/Local/Temp/mypalette-v027-playwright/node_modules/playwright`。詳細とスクリーンショットは`tmp_result_share_viewport/`、既存の日誌と共有PNGの証跡は`tmp_result_journal/`・`tmp_result_share/`に保存する。コピーは新規viewport検証ではスタブ、従来の共有検証では実コピーを区別する。外部への投稿は行っていない。
+
+SHARE-01-V01・V02の受け入れ済み判断は維持し、再依頼しない。標準枠を置き換えた表示と短い横画面での収まりを提示する。実機Safari・iOS/iPadOS/Androidの端末共有・Mac実コピーの未確認事項は継続し、Edgeのviewport模擬を実機確認として扱わない。引継ぎ書は終了草案の承認まで変更しない。
+
+## 初回実装内容（v0.69.0）
 
 - 対象はSHARE-01、ブランチは`feature/v0.69-result-share`、設定・画面表示は`0.69.0`。
 - `resultShareImage.js`で1584×1640pxのPNGを生成する。上からロゴ、33:26の表紙、`APP_COPYRIGHT`由来の著作権を配置する。背景はコルク色、著作権には紙色の下地を使う。

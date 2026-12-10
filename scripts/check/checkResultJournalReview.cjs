@@ -20,7 +20,7 @@ fs.mkdirSync('tmp_result_journal', {recursive:true});
             assert.equal(await page.locator('.ResultJournal .JournalCoverTitle').textContent(),'アトリエ My Palette 作業日誌');
             assert.equal(await page.locator('.ResultJournal .JournalPainting').count(),count);
             const stable = await page.locator('.ResultJournal .JournalPaintings').count() ? await page.locator('.ResultJournal .JournalPainting').evaluateAll(nodes=>nodes.map(node=>node.style.transform)) : [];
-            for (const size of [{width:1200,height:800},{width:390,height:844},{width:844,height:390},{width:1200,height:180}]) {
+            for (const size of require('../lib/viewportCases.cjs').journalViewports) {
                 await page.setViewportSize(size);
                 await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
                 const paper=await page.locator('.ResultJournal .JournalViewport').boundingBox();

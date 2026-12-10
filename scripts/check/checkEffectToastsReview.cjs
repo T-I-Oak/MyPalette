@@ -15,7 +15,7 @@ const base = process.argv[2] || 'http://127.0.0.1:3000/MyPalette/';
             if (mode !== 'burst') await page.locator('.HandFixedActions button:enabled').first().click();
             await page.locator('.EffectNotice').first().waitFor();
         }
-        for (const [width, height] of [[1200, 900], [390, 844], [844, 390], [320, 568]]) {
+        for (const [width, height] of [[1200, 900], [390, 844], [844, 390], [375, 553]]) {
             await page.setViewportSize({ width, height });
             await start('simple');
             await page.evaluate(() => new Promise(resolve => requestAnimationFrame(resolve)));
