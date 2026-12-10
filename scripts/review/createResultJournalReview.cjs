@@ -31,7 +31,7 @@ document.querySelector('#result-prepare').onclick=async()=>{
         image.src='./assets/paintings/__review_missing_image__.png';
     }
     await showing;
-    message.textContent='MP40-07-V01〜V04：表紙・日誌・カード参照・設定と終了を確認';
+    message.textContent='表紙・日誌・カード参照・設定と終了を確認';
 };
 `;
 fs.writeFileSync('tmp_result_journal_main.js', main);
