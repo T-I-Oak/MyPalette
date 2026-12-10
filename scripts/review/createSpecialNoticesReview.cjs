@@ -26,7 +26,7 @@ window.specialNoticeReview={cases,version:'${version}'};
 function update(){
  notices?.dispose();notices=null;
  const c=cases.find(c=>c.id===select.value),game=new Game(settings,()=>.23),s=game.state;
- document.querySelector('#case-id').textContent='確認ID: MP40-10-V04-'+mode.value+'-'+c.id;
+ document.querySelector('#case-id').textContent='ケース: '+c.title+'（'+(mode.value==='immediate'?'即時適用':'日末')+'）';
  s.effectNotices=[];
  s.dice=c.faces.map((face,i)=>({id:'D'+(i+1),lifetime:'permanent',used:c.used.includes(i),current:0,faces:Array.from({length:6},()=>({special:face}))}));
  if(mode.value==='immediate')game.run(game.effects([{type:'activateSpecialFaces'}],'play'));else game.endDay();

@@ -7,7 +7,7 @@ html,body{margin:0;height:100%;overflow:hidden}body{display:flex;flex-direction:
 .guide{padding:8px 12px;font:14px/1.5 system-ui;background:#fff4c9;color:#302a18}.guide p{margin:0 0 6px}.guide button,.guide select{font:inherit;margin-right:8px}
 main.LayoutScreen{flex:1;min-height:0;height:0;width:100%;align-self:center}body[data-narrow=true] main{width:min(100%,390px)}
 </style></head><body class="theme-atelier texture-layout">
-<aside class="guide"><p>MP47-01 / ${version}：初日と着手時の効果ドローを観察してください。「着手」は各カードが手札へ到着してから表示されます。複数枚では先に到着したカードから表示され、演出完了まで操作できません。着手したカードのボタンは移動開始時に消え、残る手札も追従します。保存済み設定は変更しません。</p>
+<aside class="guide"><p>${version}：初日と着手時の効果ドローを観察してください。「着手」は各カードが手札へ到着してから表示されます。複数枚では先に到着したカードから表示され、演出完了まで操作できません。着手したカードのボタンは移動開始時に消え、残る手札も追従します。保存済み設定は変更しません。</p>
 <button id="restart">最初から</button><button id="width">A/B幅切替</button><span>画面寸法を変更して表示を確認</span><span id="status"></span></aside>
 <main class="LayoutScreen"><button id="panel-toggle" class="PanelToggle" type="button"></button></main>
 <script type="module">

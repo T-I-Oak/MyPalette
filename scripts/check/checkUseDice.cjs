@@ -19,7 +19,7 @@ const reviewUrl = new URL('tmp_use_dice_review.html', base).href;
             const sheet = document.createElement('div'); sheet.id = 'use-dice-icons';
             sheet.style.cssText = 'padding:20px;background:#fff;font:16px system-ui;width:1100px';
             for (const count of [1, 2, 10]) {
-                const title = document.createElement('p'); title.textContent = `MP42-V01 / 指定個数 ${count}`; sheet.append(title);
+                const title = document.createElement('p'); title.textContent = `指定個数 ${count}`; sheet.append(title);
                 const row = document.createElement('div'); row.style.cssText = 'display:flex;gap:12px';
                 for (const color of ['#f4e9d2', '#d8e5ea']) {
                     const sample = document.createElement('div'); sample.style.cssText = `background:${color};padding:12px;display:flex;align-items:center;gap:16px`;

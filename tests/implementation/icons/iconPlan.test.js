@@ -83,7 +83,7 @@ test('再利用効果はゲームと同じ定義で描画する',()=>{
  assert.equal(EFFECTS.filter(effect=>effect.type==='refreshDice').length,1);
 });
 
-test('使用済み化はグレーのダイスを使い、ゴミ箱なしで従来の個数を表示する',()=>{
+test('使用済み化はグレーのダイスを使い、ゴミ箱なしで個数を表示する',()=>{
  for(const count of [1,2,10]){
   const plan=effectIconPlan({type:'useDie',count});
   assert.deepEqual(plan.nodes[0],{kind:'die',baseColor:'#b8bec4',role:'main'});

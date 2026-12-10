@@ -26,7 +26,7 @@ test('初期描画が700ms遅れても拡大の中間フレームを省略しな
     assert.ok(values.some(value => value > .4 && value < .6));
 });
 
-test('通常の演出は従来の経過時間で進め、制限中も破棄できる', async t => {
+test('通常の演出は経過時間で進め、制限中も破棄できる', async t => {
     const tick = frames(t), values = [];
     const running = animateProgress(520, value => values.push(value), new AbortController().signal);
     tick(0); tick(700);

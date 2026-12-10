@@ -4,12 +4,12 @@ const version = require('../../package.json').version;
 const file = path.resolve(__dirname, '../../tmp_effect_toasts_review.html');
 const html = `<!doctype html><html lang="ja"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MP40-10 通知確認 ${version}</title>
+<title>通知確認 ${version}</title>
 <style>html,body{margin:0;height:100%;overflow:hidden}body{display:flex;flex-direction:column;align-items:center}
 main.LayoutScreen{flex:1;min-height:0;height:0;width:100%}aside{align-self:stretch;background:#fff4c9;padding:6px;font:13px/1.4 system-ui}p{margin:2px}</style>
 <body class="theme-atelier texture-layout GameBrowserSurface">
 <main class="LayoutScreen"><button id="panel-toggle" class="PanelToggle" type="button"></button></main>
-<aside><p>MP40-10 / ${version}：開始後「ケースを準備」→任意の手札に着手。連続6件は「ケースを準備」だけで再生します。通知中も次の操作を続けてください。保存設定は変更しません。</p>
+<aside><p>${version}：開始後「ケースを準備」→任意の手札に着手。連続6件は「ケースを準備」だけで再生します。通知中も次の操作を続けてください。保存設定は変更しません。</p>
 <select id="mode"><option value="simple">単発・複数効果</option><option value="burst">連続6件（表示確認用イベント）</option><option value="reroll">リロール選択</option><option value="stock">ストック取得</option><option value="exchange">手札交換</option><option value="special">特殊面</option></select>
 <button id="prepare" disabled>ケースを準備</button><button id="width">A/B幅切替</button><button id="restart">最初から</button>
 <span>画面寸法を変更して表示を確認</span>
