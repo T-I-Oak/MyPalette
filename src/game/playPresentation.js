@@ -150,12 +150,15 @@ export function createPlayPresentation(area, host, relayout) {
         async repaint(id, before, after, signal, duration = 520) {
             const entry = find(id), image = document.createElement('canvas'); image.width = after.width; image.height = after.height;
             const context = image.getContext('2d'); entry.painting.setImage(image);
-            await animateProgress(duration, progress => {
+            try { await animateProgress(duration, progress => {
                 context.clearRect(0, 0, image.width, image.height); context.drawImage(before, 0, 0, image.width, image.height);
                 context.save(); context.beginPath(); diagonalReveal(progress).forEach(([x,y],index) => index ? context.lineTo(x*image.width,y*image.height) : context.moveTo(x*image.width,y*image.height));
                 context.closePath(); context.clip(); context.drawImage(after, 0, 0, image.width, image.height); context.restore();
                 entry.painting.setImage(image); render();
-            }, signal);
+            }, signal); } finally {
+                if (!signal.aborted) { entry.painting.setImage(after); render(); }
+                image.width = image.height = 0;
+            }
         },
         async fadeIn(id, definition, step, signal) {
             cards.showStep(id, step);

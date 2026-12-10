@@ -4,7 +4,8 @@ import { deckTiming } from './deckMotion.js';
 import { stockTiming } from './stockMotion.js';
 import { recycleFrame, recycleTiming, sineProgress } from './recycleMotion.js';
 import { stockMetrics as m } from './stockLayout.js';
-import { paintingPreview } from './easel/paintingPreview.js';
+import { composePaintingPreview } from './easel/paintingPreview.js';
+import { createPaintingPreload } from './paintingPreload.js';
 import { flyMaterials } from './achievementMaterials.js';
 import { materialTiming } from './achievementMotion.js';
 import { flyerReserveCycles, flyerReserveDuration } from './infoLayout.js';
@@ -16,6 +17,7 @@ const clamp = value => Math.min(1, Math.max(0, value));
 export function createCardSceneTimeline(screen, cards, play, palette, flyer, info, refresh) {
     const root = screen.areas.get('play').canvas.closest('.LayoutContent');
     let action, records = [], enabled = true, controller = new AbortController();
+    const paintings = createPaintingPreload();
     function boardMotionEnabled() {
         const panel = screen.panelState;
         return enabled && !(panel.mode === 'B' && panel.progress === 0);
@@ -217,6 +219,7 @@ export function createCardSceneTimeline(screen, cards, play, palette, flyer, inf
     return {
         begin(value) { controller.abort(); controller = new AbortController(); action = value; enabled = !matchMedia('(prefers-reduced-motion: reduce)').matches; if (enabled && value?.kind === 'achieve') palette.beginAchievement(value.diceIds); },
         hasWork(state, events) {
+            paintings.sync(state.field);
             records = structuredClone(events);
             const changed = JSON.stringify(cards.display) !== JSON.stringify(cardSceneSnapshot(state));
             const work = Boolean(state.achievement || state.recycleRequest || state.dayEndRequest || state.phase === 'betweenDays' || changed);
@@ -240,29 +243,37 @@ export function createCardSceneTimeline(screen, cards, play, palette, flyer, inf
                 if (state.achievement) {
                     const id = state.achievement.id, card = cards.display.field.find(item => item.id === id), nextStep = card.step + 1;
                     root.dataset.cardSceneMotion = 'achievement-canvas';
-                    const images = await Promise.all([paintingPreview(id, card.step, { signal }), paintingPreview(id, card.step + 1, { signal })]);
-                    if (signal.aborted) return;
-                    palette.beginAchievement(action.diceIds);
-                    await play.fadeOut(id, images[0], signal);
-                    if (signal.aborted) return;
-                    await Promise.all([flyMaterials(screen, palette, { diceIds: action.diceIds, corners: () => play.canvasCorners(id) }, signal),
-                        play.repaint(id, images[0], images[1], signal, Math.max(520, materialTiming.outbound + materialTiming.orbit + Math.max(0, action.diceIds.length - 1) * materialTiming.stagger))]);
-                    if (signal.aborted) return;
-                    const target = cardSceneSnapshot(cards.display), destination = nextStep === 3 ? 'shipped' : 'discard';
-                    target.field = target.field.filter(item => item.id !== id);
-                    target[destination].push({ id, step: nextStep });
-                    if (destination === 'shipped') {
-                        await move(target, 520, 'achievement-shipment', {
-                            shipment: { id, image: images[1] }, ease: sineProgress,
-                            departure: (cardId, progress) => cardId === id && progress > 0,
-                        });
-                    } else {
-                        await play.fadeIn(id, null, nextStep, signal);
+                    const ready = await paintings.prepare(id, card.step, signal);
+                    if (signal.aborted) { ready.release?.(); return; }
+                    const images = [];
+                    try {
+                        images.push(composePaintingPreview(card.step, ready.images), composePaintingPreview(nextStep, ready.images));
+                        palette.beginAchievement(action.diceIds);
+                        await play.fadeOut(id, images[0], signal);
                         if (signal.aborted) return;
-                        await move(target, 520, 'achievement-transfer');
+                        await Promise.all([flyMaterials(screen, palette, { diceIds: action.diceIds, corners: () => play.canvasCorners(id) }, signal),
+                            play.repaint(id, images[0], images[1], signal, Math.max(520, materialTiming.outbound + materialTiming.orbit + Math.max(0, action.diceIds.length - 1) * materialTiming.stagger))]);
+                        if (signal.aborted) return;
+                        const target = cardSceneSnapshot(cards.display), destination = nextStep === 3 ? 'shipped' : 'discard';
+                        target.field = target.field.filter(item => item.id !== id);
+                        target[destination].push({ id, step: nextStep });
+                        if (destination === 'shipped') {
+                            await move(target, 520, 'achievement-shipment', {
+                                shipment: { id, image: ready.images.get(3) }, ease: sineProgress,
+                                departure: (cardId, progress) => cardId === id && progress > 0,
+                            });
+                        } else {
+                            await play.fadeIn(id, null, nextStep, signal);
+                            if (signal.aborted) return;
+                            await move(target, 520, 'achievement-transfer');
+                        }
+                        if (signal.aborted) return;
+                        palette.endAchievement(); records = completeAchievement();
+                        paintings.sync(state.field);
+                    } finally {
+                        ready.release?.();
+                        for (const image of images) image.width = image.height = 0;
                     }
-                    if (signal.aborted) return;
-                    palette.endAchievement(); records = completeAchievement();
                 }
                 await reconcile(state, records);
                 while (!signal.aborted && (state.dayEndRequest || state.recycleRequest)) {
@@ -295,10 +306,12 @@ export function createCardSceneTimeline(screen, cards, play, palette, flyer, inf
                     if (!signal.aborted) await reconcile(state, records);
                 }
                 if (!signal.aborted) { cards.adopt(state); cards.busy = false; cards.update(); }
+                if (!signal.aborted) paintings.sync(state.field);
             } finally { if (controller.signal === signal) delete root.dataset.cardSceneMotion; }
         },
         cancel() {
             controller.abort(); controller = new AbortController();
+            paintings.clear();
             flyer.clear(); info.clearCreditImpacts(); palette.endAchievement(); cards.cancel();
             delete root.dataset.cardSceneMotion;
         },
