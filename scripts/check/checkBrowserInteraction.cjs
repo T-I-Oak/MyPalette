@@ -3,6 +3,7 @@ const { chromium } = require(process.env.MYPALETTE_PLAYWRIGHT_MODULE || 'playwri
 const { version } = require('../../package.json');
 const { installBuiltAssetRoutes } = require('../lib/builtAssetRoutes.cjs');
 const base = process.argv[2] || 'http://127.0.0.1:3000/MyPalette/';
+const verifyDist = process.env.MYPALETTE_VERIFY_DIST === '1';
 
 (async () => {
     const browser = await chromium.launch({ channel: process.env.MYPALETTE_BROWSER_CHANNEL || 'msedge' });
@@ -94,11 +95,13 @@ const base = process.argv[2] || 'http://127.0.0.1:3000/MyPalette/';
         await check();
         await page.setViewportSize({ width: 568, height: 320 });
         await check();
-        await page.goto(new URL('dev.html', base).href);
-        assert.equal(await page.locator('#app-version').textContent(), version);
-        assert.equal(await page.locator('.GameBrowserSurface').count(), 0);
+        if (!verifyDist) {
+            await page.goto(new URL('dev.html', base).href);
+            assert.equal(await page.locator('#app-version').textContent(), version);
+            assert.equal(await page.locator('.GameBrowserSurface').count(), 0);
+        }
         assert.deepEqual(errors, []);
-        console.log('PASS: zoom event cancellation, normal touch events, double tap clicks, dice CSS, rotation/A-B, developer scope; Safari real-device zoom unverified');
+        console.log(`PASS: ${verifyDist ? 'dist game only (developer scope excluded)' : 'development game and developer scope'}; zoom event cancellation, normal touch events, double tap clicks, dice CSS, rotation/A-B; Safari real-device zoom unverified`);
     } finally {
         await browser.close();
     }
