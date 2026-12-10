@@ -4,12 +4,12 @@ const version = require('../../package.json').version;
 const file = path.resolve(__dirname, '../../dev_board_lock_review.html');
 fs.writeFileSync(file, `<!doctype html><html lang="ja"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MP38-05 確認 ${version}</title>
+<title>ボードの確認 ${version}</title>
 <style>html,body{margin:0;height:100%;overflow:hidden}body{display:flex;flex-direction:column}
 aside{padding:4px 10px;background:#fff4c9;color:#302a18;font:13px/1.4 system-ui}aside p{margin:2px}
 main.LayoutScreen{flex:1;min-height:0;height:0;width:100%}#diagnostic{overflow-wrap:anywhere}</style>
 <body class="theme-atelier texture-layout GameBrowserSurface"><aside>
-<p>MP38-05 / ${version}：開始後「検証用カードを着手」→表示されたダイスを選択→「達成」→ボードを開く→捨て札の詳細でStep 0を確認→閉じる→ボードを閉じる→未使用ダイスを選択して更新。設定ファイルは変更しません。</p>
+<p>${version}：開始後「検証用カードを着手」→表示されたダイスを選択→「達成」→ボードを開く→捨て札の詳細でStep 0を確認→閉じる→ボードを閉じる→未使用ダイスを選択して更新。設定ファイルは変更しません。</p>
 <button id="prepare" disabled>検証用カードを着手</button><button onclick="location.reload()">最初から</button>
 <label><input id="effect" type="checkbox" checked>達成時の即時リロール</label>
 <p id="instruction"></p><p id="diagnostic"></p></aside>

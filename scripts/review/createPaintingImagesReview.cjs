@@ -19,7 +19,7 @@ Object.defineProperty(HTMLImageElement.prototype,'src',{...src,set(value){
 }});
 </script>`;
 html=html.replace('<body',setup+'<body');
-html=html.replace('<!-- review-case-controls -->',`<strong>PAINT-01-V01 / PAINT-02-V01</strong>
+html=html.replace('<!-- review-case-controls -->',`<strong>絵画画像の先読みと代替画像</strong>
 <select id="image-mode"><option value="normal">通常</option><option value="partial">A01のみ失敗</option><option value="all">全画像失敗</option><option value="pending">decode未完了（共通期限後に代替画像）</option><option value="decode">decode失敗（代替画像）</option></select>
 <button id="painting-prepare">A01 Step2を準備</button><button id="painting-journal">日誌を表示</button>
 <span>準備→A01を着手→赤い筆ダイスを選択→達成。カード面で詳細。日誌の終了で再開始。</span>`);

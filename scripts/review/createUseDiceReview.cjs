@@ -4,12 +4,12 @@ const version = require('../../package.json').version;
 const file = path.resolve(__dirname, '../../tmp_use_dice_review.html');
 fs.writeFileSync(file, `<!doctype html><html lang="ja"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>MP42 使用済み化 ${version}</title>
+<title>使用済み化 ${version}</title>
 <style>html,body{margin:0;height:100%;overflow:hidden}body{display:flex;flex-direction:column}
 aside{padding:4px 10px;background:#fff4c9;font:13px/1.4 system-ui}aside p{margin:2px}
 main.LayoutScreen{flex:1;min-height:0;height:0;width:100%}#diagnostic{overflow-wrap:anywhere}</style>
 <body class="theme-atelier texture-layout GameBrowserSurface"><aside>
-<p>MP42 / ${version}：開始後にケースを準備→先頭の手札で着手。D1＝通常面・永続、D2＝名声特殊面・一時、D3＝ドロー特殊面・永続。保存設定は変更しません。</p>
+<p>${version}：開始後にケースを準備→先頭の手札で着手。D1＝通常面・永続、D2＝名声特殊面・一時、D3＝ドロー特殊面・永続。保存設定は変更しません。</p>
 <select id="mode"><option value="play">着手時：2個使用済み化</option><option value="reward">達成時：2個使用済み化</option><option value="chain">連続：2個→2個→対象なし</option><option value="empty">対象なし</option></select>
 <button id="prepare" disabled>ケースを準備</button><button id="refresh" disabled>再利用</button><button onclick="location.reload()">最初から</button>
 <span>画面寸法を変更して表示を確認</span>

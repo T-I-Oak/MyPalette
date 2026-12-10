@@ -12,7 +12,7 @@ html,body{margin:0;height:100%;overflow:hidden}body{display:flex;flex-direction:
 main.LayoutScreen{flex:1;min-height:0;height:0;width:min(100%,460px)}body[data-wide=true] main{width:100%}
 .LayoutMainFixedLayer,.LayoutPanelFixedLayer,.CardSceneLayer{pointer-events:none!important}
 </style></head><body class="theme-atelier texture-layout">
-<aside class="guide"><p>MP36-02 / ${version}：初日の7枚配分・公開、公開切替、再構成を比較します。Bで完全に閉じていれば即時更新し、開状態とAでは演出します。ドローは維持します。実行中も右上のボード開閉を試せます。確認ページ内の状態だけを使用します。</p>
+<aside class="guide"><p>${version}：初日の7枚配分・公開、公開切替、再構成を比較します。Bで完全に閉じていれば即時更新し、開状態とAでは演出します。ドローは維持します。実行中も右上のボード開閉を試せます。確認ページ内の状態だけを使用します。</p>
 <button id="restart">初日から（閉）</button><button id="restart-open">初日から（開）</button><button id="wide">A/B幅切替</button><button id="stock" disabled>公開切替</button><button id="recycle" disabled>再構成＋ドロー</button><span id="status">自動開始を待っています</span></aside>
 <main class="LayoutScreen"><button id="panel-toggle" class="PanelToggle" type="button"></button></main>
 <script type="module">

@@ -1,8 +1,7 @@
 const fs = require('node:fs');
 require('./createResultJournalReview.cjs');
 let main = fs.readFileSync('tmp_result_journal_main.js', 'utf8')
-    .replace('[0,1,2,3,20,44]', '[0,1,3,45]')
-    .replace('MP40-07 / v', 'SHARE-01 / v');
+    .replace('[0,1,2,3,20,44]', '[0,1,3,45]');
 main += `
 const mode = document.createElement('select'); mode.id = 'share-review-mode';
 mode.innerHTML = '<option value="real">共有：実際の端末機能</option><option value="copy">共有：コピー完了の案内（模擬）</option><option value="denied">共有：権限拒否（模擬）</option><option value="unsupported">共有：非対応（模擬）</option><option value="sending">共有：処理中（模擬）</option><option value="prepare-failed">共有：画像生成失敗（模擬）</option><option value="preparing">共有：画像準備中・期限失敗（模擬）</option>';
