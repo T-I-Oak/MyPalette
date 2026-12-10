@@ -24,7 +24,7 @@ const base=process.argv[2]||'http://127.0.0.1:3001/MyPalette/';
                 const definitions=Object.fromEntries(settings.cards.map(card=>[card.id,card]));
                 window.preparation={root,source,ready:false,screen:createResultScreen(root,{onExit(){},onReady(){preparation.ready=true;preparation.elapsed=performance.now()-preparation.start;}})};
                 const observer=new MutationObserver(()=>{
-                    const overlay=root.querySelector('.ResultScreen'),paper=root.querySelector('.JournalViewport');
+                    const overlay=root.querySelector('.ResultScreen'),paper=root.querySelector('.ResultJournal .JournalViewport');
                     if(paper&&overlay.classList.contains('state-expanding')&&!overlay.classList.contains('state-preparing')&&!preparation.firstVisible) {
                         const shown=paper.getBoundingClientRect(),origin=source.getBoundingClientRect();
                         preparation.firstVisible={x:shown.x,y:shown.y,width:shown.width,height:shown.height,origin:origin.toJSON()};

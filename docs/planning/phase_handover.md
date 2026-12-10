@@ -2,21 +2,20 @@
 
 ## 次に開始するフェーズ
 
-実装
+レビュー
 
 ## 直前のフェーズで完了したこと
 
-- SHARE-01のスコープ・完了条件・実装と検証の方針に合意し、計画書を作成した。
-- 他ゲームのシェア実装を確認し、CanWeBecomeHeroesを基本とする共有操作を採用した。
-- feature/v0.69-result-shareブランチを作成した。
-- バックログの実装基盤の改善を追加機能の後へ移した。
+- feature/v0.69-result-shareでSHARE-01を実装し、バージョンを0.69.0へ更新した。
+- ロゴ・日誌表紙・著作権を含む共有PNG、PCの画像コピーと確認UI、モバイルのファイル共有を実装した。
+- 日誌と共有画像の装丁倍率を統一し、リング幅と絵画の取り込み画質を調整した。
+- SHARE-01-V01・V02はオーナー受け入れ済み。
+- 全396テスト、本番ビルド、preview用baseの素材解決、ブラウザー検証に成功した。
 
 ## 次担当への注意事項
 
-- docs/planning/phase_feature_v0.69-result-share_plan.mdに従う。
-- 実装開始時にpackage.jsonとpackage-lock.jsonを0.69.0へ更新する。
-- 共有画像は上からタイトルロゴ、日誌の表紙、著作権表示を配置する。
-- 著作権表示はAPP_COPYRIGHTを参照し、© T.I.OAK 2027 | GameWorks OAKとする。
-- 表紙の絵画配置を再抽選せず、画像取得はpaintingImages.jsの共通契約を使う。
-- SHARE-01-V01・V02のUX判断を実装中に得て記録する。
-- 他ゲームとGameWorksOAKは参照専用とする。
+- 計画書とphase_feature_v0.69-result-share_implementation.mdを照合する。
+- 実機Safari・iOS/iPadOS/Androidの端末共有、Macの実コピー・貼り付けは担当側の未確認事項として記録している。
+- 共通部と他ゲームは参照専用。
+- 常用3000番サーバーを停止・再起動しない。
+- バックログの完了項目削除、マージ、pushはレビューの承認手順に従う。

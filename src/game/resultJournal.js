@@ -9,6 +9,7 @@ import { showCardDetail } from './cardDetail.js';
 import { Card } from './Card.js';
 import { releasePaintingIcons } from '../cardIcons.js';
 import { artworkLayers, artworkMask } from './paintingArtwork.js';
+import { createResultShare } from './resultShare.js';
 
 function element(tag, className) { const node = document.createElement(tag); node.className = className; return node; }
 export function createResultJournal(root, result, onExit) {
@@ -73,6 +74,8 @@ export function createResultJournal(root, result, onExit) {
     share.type = exit.type = 'button'; share.tabIndex = exit.tabIndex = -1; share.disabled = true;
     bindText(share, () => gameText('journalShare')); bindText(exit, () => gameText('journalExit'));
     exit.addEventListener('click', onExit); footer.append(share, exit); panel.append(body, footer);
-    return { panel, cover, viewport, refresh() { cover.draw(); bar.refresh(); },
-        dispose() { releasePaintings(panel); inspection?.close(); bar.dispose(); cover.dispose(); releasePaintingIcons(panel); panel.remove(); } };
+    const status = element('p', 'ResultShareStatus texture-share-status'); status.setAttribute('role', 'status'); panel.append(status);
+    const sharing = createResultShare(result, cover, share, status);
+    return { panel, cover, viewport, refresh() { cover.draw(); bar.refresh(); sharing.refresh(); },
+        dispose() { sharing.dispose(); releasePaintings(panel); inspection?.close(); bar.dispose(); cover.dispose(); releasePaintingIcons(panel); panel.remove(); } };
 }
