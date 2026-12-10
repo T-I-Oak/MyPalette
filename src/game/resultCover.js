@@ -5,7 +5,7 @@ import { cardName } from '../cardNames.js';
 import { drawFameIcon } from '../icons/laurel.js';
 import { createPaintingLayout } from './resultLayout.js';
 
-export function createResultCover(result) {
+export function createResultCover(result, initialLayout) {
     const element = document.createElement('section'); element.className = 'JournalCover';
     const title = document.createElement('h1'); title.className = 'JournalCoverTitle';
     const titleText = document.createElement('span'); titleText.className = 'JournalCoverTitleText';
@@ -31,7 +31,7 @@ export function createResultCover(result) {
     }
     const body = document.createElement('div'); body.className = 'JournalCoverBody';
     body.append(stats); element.append(title, body);
-    let layout, resize;
+    let layout = initialLayout, resize;
     if (result.shipped.length) {
         const gallery = document.createElement('div'); gallery.className = 'JournalPaintings'; body.append(gallery);
         const items = result.shipped.map(card => {

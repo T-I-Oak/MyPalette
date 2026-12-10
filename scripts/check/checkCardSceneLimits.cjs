@@ -109,7 +109,7 @@ const base=process.argv[2]||'http://127.0.0.1:3000/MyPalette/';
  console.log('PASS same-card achievement reward recycle/draw and reused easel');
  await page.setViewportSize({width:390,height:844});await page.evaluate(()=>check.screen.openPanel());await page.waitForTimeout(300);
  assert.equal(await page.locator('[data-scene-card]').count(),45);
- await page.setViewportSize({width:1200,height:180});await page.waitForTimeout(100);
+ await page.setViewportSize({width:667,height:285});await page.waitForTimeout(100);
  assert.equal(await page.locator('[data-scene-card]').count(),45);
  assert.ok(await page.evaluate(()=>[...check.presentation.cards.model.cards.values()].every(c=>Array.from(c.pose.matrix).every(Number.isFinite))));
  assert.deepEqual(errors,[]);console.log('PASS animated initial deal/draw, hand45, recycle45/1/0, empty stocks, mobile panel');

@@ -2,10 +2,10 @@
 .ResultBackdrop { position: absolute; inset: 0; z-index: -1; opacity: 0; background: var(--ui-result-scrim); }
 .ResultGameOver { position: absolute; inset: 0; display: grid; place-items: center; color: var(--ui-inverse-text); font: 800 clamp(30px, 8vw, 90px)/1.1 system-ui, sans-serif; letter-spacing: .06em; opacity: 0; pointer-events: none; }
 .ResultGameOver.state-visible { opacity: 1; }
-.ResultJournal { position: relative; width: min(852px, 100cqw, calc((100cqh - 62px) * 66 / 52 + 32px)); display: flex; flex-direction: column; gap: 14px; min-height: 0; color: var(--ui-text); font: 16px/1.5 system-ui, sans-serif; }
-.JournalBody { display: flex; min-height: 0; gap: 10px; }
-.JournalViewport { flex: none; width: calc(100% - 32px); aspect-ratio: 66 / 52; container-type: inline-size; min-width: 0; overflow: auto; scrollbar-width: none; overscroll-behavior: contain; touch-action: pan-y; transform-origin: top left; }
-.JournalViewport.texture-journal-page { background: radial-gradient(ellipse 9px 4.5px at center, var(--ui-journal-ring-light) 35%, var(--ui-journal-spine) 75%, transparent 100%) left top / 24px 44px repeat-y, linear-gradient(to right, var(--ui-journal-spine) 14px, transparent 14px), repeating-linear-gradient(to bottom, transparent 0 32px, var(--ui-journal-rule) 32px 33px), var(--ui-journal-paper); border-radius: 5px 8px 8px 5px; box-shadow: inset 0 0 0 2px var(--ui-journal-edge), 0 3px var(--ui-journal-paper), 0 7px var(--ui-journal-spine), 0 9px 10px var(--ui-cork-shadow); }
+.ResultJournal { position: relative; width: min(852px, 100cqw, calc((100cqh - 120px) * 66 / 52 + 32px)); display: flex; flex-direction: column; gap: 14px; min-height: 0; color: var(--ui-text); font: 16px/1.5 system-ui, sans-serif; }
+.JournalBody { container-type: inline-size; --journal-controls-width: 32px; display: flex; min-height: 0; gap: 10px; }
+.JournalViewport { flex: none; width: calc(100% - var(--journal-controls-width)); aspect-ratio: 66 / 52; container-type: inline-size; min-width: 0; overflow: auto; scrollbar-width: none; overscroll-behavior: contain; touch-action: pan-y; transform-origin: top left; }
+.JournalViewport.texture-journal-page { --journal-binding-pixel: calc((100cqw - var(--journal-controls-width, 0px)) / 820); background: radial-gradient(ellipse calc(18 * var(--journal-binding-pixel)) calc(4.5 * var(--journal-binding-pixel)) at center, var(--ui-journal-ring-light) 35%, var(--ui-journal-spine) 75%, transparent 100%) left top / calc(48 * var(--journal-binding-pixel)) calc(44 * var(--journal-binding-pixel)) repeat-y, linear-gradient(to right, var(--ui-journal-spine) calc(28 * var(--journal-binding-pixel)), transparent calc(28 * var(--journal-binding-pixel))), repeating-linear-gradient(to bottom, transparent 0 calc(32 * var(--journal-binding-pixel)), var(--ui-journal-rule) calc(32 * var(--journal-binding-pixel)) calc(33 * var(--journal-binding-pixel))), var(--ui-journal-paper); border-radius: calc(5 * var(--journal-binding-pixel)) calc(8 * var(--journal-binding-pixel)) calc(8 * var(--journal-binding-pixel)) calc(5 * var(--journal-binding-pixel)); box-shadow: inset 0 0 0 calc(2 * var(--journal-binding-pixel)) var(--ui-journal-edge), 0 calc(3 * var(--journal-binding-pixel)) var(--ui-journal-paper), 0 calc(7 * var(--journal-binding-pixel)) var(--ui-journal-spine), 0 calc(9 * var(--journal-binding-pixel)) calc(10 * var(--journal-binding-pixel)) var(--ui-cork-shadow); }
 .JournalViewport::-webkit-scrollbar { display: none; }
 .JournalContent { height: 100%; }
 .JournalCover { box-sizing: border-box; height: 100%; min-height: 0; display: flex; flex-direction: column; padding: 4.6cqw 4.6cqw 4.6cqw 6.8cqw; gap: 2.5cqw; text-align: center; }
@@ -46,8 +46,28 @@
 .ResultScreen.state-expanding .JournalViewport { overflow: visible; }
 .JournalPainting.state-unavailable { background: var(--ui-journal-paper); border: 1px solid var(--ui-journal-edge); }
 .texture-journal-track { background: var(--ui-journal-spine); }
+.ResultShareStage { position: fixed; left: -20000px; top: 0; width: 1584px; pointer-events: none; }
+.ResultShareImage { container-type: inline-size; box-sizing: border-box; width: 1584px; height: 1640px; padding: 48px; display: flex; flex-direction: column; align-items: center; gap: 32px; font-family: system-ui, sans-serif; }
+.texture-share-backdrop { background: var(--ui-cork-surface); color: var(--ui-text); }
+.ResultShareLogo { width: 640px; height: 260px; object-fit: contain; }
+.ResultSharePaper { flex: none; width: 1488px; height: 1172.363636px; aspect-ratio: 33 / 26; overflow: hidden; }
+.ResultShareCopyright { font-size: 28px; line-height: 1; padding: 8px 16px; border-radius: 4px; }
+.ResultShareConfirm h2 { margin: 0 0 16px; }
+.ResultShareConfirm p { margin: 0 0 16px; white-space: pre-line; }
+.ResultShareStatus { margin: 0; min-height: 42px; text-align: center; font-size: 14px; }
+.texture-share-status { color: var(--ui-journal-paper); }
+.ResultShareConfirm { box-sizing: border-box; width: min(532px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 24px); border: 2px solid; border-radius: 12px; padding: 24px; font: 18px/1.6 system-ui, sans-serif; }
+.texture-share-paper { color: var(--ui-text); background: var(--ui-journal-paper); border-color: var(--ui-journal-edge); }
+.ResultShareConfirm::backdrop { background: var(--ui-result-scrim); }
+.ResultShareConfirm .Button { margin: 8px; min-height: 44px; }
+.ResultShareConfirm .Button:focus { outline: none; }
+.ResultShareConfirm .Button:focus-visible { outline: 3px solid var(--ui-focus); outline-offset: 3px; }
 .texture-journal-thumb { background: var(--ui-journal-paper); border-color: var(--ui-journal-edge); color: var(--ui-journal-spine); }
 @media (max-height: 480px) {
-    .ResultJournal { gap: 8px; width: min(852px, 100cqw, calc((100cqh - 38px) * 66 / 52 + 32px)); }
+    .ResultJournal { gap: 8px; width: min(852px, 100cqw, calc((100cqh - 90px) * 66 / 52 + 32px)); }
     .JournalActions .Button { min-height: 30px; height: 30px; font-size: 16px; }
+}
+@media (max-height: 360px) {
+    .ResultShareConfirm { padding: 16px; font-size: 16px; }
+    .ResultShareConfirm h2, .ResultShareConfirm p { margin-bottom: 12px; }
 }

@@ -1,3 +1,4 @@
+// Small viewport below tests placement arithmetic only, not supported-device display.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {specialFrameLayout} from '../../../src/dice/specialFrameLayout.js';

@@ -1,3 +1,4 @@
+// Extreme dimensions below exercise coordinate arithmetic only, not supported-device display.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { playMetrics, playOffsets, playFixedSize, playActionBottomInset, playStandardSize, layoutPlay, paintingFacing } from '../../../src/game/playLayout.js';

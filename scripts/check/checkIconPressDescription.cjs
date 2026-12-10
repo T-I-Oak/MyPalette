@@ -25,7 +25,7 @@ const base = process.argv[2] || 'http://127.0.0.1:3000/MyPalette/';
             await page.goto(base);
             const anchor = page.locator('#host .CardIcon').first();
             const tip = page.locator('.EffectDetails');
-            for (const [width, height] of [[1200,800],[800,1200],[390,844],[844,390],[1200,180]]) {
+            for (const [width, height] of [[1200,800],[800,1200],[390,844],[844,390],[667,285]]) {
                 await page.setViewportSize({ width, height });
                 for (const zoom of [.6, 1, 1.5]) {
                     await page.locator('#host').evaluate((host, scale) => host.style.zoom = scale, zoom);

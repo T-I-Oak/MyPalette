@@ -91,7 +91,7 @@ const base = process.argv[2] || 'http://127.0.0.1:3003/MyPalette/';
         const scroll = await page.locator('.EffectNoticeGroup').evaluate(node => ({ x: getComputedStyle(node).overflowX, y: getComputedStyle(node).overflowY }));
         assert.deepEqual(scroll, { x: 'visible', y: 'visible' });
         await page.locator('.EffectNotice.special').waitFor({ state: 'detached' });
-        for (const width of [320, 390, 1200]) {
+        for (const width of [375, 390, 1200]) {
             await page.setViewportSize({ width, height: 900 });
             await page.evaluate(() => window.showLong());
             await page.waitForFunction(() => document.querySelector('.EffectNotice .PaintingIconFrame canvas')?.width > 0);

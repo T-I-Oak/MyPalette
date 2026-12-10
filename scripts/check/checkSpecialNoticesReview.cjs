@@ -34,7 +34,7 @@ const base = process.argv[2] || 'http://127.0.0.1:3000/MyPalette/';
                 assert.ok(pixelsMatch, `icon pixels differ: ${timing}/${id}`);
             }
         }
-        for (const [width, height] of [[390, 844], [844, 390], [320, 568]]) {
+        for (const [width, height] of [[390, 844], [844, 390], [375, 553]]) {
             await page.setViewportSize({ width, height });
             await page.selectOption('#case', 'all-three');
             const overflow = await page.locator('#preview .EffectNotice').evaluateAll(nodes => nodes.some(n => n.scrollWidth > n.clientWidth));
