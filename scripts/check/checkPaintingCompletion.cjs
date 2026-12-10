@@ -46,7 +46,7 @@ fs.mkdirSync(directory, { recursive: true });
                 const face = wrapper.querySelector('.SceneShippedCanvas'), image = face.querySelector('.SceneShippedArtwork');
                 const style = getComputedStyle(image), parent = getComputedStyle(face), r = image.getBoundingClientRect();
                 completionFrames.push({ id: shipment.id, progress: shipment.progress,
-                    intrinsic: [image.width, image.height], css: [parseFloat(style.width), parseFloat(style.height)],
+                    intrinsic: [image.naturalWidth || image.width, image.naturalHeight || image.height], css: [parseFloat(style.width), parseFloat(style.height)],
                     parent: [parseFloat(parent.width), parseFloat(parent.height)],
                     rect: { x: r.x, y: r.y, width: r.width, height: r.height },
                     motion: document.querySelector('[data-card-scene-motion]')?.dataset.cardSceneMotion });
@@ -118,7 +118,9 @@ fs.mkdirSync(directory, { recursive: true });
                 const reference = new Image(); reference.src = './assets/paintings/' + id + '-3.png'; await reference.decode();
                 const canvas = document.createElement('canvas'); canvas.width = 1536; canvas.height = 1024;
                 const context = canvas.getContext('2d'); context.fillStyle = '#fffef9'; context.fillRect(0, 0, 1536, 1024); context.drawImage(reference, 0, 0);
-                const a = image.getContext('2d').getImageData(0, 0, 1536, 1024).data, b = context.getImageData(0, 0, 1536, 1024).data;
+                const b = context.getImageData(0, 0, 1536, 1024).data;
+                context.clearRect(0, 0, 1536, 1024); context.fillStyle = '#fffef9'; context.fillRect(0, 0, 1536, 1024); context.drawImage(image, 0, 0);
+                const a = context.getImageData(0, 0, 1536, 1024).data;
                 return { id, step: card?.step, inputs: completionInputs, frames: completionFrames, samePixels: a.every((v, i) => v === b[i]),
                     cornersBeforeShipment: completedPainting.corners, sameRender: completedPainting.sameRender,
                     paintedPixels: completedPainting.paintedPixels, shippedCount: review.session.game.state.shipped.length };

@@ -31,7 +31,12 @@ export function prepareImage(image, { signal, timeout = imageTimeout } = {}) {
 
 export function loadPainting(id, step, options) {
     const image = new Image(); image.src = paintingURL(id, step);
-    return prepareImage(image, options);
+    return prepareImage(image, options).then(result => options?.signal?.aborted ? { status: 'aborted' } : drawablePainting(result));
+}
+
+function drawablePainting(result) {
+    if (result.status === 'success' || result.status === 'aborted') return result;
+    return { status: 'success', image: missingPainting() };
 }
 
 export function missingPainting() {
@@ -54,10 +59,12 @@ export function bindPainting(image, id, step) {
     image.classList.remove('state-unavailable');
     image.src = paintingURL(id, step);
     const ready = prepareImage(image, { signal: controller.signal }).then(result => {
+        if (controller.signal.aborted) return result;
+        const drawable = drawablePainting(result);
         if (!controller.signal.aborted && result.status !== 'success' && result.status !== 'aborted') {
-            image.classList.add('state-unavailable'); image.src = missingPainting().toDataURL();
+            image.classList.add('state-unavailable'); image.src = drawable.image.toDataURL();
         }
-        return result;
+        return drawable;
     });
     requests.set(image, { controller, ready });
     return ready;

@@ -8,11 +8,39 @@ globalThis.matchMedia = () => ({ matches: false });
 const card = id => ({ id, step: 0 });
 const empty = () => ({ deck: [], hand: [], field: [], discard: [], shipped: [], stocks: { A: [], B: [], C: [] }, public: { A: null, B: null, C: null }, phase: 'play' });
 
+for (const step of [0, 2]) {
+    test(`共通処理の画像で達成演出・移動・効果を一度だけ実行 step=${step}`, async t => {
+        const calls = [], state = empty(), root = { dataset: {} }, source = { width: 1536, height: 1024 };
+        state.field = [{ id: 'A01', step }]; state.achievement = { id: 'A01' };
+        const { createCardSceneTimeline: create } = await loadOrchestrator(t,
+            new URL('../../../src/game/cardSceneTimeline.js', import.meta.url), {
+                './paintingPreload.js': { createPaintingPreload: () => ({ sync() {}, prepare: async () => ({
+                    status: 'success', images: new Map([[1, source], [2, source], [3, source]]), release() { calls.push('release'); },
+                }) }) },
+                './easel/paintingPreview.js': { composePaintingPreview: () => ({ width: 1536, height: 1024 }) },
+                './achievementMaterials.js': { flyMaterials: async () => { calls.push('materials'); } },
+            });
+        const cards = { display: cardSceneSnapshot(state), busy: true,
+            adopt(value) { this.display = cardSceneSnapshot(value); },
+            async move(value) { this.adopt(value); calls.push('move'); }, update() {} };
+        const timeline = create({ panelState: { mode: 'A' }, areas: new Map([['play', { canvas: { closest: () => root } }]]) }, cards,
+            { async fadeOut() { calls.push('fadeOut'); }, async repaint() { calls.push('repaint'); }, async fadeIn() { calls.push('fadeIn'); } },
+            { beginAchievement() {}, endAchievement() { calls.push('dice'); } }, {}, {}, () => {});
+        timeline.begin({ kind: 'achieve', diceIds: ['D1'] }); timeline.hasWork(state, []);
+        await timeline.run(state, () => {
+            calls.push('complete'); state.field = []; state.achievement = null;
+            state[step === 2 ? 'shipped' : 'discard'].push({ id: 'A01', step: step + 1 }); return [];
+        });
+        assert.deepEqual(calls, ['fadeOut', 'materials', 'repaint', ...(step === 2 ? [] : ['fadeIn']), 'move', 'dice', 'complete', 'release']);
+        assert.equal(cards.busy, false);
+    });
+}
+
 test('画像合成の待機中に破棄・再開始しても旧達成と表示を再開しない', async t => {
     const image = deferred(), signals = [];
     const { createCardSceneTimeline: create } = await loadOrchestrator(t,
         new URL('../../../src/game/cardSceneTimeline.js', import.meta.url), {
-            './easel/paintingPreview.js': { paintingPreview(id, step, { signal }) { signals.push(signal); return image.promise; } },
+            './paintingPreload.js': { createPaintingPreload: () => ({ sync() {}, clear() {}, prepare(id, step, signal) { signals.push(signal); return image.promise; } }) },
         });
     const root = { dataset: {} }, state = empty(); state.field = [card('A01')]; state.achievement = { id: 'A01' };
     let completed = 0, faded = 0;
@@ -21,10 +49,10 @@ test('画像合成の待機中に破棄・再開始しても旧達成と表示�
         { fadeOut() { faded++; } }, { beginAchievement() {}, endAchievement() {} }, { clear() {} }, { clearCreditImpacts() {} }, () => {});
     timeline.begin({ kind: 'achieve', diceIds: [] });
     const running = timeline.run(state, () => { completed++; }, () => {}, () => {});
-    assert.equal(signals.length, 2);
+    assert.equal(signals.length, 1);
     timeline.cancel(); timeline.begin(); root.dataset.cardSceneMotion = 'new-game';
     assert.ok(signals.every(signal => signal.aborted));
-    image.resolve(null); await running;
+    image.resolve({ status: 'aborted' }); await running;
     assert.equal(completed, 0); assert.equal(faded, 0);
     assert.equal(root.dataset.cardSceneMotion, 'new-game');
 });

@@ -10,6 +10,32 @@ class ImageStub extends EventTarget {
     classList = { add() { throw new Error('disposed image updated'); }, remove() {} };
     load() { this.complete = true; this.naturalWidth = 10; this.dispatchEvent(new Event('load')); }
 }
+
+test('絵画取得はload・decode失敗と期限切れを共通代替画像に解決し、中断だけを区別する', async t => {
+    const { loadPainting, bindPainting } = await loadOrchestrator(t, new URL('../../../src/game/paintingImages.js', import.meta.url));
+    const images = [], canvases = [];
+    const oldImage = globalThis.Image, oldDocument = globalThis.document;
+    t.after(() => { if (oldImage) globalThis.Image = oldImage; else delete globalThis.Image;
+        if (oldDocument) globalThis.document = oldDocument; else delete globalThis.document; });
+    globalThis.Image = class extends ImageStub { constructor() { super(); images.push(this); } };
+    globalThis.document = { createElement() {
+        const canvas = { getContext: () => new Proxy({}, { get: () => () => {} }), toDataURL: () => 'data:image/png;base64,fallback' };
+        canvases.push(canvas); return canvas;
+    } };
+    for (const mode of ['load', 'decode', 'timeout', 'abort']) {
+        const controller = new AbortController(), ready = loadPainting('A01', 1, { timeout: 5, signal: controller.signal });
+        const image = images.at(-1);
+        if (mode === 'load') image.dispatchEvent(new Event('error'));
+        if (mode === 'decode') { image.decode = () => Promise.reject(new Error('decode')); image.load(); }
+        if (mode === 'abort') controller.abort();
+        const result = await ready;
+        if (mode === 'abort') assert.deepEqual(result, { status: 'aborted' });
+        else { assert.equal(result.status, 'success'); assert.equal(result.image, canvases.at(-1)); assert.equal(result.image.width, 1536); }
+    }
+    const image = new ImageStub(); image.classList.add = () => {};
+    const bound = bindPainting(image, 'A01', 2); image.dispatchEvent(new Event('error'));
+    assert.equal((await bound).status, 'success'); assert.equal(image.src, 'data:image/png;base64,fallback');
+});
 test('loadとdecodeの成功だけが描画可能な画像を返す', async () => {
     const image = new ImageStub(), ready = prepareImage(image);
     image.load();
