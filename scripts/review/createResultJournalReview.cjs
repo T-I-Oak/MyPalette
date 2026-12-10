@@ -5,7 +5,7 @@ let main = fs.readFileSync('src/main.js', 'utf8')
 main += `
 const review = document.createElement('details');
 review.id = 'result-review';
-review.innerHTML = '<summary>MP40-07 / v' + version + ' 日誌の検証</summary><p>正式入口の「ゲーム開始」で初日のロールを待ってから操作。多数枚は配置確認用の合成結果です。</p><select id="result-count">' + [0,1,2,3,20,44].map(n=>'<option>'+n+'</option>').join('') + '</select><select id="result-images" aria-label="画像の検証条件"><option value="normal">画像：通常</option><option value="failed">画像：1枚取得失敗（検証用）</option></select><button id="result-prepare">検証用の日誌を表示</button><button id="result-reset">最初から確認</button><output id="result-review-message"></output>';
+review.innerHTML = '<summary>v' + version + ' 日誌の検証</summary><p>正式入口の「ゲーム開始」で初日のロールを待ってから操作。多数枚は配置確認用の合成結果です。</p><select id="result-count">' + [0,1,2,3,20,44].map(n=>'<option>'+n+'</option>').join('') + '</select><select id="result-images" aria-label="画像の検証条件"><option value="normal">画像：通常</option><option value="failed">画像：1枚取得失敗（検証用）</option></select><button id="result-prepare">検証用の日誌を表示</button><button id="result-reset">最初から確認</button><output id="result-review-message"></output>';
 const style = document.createElement('style');
 style.textContent = '#result-review {position:fixed;bottom:0;left:0;z-index:10000;max-width:min(600px,95vw);background:#fff8e8;color:#302c28;padding:6px;font:14px/1.4 system-ui} #result-review p {margin:4px} #result-review button,#result-review select {margin:4px;padding:4px}';
 document.head.append(style); document.body.append(review);
