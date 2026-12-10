@@ -6,24 +6,6 @@
 
 ### 2. 実装基盤
 
-#### VERIFY-01: 本番成果物の入力検証と開発専用ページの検証を分離する
-
-- 発見: `MYPALETTE_VERIFY_DIST=1`で`checkBrowserInteraction.cjs`を実行すると、ゲーム入力の検証後に`dist/dev.html`を読もうとしてENOENTになる。dev.htmlは本番ビルドへ含めない仕様である。
-- 残作業: 本番成果物では開発専用ページを検査せず、開発モードでは従来どおり検査するよう検証経路を整理する。
-- 製品の入力不具合とは区別する。再点検では一時ドライバーで開発専用ページの検査だけを除外して本番の入力検証を完了した。
-
-#### VERIFY-02: 独自入口の操作検証でアプリのバージョンを初期化する
-
-- 発見: `checkDiceSelection.cjs`と`checkCardInteraction.cjs`の独自HTML入口は`initializeAppVersion()`を呼ばずにゲームを生成する。ダイスリスト設定のDataManager読込時に共通Envのバージョンが未設定となり、前者は初日待機のtimeout、後者は`getMajorVersion`のTypeErrorとカード待機のtimeoutになる。
-- 残作業: 独自入口の初期化契約を確認し、正式入口と同じ必要な初期化を検証用ページへ適用する。
-- 製品の入力不具合とは区別する。UI-BROWSER-01では検証専用コピーで初期化と共通抑止を登録して操作を確認し、検証入口の恒久修正は別作業とする。
-
-#### VERIFY-03: 公開情報チェックの静止カード判定を現行表示方式へ合わせる
-
-- 発見: `checkAcceptanceInformation.cjs`の非公開カード検査は、静止した裏向きカードにも`backfaceVisibility === hidden`を要求するため失敗する。
-- 現行実装は静止時に表面を`visibility: hidden`とし、反転中だけ`backface-visibility: hidden`を使う。反転状態・inert・aria-hiddenは正しく、変更前HEADのCSSと反転処理でも`visibility: hidden`／`backfaceVisibility: visible`となることを確認した。
-- 残作業: 静止時と反転中の表示契約に沿った判定へ更新し、同スクリプト全体を完走させる。製品の情報漏れとは区別する。R64-01の固定名表示は専用の開発版／本番ブラウザー検証で確認済み。
-
 #### MP40-12: イーゼルをページ内の共通プールで再利用する
 
 - 改善: カードIDごとにイーゼルを保持する方式を改め、場に出すときにプールから借り、撤去・出荷の演出完了後にカード固有の状態を外して返却する。局の終了時も使用中の台を返却し、次の局で再利用する。
