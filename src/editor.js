@@ -203,7 +203,7 @@ export function mountEditor(root, savedDocument, savedRevision, savedEvaluation)
         setAvailableOptions(input, goalChoices(current(), field), goal[field]); return control;
     }
     function editDialog(title, content) {
-        const dialog = el('dialog', undefined, 'EditorDialog Surface texture-paper');
+        const dialog = el('dialog', undefined, 'EditorDialog Surface texture-paper texture-scrim-backdrop');
         const heading = el('h2', title); heading.id = 'editor-dialog-heading';
         dialog.setAttribute('aria-labelledby', heading.id);
         const body = el('form', undefined, 'DialogFields');

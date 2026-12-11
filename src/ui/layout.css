@@ -1,4 +1,9 @@
 .Surface { border-width: 1px; border-style: solid; border-radius: 8px; }
+.FrameEdge { position: absolute; inset: 0; pointer-events: none; }
+.FrameEdge[data-edge="top"] { clip-path: polygon(0 0, 100% 0, calc(100% - var(--frame-band)) var(--frame-band), var(--frame-band) var(--frame-band)); }
+.FrameEdge[data-edge="right"] { clip-path: polygon(100% 0, 100% 100%, calc(100% - var(--frame-band)) calc(100% - var(--frame-band)), calc(100% - var(--frame-band)) var(--frame-band)); }
+.FrameEdge[data-edge="bottom"] { clip-path: polygon(0 100%, 100% 100%, calc(100% - var(--frame-band)) calc(100% - var(--frame-band)), var(--frame-band) calc(100% - var(--frame-band))); }
+.FrameEdge[data-edge="left"] { clip-path: polygon(0 0, var(--frame-band) var(--frame-band), var(--frame-band) calc(100% - var(--frame-band)), 0 100%); }
 .FramedSection { box-sizing: border-box; border: 1px solid; border-radius: 6px; padding: 6px; }
 .ScrollBar { position: relative; flex: 0 0 16px; width: 16px; margin-left: 6px; border-radius: 8px; touch-action: none; cursor: pointer; }
 .ScrollThumb { position: absolute; left: 2px; right: 2px; border-radius: 6px; box-sizing: border-box; border: 1px solid; }

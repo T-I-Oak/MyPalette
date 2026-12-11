@@ -70,6 +70,14 @@ const base = process.argv[2] || 'http://127.0.0.1:3000/MyPalette/';
         assert.equal(await page.locator('.GameCardDetail').count(), 0);
         await page.evaluate(() => { window.openDetail(); detail.close(); detail.close(); detail.refresh(); });
         assert.deepEqual(await page.evaluate(() => [detailCloseCount, executed]), [4, 2]);
+        await page.evaluate(() => window.openDetail());
+        await page.locator('.GameCardDetail .PaintingName').click();
+        assert.equal(await page.locator('.GameCardDetail').count(), 1, 'card interior stays open');
+        await page.locator('.GameCardDetail').click({ position: { x: 2, y: 2 } });
+        assert.equal(await page.locator('.GameCardDetail').count(), 0, 'outside closes');
+        assert.deepEqual(await page.evaluate(() => [detailCloseCount, executed]), [5, 2]);
+        assert.equal(await page.locator('#background').evaluate(node => node.inert), false);
+        assert.equal(await page.locator('#preserved').evaluate(node => node.inert), true);
         assert.deepEqual(errors, []);
         console.log('card detail: root overlay, repeat open, short viewport, tabs, focus, keyboard blocking including Escape, close-before-action, inert restoration, idempotent disposal passed');
     } finally { await browser.close(); }

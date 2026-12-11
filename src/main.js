@@ -14,6 +14,8 @@ import { gameIssues } from './game/engine.js';
 import { mountGame } from './game/view.js';
 import { createLayoutPresentation } from './game/layoutPresentation.js';
 import { createResultScreen } from './game/resultScreen.js';
+import { loadGalleryRecords, saveGalleryResult } from './game/galleryRecords.js';
+import { createGalleryScreen } from './game/galleryScreen.js';
 import './ui/theme.css';
 import './ui/layout.css';
 import './ui/textures.css';
@@ -43,10 +45,14 @@ const layoutScreen = createLayoutScreen(root, document.querySelector('#panel-tog
 const gameLayout = root.querySelector('.LayoutContent');
 let startupMessage = '';
 const { screen: title, notice, setMenuItems } = createTitleScreen(version);
-const menuActions = { start };
-const menuItems = setMenuItems(titleMenuEntries.filter(entry => entry.unlocked)
-    .map(entry => ({ ...entry, onSelect: menuActions[entry.id] })));
-const [{ button: startButton }] = menuItems;
+const menuActions = { start, gallery: openGallery };
+let menuItems = [], startButton, galleryScreen;
+function refreshMenu() {
+    const records = loadGalleryRecords();
+    menuItems = setMenuItems(titleMenuEntries.filter(entry => entry.unlocked || entry.id === 'gallery' && records.unlocked)
+        .map(entry => ({ ...entry, onSelect: menuActions[entry.id] })));
+    startButton = menuItems[0].button;
+}
 bindText(notice, () => startupMessage ? gameText(startupMessage) : '');
 
 function setPreparing(preparing) {
@@ -57,6 +63,7 @@ function setPreparing(preparing) {
 root.append(title);
 let activeGame, activePresentation, resultScreen;
 function disposeGame() {
+    galleryScreen?.dispose(); galleryScreen = null;
     settingsUI.attachTo(null);
     resultScreen?.dispose(); resultScreen = null;
     activeGame?.dispose(); activeGame = null;
@@ -68,8 +75,27 @@ function showTitle() {
     settingsUI.attachTo(null);
     gameLayout.hidden = true;
     title.hidden = false;
+    refreshMenu();
     startupMessage = ''; notice.textContent = '';
     setPreparing(false);
+}
+
+async function openGallery() {
+    if (startButton.disabled) return;
+    setPreparing(true);
+    let settings;
+    try {
+        settings = (await loadSettings()).document;
+        const issues = gameIssues(settings);
+        if (issues.length) throw new Error(issues.join('\n'));
+    } catch {
+        if (applicationDisposed) return;
+        startupMessage = 'galleryFailed'; notice.textContent = gameText(startupMessage);
+        setPreparing(false); return;
+    }
+    if (applicationDisposed) return;
+    title.hidden = true;
+    galleryScreen = createGalleryScreen(root, loadGalleryRecords(), Object.fromEntries(settings.cards.map(card => [card.id, card])), showTitle);
 }
 
 async function start() {
@@ -98,7 +124,10 @@ async function start() {
     activePresentation = presentation;
     resultScreen = createResultScreen(root, { onExit: showTitle,
         onReady: () => settingsUI.attachTo(null) });
-    activeGame = mountGame(root, settings, presentation, result => { void resultScreen.show(result); },
+    activeGame = mountGame(root, settings, presentation, result => {
+        saveGalleryResult(result);
+        void resultScreen.show(result);
+    },
         { onEnding: () => resultScreen.begin() });
 }
 showTitle();

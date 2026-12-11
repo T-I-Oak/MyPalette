@@ -14,7 +14,6 @@
 .CardIcon.state-editable:hover { background: var(--ui-control-hover); }
 .CardDetail fieldset > .CardIconSequence { flex-wrap: wrap; margin: 4px 0 8px; }
 .EditorDialog { width: min(560px, 90vw); max-height: 85dvh; overflow: auto; padding: 18px; color: var(--ui-text); background: var(--ui-surface); border: 1px solid var(--ui-border); border-radius: 6px; }
-.EditorDialog::backdrop { background: var(--ui-scrim); }
 .EditorDialog h2 { margin: 0 0 14px; }
 .DialogFields { display: flex; flex-direction: column; gap: 12px; margin-bottom: 18px; }
 .EditorDialog .Field { font-size: 13px; }

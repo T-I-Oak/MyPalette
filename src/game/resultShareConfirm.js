@@ -1,7 +1,7 @@
 import { gameText } from './gameMessages.js';
 
 export function showResultShareConfirm(text) {
-    const previous = document.activeElement, dialog = document.createElement('dialog'); dialog.className = 'ResultShareConfirm texture-share-paper';
+    const previous = document.activeElement, dialog = document.createElement('dialog'); dialog.className = 'ResultShareConfirm texture-share-paper texture-scrim-backdrop';
     const title = document.createElement('h2'); title.id = 'result-share-title'; title.textContent = gameText('shareConfirmTitle'); dialog.setAttribute('aria-labelledby', title.id);
     const description = document.createElement('p'); description.id = 'result-share-message'; description.textContent = gameText('sharePaste'); dialog.setAttribute('aria-describedby', description.id);
     const open = document.createElement('button'), close = document.createElement('button');

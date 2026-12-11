@@ -1,4 +1,11 @@
 .texture-paper { background: var(--ui-surface); border-color: var(--ui-border); }
+.texture-scrim { background: var(--ui-scrim); }
+.texture-beveled-frame { --frame-surface: linear-gradient(150deg, var(--frame-inner), color-mix(in srgb, var(--frame-inner) 65%, var(--frame-outer)) 49%, var(--frame-inner) 84%); background: var(--frame-surface); }
+.texture-beveled-frame > .FrameEdge[data-edge="top"] { background: linear-gradient(to bottom, var(--frame-outer), var(--frame-inner) var(--frame-band)); }
+.texture-beveled-frame > .FrameEdge[data-edge="right"] { background: linear-gradient(to left, var(--frame-outer), var(--frame-inner) var(--frame-band)); }
+.texture-beveled-frame > .FrameEdge[data-edge="bottom"] { background: linear-gradient(to top, var(--frame-outer), var(--frame-inner) var(--frame-band)); }
+.texture-beveled-frame > .FrameEdge[data-edge="left"] { background: linear-gradient(to right, var(--frame-outer), var(--frame-inner) var(--frame-band)); }
+.texture-scrim-backdrop::backdrop { background: var(--ui-scrim); }
 .texture-ink { background: currentColor; }
 .texture-clear { color: inherit; background: transparent; border-color: transparent; }
 .texture-frame { border-color: transparent; }

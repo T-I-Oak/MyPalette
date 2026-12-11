@@ -36,7 +36,7 @@ export function mountRerollControl(root, game, blocked, execute) {
         hasAchievable: () => needsRerollConfirmation(game),
         execute,
         confirm(answer) {
-            const overlay = document.createElement('div'); overlay.className = 'RerollOverlay';
+            const overlay = document.createElement('div'); overlay.className = 'RerollOverlay texture-scrim';
             const dialog = document.createElement('section');
             dialog.className = 'RerollConfirmation texture-floating';
             dialog.setAttribute('role', 'dialog'); dialog.setAttribute('aria-modal', 'true');

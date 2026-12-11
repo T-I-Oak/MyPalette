@@ -2,10 +2,10 @@ import { releasePaintings } from './paintingImages.js';
 import { bindText, bindAttribute } from '../ui/localization.js';
 import { gameText } from './gameMessages.js';
 import { releasePaintingIcons } from '../cardIcons.js';
-import { cardActionButton, onCardSurfaceClick } from './cardActions.js';
+import { cardActionButton } from './cardActions.js';
 
 export function showCardDetail({ root, label, createDetail, source, actions, onClose }) {
-    const overlay = document.createElement('div'); overlay.className = 'GameCardDetail';
+    const overlay = document.createElement('div'); overlay.className = 'GameCardDetail texture-scrim';
     overlay.dataset.open = 'true'; overlay.setAttribute('role', 'dialog');
     overlay.setAttribute('aria-modal', 'true'); bindAttribute(overlay, 'aria-label', () => typeof label === 'function' ? label() : label);
     const detail = createDetail(Number(source.dataset.selectedStep)), face = detail.querySelector('.PaintingCard');
@@ -42,8 +42,10 @@ export function showCardDetail({ root, label, createDetail, source, actions, onC
         button.addEventListener('click', close); actionSlot.append(button);
     }
     overlay.addEventListener('pointerdown', event => event.preventDefault(), { signal });
-    overlay.addEventListener('click', event => { event.stopPropagation(); }, { signal });
-    onCardSurfaceClick(face, close, { signal });
+    overlay.addEventListener('click', event => {
+        event.stopPropagation();
+        if (!face.contains(event.target) && !actionSlot.contains(event.target)) close();
+    }, { signal });
     for (const type of ['keydown', 'keypress', 'keyup']) document.addEventListener(type, event => {
         if (event.target.closest?.('dialog[open]')) return;
         event.preventDefault(); event.stopImmediatePropagation();

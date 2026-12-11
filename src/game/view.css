@@ -9,7 +9,7 @@
     position: fixed; inset: 0; z-index: 9500;
     display: grid; place-items: center; overflow: auto;
     padding: 10px; box-sizing: border-box; overscroll-behavior: contain;
-    background: var(--ui-scrim); color: var(--ui-text); pointer-events: auto;
+    color: var(--ui-text); pointer-events: auto;
 }
 .GameCardDetail > .GameCardSlot { max-width: 100%; margin: auto; }
 .GameCardDetail .Button { min-height: 30px; padding: 4px 12px; font-size: 24px; }
@@ -21,7 +21,7 @@
 .GameCardDetail .GameCardActions { justify-content: center; flex-wrap: wrap; width: auto; margin-top: 10px; }
 .GameCardDetail .GameCardActions > :last-child { margin-left: 0; }
 
-.RerollOverlay { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: var(--ui-scrim); pointer-events: auto; }
+.RerollOverlay { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; pointer-events: auto; }
 .RerollConfirmation { box-sizing: border-box; max-width: calc(100vw - 24px); padding: 20px; border-radius: 8px; background: var(--ui-choice-surface); color: var(--ui-text); text-align: center; }
 .RerollConfirmationActions { display: flex; justify-content: center; gap: 16px; }
 .GameMenu { padding: 20px; }

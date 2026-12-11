@@ -8,9 +8,8 @@
     --edge-depth: var(--painting-thickness);
     --edge-x: calc(var(--edge-depth) * sin(var(--painting-tilt, 0deg)));
     --edge-y: calc(var(--edge-depth) * cos(var(--painting-tilt, 0deg)));
-    --painting-frame: linear-gradient(150deg, #fffef9, #e7decf);
-    --painting-rim: #bdb3a2;
 }
+.PaintingCard, .GalleryCard { --painting-frame: linear-gradient(150deg, #fffef9, #e7decf); --painting-rim: #bdb3a2; }
 .PaintingCard[data-card-area="hand"] { --edge-depth: calc(-1 * var(--painting-thickness)); }
 .PaintingCard[data-card-area="hand"]::before {
     content: '';
@@ -23,8 +22,8 @@
     height: 96px;
     clip-path: polygon(0 100%, calc(100% - 72px) 100%, 100% 0, 72px 0);
 }
-.PaintingCard[data-grade="B"] { --painting-frame: linear-gradient(150deg, #f5f6f8, #a8aeb7 48%, #e7e9eb 84%); --painting-rim: #797e87; }
-.PaintingCard[data-grade="C"] { --painting-frame: linear-gradient(150deg, #f9e4a9, #c59b56 49%, #efcf88 83%); --painting-rim: #96743e; }
+.PaintingCard[data-grade="B"], .GalleryCard[data-grade="B"] { --painting-frame: linear-gradient(150deg, #f5f6f8, #a8aeb7 48%, #e7e9eb 84%); --painting-rim: #797e87; }
+.PaintingCard[data-grade="C"], .GalleryCard[data-grade="C"] { --painting-frame: linear-gradient(150deg, #f9e4a9, #c59b56 49%, #efcf88 83%); --painting-rim: #96743e; }
 .PaintingFaces { display: grid; }
 .PaintingFront, .PaintingBack {
     grid-area: 1 / 1;
@@ -32,7 +31,7 @@
     border: 1px solid var(--painting-rim);
     border-radius: 12px;
     padding: 9px;
-    box-shadow: var(--edge-x) var(--edge-y) 0 var(--painting-rim), 1px 6px 10px var(--ui-scrim);
+    box-shadow: var(--edge-x) var(--edge-y) 0 var(--painting-rim), 1px 6px 10px var(--ui-soft-shadow);
 }
 .PaintingFront { background: var(--painting-frame); }
 .PaintingFaces > .PaintingBack { visibility: hidden; }
@@ -64,7 +63,7 @@
     color: #e7d1a1;
     background: linear-gradient(140deg, #355e54, #193a37);
     border-color: currentColor;
-    box-shadow: calc(-1 * var(--edge-x)) var(--edge-y) 0 currentColor, 1px 6px 10px var(--ui-scrim);
+    box-shadow: calc(-1 * var(--edge-x)) var(--edge-y) 0 currentColor, 1px 6px 10px var(--ui-soft-shadow);
 }
 .PaintingBack::before { content: ''; position: absolute; inset: 9px; border: 1px solid currentColor; border-radius: 5px; }
 .PaintingBack svg { width: 72%; }
@@ -72,7 +71,7 @@
 .PaintingCardBackOnly .PaintingBack {
     height: 100%;
     transform: none;
-    box-shadow: var(--edge-x) var(--edge-y) 0 currentColor, 1px 6px 10px var(--ui-scrim);
+    box-shadow: var(--edge-x) var(--edge-y) 0 currentColor, 1px 6px 10px var(--ui-soft-shadow);
 }
 .PaintingSheet { overflow: hidden; border: 1px solid var(--ui-control-border); border-radius: 6px; color: var(--ui-text); background: var(--ui-message-surface); }
 .PaintingName { height: 41px; display: flex; align-items: center; gap: 8px; padding-inline: 8px; }

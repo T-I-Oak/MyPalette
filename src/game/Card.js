@@ -7,6 +7,7 @@ import { drawPaintingIcons, paintingIcons, releasePaintingIcons } from '../cardI
 import { goalGroups } from '../goalGroups.js';
 import { cardMessages } from './cardMessages.js';
 import { paintingBlock } from './paintingBlock.js';
+import { paintingCertificate } from './paintingCertificate.js';
 import { artworkLayers, artworkMask } from './paintingArtwork.js';
 import './card.css';
 import { applyCardFacePose } from './cardFacePose.js';
@@ -128,15 +129,7 @@ export class Card extends MoveObject {
             panel.classList.toggle('state-current', index === currentStep);
             if (index === 3) {
                 const completion = make('div', 'PaintingCompletion');
-                const certificate = make('div', 'PaintingCertificate');
-                const signature = make('span', 'PaintingAtelierSignature');
-                signature.append(make('span', 'PaintingAtelierLabel', 'Atelier'), ' My Palette');
-                certificate.append(
-                    make('span', 'PaintingCertificateNumber', root.dataset.cardId),
-                    bindText(make('strong', 'PaintingCertificateTitle'), name),
-                    signature,
-                );
-                completion.append(certificate);
+                completion.append(paintingCertificate(root.dataset.cardId));
                 panel.replaceChildren(completion);
                 onSelect(index);
                 return;

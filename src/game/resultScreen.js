@@ -17,7 +17,7 @@ export function createResultScreen(root, { onExit, onReady }) {
         background = [...root.children].map(node => [node, node.inert]);
         for (const [node] of background) node.inert = true;
         overlay = document.createElement('div'); overlay.className = 'ResultScreen state-preparing';
-        backdrop = document.createElement('div'); backdrop.className = 'ResultBackdrop';
+        backdrop = document.createElement('div'); backdrop.className = 'ResultBackdrop texture-scrim';
         message = document.createElement('div'); message.className = 'ResultGameOver'; message.textContent = 'GAME OVER';
         message.setAttribute('role', 'status'); overlay.append(backdrop, message); root.append(overlay);
         for (const type of ['keydown', 'keypress', 'keyup']) document.addEventListener(type, event => {

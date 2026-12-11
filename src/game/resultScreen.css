@@ -1,5 +1,5 @@
 .ResultScreen { position: fixed; inset: 0; z-index: 9400; display: grid; place-items: center; container-type: size; isolation: isolate; pointer-events: auto; padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)); box-sizing: border-box; }
-.ResultBackdrop { position: absolute; inset: 0; z-index: -1; opacity: 0; background: var(--ui-result-scrim); }
+.ResultBackdrop { position: absolute; inset: 0; z-index: -1; opacity: 0; }
 .ResultGameOver { position: absolute; inset: 0; display: grid; place-items: center; color: var(--ui-inverse-text); font: 800 clamp(30px, 8vw, 90px)/1.1 system-ui, sans-serif; letter-spacing: .06em; opacity: 0; pointer-events: none; }
 .ResultGameOver.state-visible { opacity: 1; }
 .ResultJournal { position: relative; width: min(852px, 100cqw, calc((100cqh - 120px) * 66 / 52 + 32px)); display: flex; flex-direction: column; gap: 14px; min-height: 0; color: var(--ui-text); font: 16px/1.5 system-ui, sans-serif; }
@@ -58,7 +58,6 @@
 .texture-share-status { color: var(--ui-journal-paper); }
 .ResultShareConfirm { box-sizing: border-box; width: min(532px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 24px); border: 2px solid; border-radius: 12px; padding: 24px; font: 18px/1.6 system-ui, sans-serif; }
 .texture-share-paper { color: var(--ui-text); background: var(--ui-journal-paper); border-color: var(--ui-journal-edge); }
-.ResultShareConfirm::backdrop { background: var(--ui-result-scrim); }
 .ResultShareConfirm .Button { margin: 8px; min-height: 44px; }
 .ResultShareConfirm .Button:focus { outline: none; }
 .ResultShareConfirm .Button:focus-visible { outline: 3px solid var(--ui-focus); outline-offset: 3px; }

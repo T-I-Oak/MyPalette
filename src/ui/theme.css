@@ -43,8 +43,14 @@
     --ui-inactive-text: #6d665b;
     --ui-choice-surface: #edf6f1;
     --ui-success-text: #23634b;
-    --ui-scrim: #302c2866;
-    --ui-result-scrim: #17130fe0;
+    --ui-scrim: #17130fe0;
+    --ui-soft-shadow: #302c2866;
+    --ui-frame-a-outer: #bdb3a2;
+    --ui-frame-a-inner: #fffef9;
+    --ui-frame-b-outer: #797e87;
+    --ui-frame-b-inner: #f5f6f8;
+    --ui-frame-c-outer: #96743e;
+    --ui-frame-c-inner: #f9e4a9;
     --ui-surface-muted-border: #d4dfd7;
     --ui-surface-muted: #f4f6ef;
     --ui-inverse-text: #fff;
