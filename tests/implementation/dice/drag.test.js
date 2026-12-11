@@ -32,6 +32,34 @@ test('ポインタ座標はCSS拡縮された表示寸法からワールド平�
     assert(Math.abs(point.x) < 1e-8 && Math.abs(point.z) < 1e-8);
 });
 
+test('透明なアイコン余白は本体への操作を奪わず、対象のない余白も選択しない', () => {
+    const listeners = new Map(), taps = [];
+    const a = { id:'a', state:'settled', body:{position:{y:0}} };
+    const b = { id:'b', state:'settled', body:{position:{y:0}} };
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(2,2,2), new THREE.MeshBasicMaterial());
+    const result = { hidden:false, style:{zIndex:'1'}, classList:{contains:()=>false} };
+    const frame = { getScreenCTM:()=>({inverse:()=>({a:1,b:0,c:0,d:1,e:-330,f:-140})}) };
+    const scene = { container:{ classList:{add(){},remove(){}}, addEventListener:(n,f)=>listeners.set(n,f),
+        removeEventListener(){},setPointerCapture(){},hasPointerCapture:()=>false },
+        renderer:{domElement:canvas}, camera:camera(),
+        group:{items:new Map([['a',a],['b',b]]),get:id=>id==='a'?a:b},
+        graphics:{contains:()=>false}, visuals:new Map([
+            ['a',{result,frame,resultKey:'a',mesh:new THREE.Mesh()}],
+            ['b',{mesh,result:{hidden:true}}]]) };
+    const drag=createDiceDrag(scene,{onTap:id=>taps.push(id)});
+    const tap=(x,y)=>{
+        const e={clientX:x,clientY:y,button:0,pointerId:1,preventDefault(){},
+            target:{closest:()=>({dataset:{dieId:'a'}})}};
+        listeners.get('pointerdown')(e);listeners.get('pointerup')(e);
+    };
+    try {
+        tap(380,190);
+        assert.deepEqual(taps,['b']);
+        tap(600,80);
+        assert.deepEqual(taps,['b']);
+    } finally { drag.dispose(); mesh.geometry.dispose();mesh.material.dispose(); }
+});
+
 test('空中待機と確定後はドラッグでき、全体ロール中は禁止し、範囲と出目を保つ', () => {
     const group = new DiceGroup();
     const die = group.add({ id:'a', faces:Array.from({length:6}, () => ({color:'orange',material:'brush'})) });
@@ -40,7 +68,11 @@ test('空中待機と確定後はドラッグでき、全体ロール中は禁�
         addEventListener:(name,fn) => listeners.set(name,fn), removeEventListener:name=>listeners.delete(name),
         setPointerCapture:id=>{capture=id;}, hasPointerCapture:id=>capture===id, releasePointerCapture:()=>{capture=null;} };
     const taps = [];
-    const scene = { container, group, renderer:{domElement:canvas}, camera:camera(), visuals:new Map() };
+    const scene = { container, group, renderer:{domElement:canvas}, camera:camera(),
+        graphics:{contains:()=>true}, visuals:new Map([['a',{
+            result:{hidden:false,style:{zIndex:'1'},classList:{contains:()=>false}},
+            frame:{getScreenCTM:()=>({inverse:()=>({a:1,b:0,c:0,d:1,e:-330,f:-140})})}, resultKey:'a'
+        }]]) };
     const drag = createDiceDrag(scene,
         { onTap: id => taps.push(id) });
     const event = (x,y) => ({ clientX:x,clientY:y,pointerId:1,button:0,isPrimary:true,preventDefault(){},

@@ -7,7 +7,8 @@
 .DiceResultMotion { position: absolute; inset: 0; animation: dice-float 3s ease-in-out .7s infinite; }
 .DiceDraggable { touch-action: none; user-select: none; -webkit-user-select: none; }
 .DiceDraggable .DiceResult { pointer-events: auto; cursor: grab; }
-.DiceSpecialFrame { display: none; position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.DiceSpecialFrame { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.DiceSpecialFrame path { display: none; }
 .DiceSearchSummary { display: flex; align-items: center; gap: 8px; flex-shrink: 0; min-height: 40px; padding: 4px 10px; font-size: 13px; }
 .DiceSearchMessage .DiceConditionIcon { vertical-align: middle; margin-inline: 4px; }
 .DiceConditionIcon { width: 32px; height: 32px; flex-shrink: 0; }

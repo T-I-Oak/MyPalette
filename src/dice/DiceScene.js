@@ -101,6 +101,7 @@ export class DiceScene {
         const frame = document.createElementNS('http://www.w3.org/2000/svg','svg'); frame.classList.add('DiceSpecialFrame', 'texture-highlight-frame');
         const framePath = document.createElementNS('http://www.w3.org/2000/svg','path'); frame.append(framePath);
         frame.setAttribute('aria-hidden','true');
+        frame.setAttribute('viewBox','0 0 100 100');
         const image = document.createElement('img'); image.className = 'texture-artwork';
         image.draggable = false;
         const motion = document.createElement('div'); motion.className = 'DiceResultMotion';
@@ -203,7 +204,6 @@ export class DiceScene {
                 if(special){
                     const layout=specialFrameLayout(top,Math.max(80,Math.min(288,unit*4.5)),{width:this.width,height:this.height});
                     size=layout.size; x=layout.left+size/2; y=layout.top;
-                    visual.frame.setAttribute('viewBox','0 0 100 100');
                     visual.framePath.setAttribute('d',layout.path);
                 }else{
                     size=2*Math.max(32,Math.min(144,unit*2));

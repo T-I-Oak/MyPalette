@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const {version} = require('../../package.json');
 const {diceEffectSelectionFixture} = require('../lib/diceEffectSelectionFixture.cjs');
+const {dicePointerTarget} = require('../lib/dicePointerTarget.cjs');
 const base = process.argv[2] || 'http://127.0.0.1:3000/MyPalette/';
 const output = 'tmp_dice_effect_selection';
 fs.mkdirSync(output,{recursive:true});
@@ -30,7 +31,8 @@ fs.mkdirSync(output,{recursive:true});
                 await page.waitForFunction(()=>!reviewPresentation.cards.busy);
             }
             async function paletteTap(id) {
-                await page.locator(`.DiceResult[data-die-id="${id}"]`).click();
+                const point=await dicePointerTarget(page,'reviewScene',null,id);assert(point,`visible icon ${id}`);
+                await page.mouse.click(point.x,point.y);
             }
             async function listTap(id) {
                 await page.locator(`.DiceListRow[data-die-id="${id}"] .DiceListVisual`).click();

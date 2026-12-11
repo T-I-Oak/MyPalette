@@ -1,4 +1,5 @@
 const { installDayStartGate, waitDayStart, releaseDayStart } = require('../lib/dayStartGate.cjs');
+const { dicePointerTarget } = require('../lib/dicePointerTarget.cjs');
 const { chromium } = require(process.env.MYPALETTE_PLAYWRIGHT_MODULE || 'playwright');
 const assert = require('node:assert/strict');
 const base = process.argv[2] || 'http://127.0.0.1:3000/MyPalette/';
@@ -48,10 +49,7 @@ const base = process.argv[2] || 'http://127.0.0.1:3000/MyPalette/';
     const s=window.dragScene;return s.height-s.project({x:0,y:0,z:FIELD_DEPTH/2}).y;
    });assert(Math.abs(bottomGap-8)<.01,`palette bottom gap: ${bottomGap}`);
    // Use the foremost result so an overlapping result cannot intercept the pointer.
-   const icon=await page.evaluate(()=>{
-    const nodes=[...document.querySelectorAll('.PaletteViewport .DiceResult:not([hidden])')].sort((a,b)=>Number(b.style.zIndex)-Number(a.style.zIndex));
-    const node=nodes[0],r=node.getBoundingClientRect();return {id:node.dataset.dieId,x:r.left+r.width/2,y:r.top+r.height/2};
-   });
+   const icon=await dicePointerTarget(page,'dragScene');assert(icon);
    const before=await position(icon.id);
    const face=await page.evaluate(id=>window.dragScene.group.get(id).current,icon.id);
    await page.mouse.move(icon.x,icon.y);await page.mouse.down();
@@ -60,18 +58,18 @@ const base = process.argv[2] || 'http://127.0.0.1:3000/MyPalette/';
    const after=await position(icon.id);assert(Math.hypot(after.x-before.x,after.z-before.z)>.05);
    assert.equal(await page.evaluate(id=>window.dragScene.group.get(id).current,icon.id),face);
   }
-  const touch=await page.evaluate(async()=>{
+  const touchPoint=await dicePointerTarget(page,'dragScene');assert(touchPoint);
+  const touch=await page.evaluate(async point=>{
    const scene=window.dragScene;
-   const nodes=[...document.querySelectorAll('.PaletteViewport .DiceResult:not([hidden])')].sort((a,b)=>Number(b.style.zIndex)-Number(a.style.zIndex));
-   const node=nodes[0],die=scene.group.get(node.dataset.dieId),r=node.getBoundingClientRect(),canvas=scene.renderer.domElement.getBoundingClientRect();
+   const die=scene.group.get(point.id),canvas=scene.renderer.domElement.getBoundingClientRect();
    const {dragPosition}=await import('/MyPalette/src/dice/dragPosition.js');
    for(const [dx,dz] of [[2,0],[-2,0],[0,2],[0,-2],[2,2],[-2,-2]]) {
     const target=dragPosition(scene.group,die,{x:die.body.position.x+dx,y:die.body.position.y,z:die.body.position.z+dz});
     if(Math.hypot(target.x-die.body.position.x,target.z-die.body.position.z)<.1)continue;
     const a=scene.project(die.body.position),b=scene.project(target);
-    return {id:die.id,x:r.left+r.width/2,y:r.top+r.height/2,dx:(b.x-a.x)*canvas.width/scene.width,dy:(b.y-a.y)*canvas.height/scene.height};
+    return {...point,dx:(b.x-a.x)*canvas.width/scene.width,dy:(b.y-a.y)*canvas.height/scene.height};
    }
-  });
+  },touchPoint);
   assert(touch);
   const cdp=await page.context().newCDPSession(page);
   await cdp.send('Emulation.setTouchEmulationEnabled',{enabled:true});
