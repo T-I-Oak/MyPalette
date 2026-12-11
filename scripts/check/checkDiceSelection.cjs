@@ -1,4 +1,5 @@
 const { installDayStartGate, waitDayStart, releaseDayStart } = require('../lib/dayStartGate.cjs');
+const { dicePointerTarget } = require('../lib/dicePointerTarget.cjs');
 const {chromium}=require(process.env.MYPALETTE_PLAYWRIGHT_MODULE||'playwright');
 const fs=require('node:fs'),assert=require('node:assert/strict');
 const settings=JSON.parse(fs.readFileSync('public/data/cards.json','utf8'));
@@ -32,10 +33,7 @@ const base=process.argv[2]||'http://127.0.0.1:3000/MyPalette/';
  });
  await releaseDayStart(page);
  await page.waitForFunction(()=>{const b=document.querySelector('[data-game-end-day]');return b&&b.textContent==='今日の仕事を終える'&&!b.disabled;},null,{timeout:60000});
- const icon=async()=>page.evaluate(()=>{
-  const nodes=[...document.querySelectorAll('.PaletteViewport .DiceResult:not([hidden])')].sort((a,b)=>Number(b.style.zIndex)-Number(a.style.zIndex));
-  const node=nodes[0],r=node.getBoundingClientRect();return{id:node.dataset.dieId,x:r.left+r.width/2,y:r.top+r.height/2};
- });
+ const icon=()=>dicePointerTarget(page,'selectionScene');
  let target=await icon();
  await page.evaluate(id=>{
   const game=window.selectionCheck.session.game,die=game.state.dice.find(d=>d.id===id),face=die.faces[die.current];
@@ -48,16 +46,7 @@ const base=process.argv[2]||'http://127.0.0.1:3000/MyPalette/';
   label:window.selectionScene.visuals.get(id).label.classList.contains('state-selected')}),id);
  target=await icon();await page.mouse.click(target.x,target.y);await page.waitForTimeout(30);
  assert.deepEqual(await selected(target.id),{selected:true,outline:true,label:true});assert(await achieve.isEnabled());
- const extra=await page.evaluate(id=>{
-  for(const node of document.querySelectorAll('.PaletteViewport .DiceResult:not([hidden])')){
-   if(node.dataset.dieId===id)continue;
-   const r=node.getBoundingClientRect();
-   for(const u of [.25,.5,.75])for(const v of [.25,.5,.75]){
-    const x=r.left+r.width*u,y=r.top+r.height*v;
-    if(document.elementFromPoint(x,y)?.closest('.DiceResult')===node)return{id:node.dataset.dieId,x,y};
-   }
-  }
- },target.id);assert(extra);
+ const extra=await dicePointerTarget(page,'selectionScene',target.id);assert(extra);
  await page.mouse.click(extra.x,extra.y);assert(await achieve.isDisabled());
  await page.mouse.click(extra.x,extra.y);assert(await achieve.isEnabled());
  await page.mouse.click(target.x,target.y);await page.waitForTimeout(30);assert.equal((await selected(target.id)).selected,false);assert(await achieve.isDisabled());

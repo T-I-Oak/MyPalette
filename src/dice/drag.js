@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { dragPosition } from './dragPosition.js';
+import { pickResult } from './resultHitTesting.js';
 
 function pointerRay(clientX, clientY, canvas, camera) {
     const rect = canvas.getBoundingClientRect();
@@ -20,8 +21,8 @@ export function createDiceDrag(scene, { onTap = () => {} } = {}) {
     let active = null;
     container.classList.add('DiceDraggable');
     function pick(event) {
-        const result = event.target.closest?.('.DiceResult');
-        if (result && group.items.has(result.dataset.dieId)) return group.get(result.dataset.dieId);
+        const resultId = pickResult(visuals, scene.graphics, event.clientX, event.clientY);
+        if (resultId && group.items.has(resultId)) return group.get(resultId);
         const ray = pointerRay(event.clientX, event.clientY, canvas, camera);
         if (!ray) return null;
         const entries = [...visuals.entries()];

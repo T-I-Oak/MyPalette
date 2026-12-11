@@ -1,6 +1,7 @@
 import { MATERIALS } from '../effectCatalog.js';
 import { INKS, specialIconCanvas } from './icons.js';
 import { colorizeGrayscale } from './colorizeGrayscale.js';
+import { containsResultPixel } from './resultHitTesting.js';
 
 function loadImage(url) {
     return new Promise((resolve, reject) => {
@@ -17,7 +18,7 @@ export async function loadResultGraphics() {
     return {
         get(face) {
             const key = JSON.stringify(face);
-            if (cache.has(key)) return cache.get(key);
+            if (cache.has(key)) return cache.get(key).url;
             let canvas;
             if (face.special) canvas = specialIconCanvas(face.special);
             else {
@@ -30,7 +31,12 @@ export async function loadResultGraphics() {
                 ctx.putImageData(pixels, 0, 0);
                 ctx.drawImage(fixed, 0, 0, canvas.width, canvas.height);
             }
-            const url = canvas.toDataURL(); cache.set(key, url); return url;
+            const url = canvas.toDataURL();
+            const pixels = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height);
+            cache.set(key, { url, pixels }); return url;
+        },
+        contains(key, x, y) {
+            return containsResultPixel(cache.get(key).pixels, x, y);
         },
         dispose() { cache.clear(); }
     };

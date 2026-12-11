@@ -1,4 +1,4 @@
-.state-special .DiceSpecialFrame { display: block; }
+.state-special .DiceSpecialFrame path { display: block; }
 .DiceResult.state-returning, .state-returning .DiceResultMotion { animation: none; }
 .DiceDraggable.state-dragging, .DiceDraggable.state-dragging .DiceResult { cursor: grabbing; }
 .DiceAnchor.state-selected .DiceResultMotion {
