@@ -12,7 +12,7 @@ export function createSettings(host) {
     bindAttribute(button, 'aria-label', () => gameText('settings'));
     button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="m9 2-.7 3-2 .9-2.7-.9-2 3.5L3.8 11v2l-2.2 2.5 2 3.5 2.7-.9 2 .9.7 3h4l.7-3 2-.9 2.7.9 2-3.5L19.2 13v-2l2.2-2.5-2-3.5-2.7.9-2-.9-.7-3Z"/><circle cx="11" cy="12" r="3.3"/></svg>';
     const dialog = document.createElement('dialog');
-    dialog.className = 'SettingsDialog texture-paper';
+    dialog.className = 'SettingsDialog texture-paper texture-scrim-backdrop';
     dialog.setAttribute('aria-labelledby', 'settings-heading');
     const heading = document.createElement('h2'); heading.id = 'settings-heading';
     bindText(heading, () => gameText('settings'));

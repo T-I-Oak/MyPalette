@@ -1,0 +1,50 @@
+.GalleryScreen {
+    position: absolute; inset: 0; display: grid;
+    grid-template-rows: auto minmax(0, 1fr) 22px auto;
+    padding: max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+    gap: 12px; overflow: hidden; isolation: isolate;
+}
+.GalleryTitle {
+    margin: 0; justify-self: center; padding: 5px 24px; text-align: center; font-size: 24px;
+    color: var(--ui-text); background: var(--ui-message-surface); border: 1px solid var(--ui-control-border);
+    border-radius: 4px; box-shadow: 0 2px 8px #0006;
+}
+.GalleryViewport { min-height: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; touch-action: none; }
+.GalleryViewport::-webkit-scrollbar { display: none; }
+.GalleryContent {
+    --gallery-rows: 2; display: grid; grid-auto-flow: column;
+    grid-template-rows: repeat(var(--gallery-rows), minmax(0, 1fr));
+    grid-auto-columns: max-content; width: max-content; min-width: 100%; height: 100%; gap: 20px 36px;
+    position: relative; box-sizing: border-box; padding: var(--gallery-ceiling-height, 12px) 16px var(--gallery-floor-height, 10px);
+}
+.GalleryRoom { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: -1; }
+.GalleryRoomTrack { height: 100%; width: max-content; display: flex; }
+.GalleryRoomTile { height: 100%; width: var(--gallery-tile-width); flex: none; }
+.GalleryRoomTile:nth-child(even) { transform: scaleX(-1); }
+.GalleryCard { min-height: 0; aspect-ratio: 1.1; position: relative; container-type: inline-size; --frame-outer: var(--ui-frame-a-outer); --frame-inner: var(--ui-frame-a-inner); }
+.GalleryCard[data-grade="B"] { --frame-outer: var(--ui-frame-b-outer); --frame-inner: var(--ui-frame-b-inner); }
+.GalleryCard[data-grade="C"] { --frame-outer: var(--ui-frame-c-outer); --frame-inner: var(--ui-frame-c-inner); }
+.GalleryExhibit { box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 2cqw; height: 100%; width: 100%; padding: 1cqw; border: 0; background: transparent; color: inherit; }
+.GalleryFrame { --frame-band: 1.5cqw; position: relative; flex: none; box-sizing: border-box; width: 100%; padding: calc(var(--frame-band) + 1cqw); }
+.GalleryFrame .PaintingArtwork { width: 100%; aspect-ratio: 3 / 2; margin: 0; box-sizing: border-box; }
+.GalleryCard .PaintingCertificate { position: relative; flex: none; box-sizing: border-box; width: 60cqw; gap: 1cqw; padding: 1cqw 2cqw; border-width: .25cqw; border-radius: 1cqw; }
+.GalleryCompletionRibbon { position: absolute; left: -10cqw; top: -3cqw; width: 18cqw; height: auto; pointer-events: none; }
+.GalleryCard .PaintingCertificateNumber { font-size: 2.5cqw; letter-spacing: .15em; }
+.GalleryCard .PaintingCertificateTitle { font-size: 3.5cqw; }
+.GalleryCard .PaintingAtelierSignature { font-size: 3.5cqw; border-top-width: .25cqw; padding: 1cqw 2cqw 0; }
+.GalleryFooter, .GalleryZoomControls { display: flex; justify-content: flex-end; gap: 12px; }
+.GalleryScrollControls { display: flex; min-width: 0; height: 22px; align-items: center; }
+.GalleryScrollControls .GalleryScroll { flex: 1; width: auto; height: 18px; margin: 2px 4px; border-radius: 3px; }
+.GalleryScrollControls .GalleryThumb { top: 2px; bottom: 2px; right: auto; border-radius: 2px; }
+.GalleryScrollControls .GalleryThumb::after { left: 50%; top: 3px; bottom: 3px; right: auto; width: 6px; height: auto; transform: translateX(-50%); border-block: 0; border-inline: 1px solid; }
+.GalleryScrollControls .GalleryScrollArrow { flex: 0 0 25px; height: 22px; }
+.GalleryZoom { position: absolute; inset: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 16px; padding: 24px; }
+.GalleryZoomViewport { min-width: 0; min-height: 0; display: grid; place-items: center; container-type: size; }
+.GalleryZoomViewport .GalleryZoomFrame { width: min(90cqw, calc(90cqh * 1.1)); aspect-ratio: 1.1; }
+.GalleryZoomFrame .GalleryZoomArtwork { width: 100%; aspect-ratio: 3 / 2; margin: 0; box-sizing: border-box; }
+@media (max-height: 420px) {
+    .GalleryScreen { gap: 6px; padding-block: max(6px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-bottom)); }
+    .GalleryTitle { font-size: 18px; padding: 2px 18px; }
+    .GalleryContent { gap: 8px 24px; }
+    .GalleryZoom { padding: 12px; gap: 8px; }
+}

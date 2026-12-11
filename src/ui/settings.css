@@ -39,7 +39,6 @@
     scrollbar-width: thin;
     scrollbar-color: var(--ui-primary) var(--ui-message-surface);
 }
-.SettingsDialog::backdrop { background: var(--ui-scrim); }
 .SettingsDialog h2 { margin: 0 0 16px; font-size: 22px; }
 .SettingsLanguages { border: 0; margin: 0 0 20px; padding: 0; display: flex; gap: 10px; flex-wrap: wrap; }
 .SettingsLanguages legend { margin-bottom: 10px; }
