@@ -29,6 +29,8 @@ fs.mkdirSync(directory, { recursive: true });
             for (const die of state.dice) { die.used = false; die.faces[die.current] = { color: 'red', material: 'brush' }; }
         });
         await page.locator('[data-game-end-day]').click();
+        const confirmation = page.getByRole('button', { name: '仕事を終える', exact: true });
+        if (await confirmation.count()) await confirmation.click();
         await page.waitForFunction(() => document.querySelector('.ResultJournal')?.inert === false, null, { timeout: 30000 });
         assert.deepEqual(await page.evaluate(async () => {
             const { loadGalleryRecords } = await import('./src/game/galleryRecords.js');
@@ -43,7 +45,7 @@ fs.mkdirSync(directory, { recursive: true });
         await page.evaluate(async () => {
             const { saveGalleryResult } = await import('./src/game/galleryRecords.js');
             const settings = await (await fetch('./data/cards.json')).json();
-            saveGalleryResult({ journal: { requests: settings.cards.map((card, index) => ({ card: { id: card.id, step: index % 4 } })), progress: [] } });
+            saveGalleryResult({ fame: 10, day: 3, shipped: [], journal: { requests: settings.cards.map((card, index) => ({ card: { id: card.id, step: index % 4 } })), progress: [] } });
         });
         await page.reload();
         await page.getByRole('button', { name: 'ギャラリー', exact: true }).click();

@@ -1,0 +1,48 @@
+.RecordsScreen { position: absolute; inset: 0; box-sizing: border-box; padding: max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); display: grid; grid-template-rows: auto auto auto minmax(0, auto) auto; align-content: start; gap: 10px; }
+.RecordsScreen > :not(.GalleryZoom):not(.GameCardDetail) { box-sizing: border-box; width: 100%; max-width: 960px; justify-self: center; }
+.RecordsTitle { margin: 0; text-align: center; font-size: 24px; }
+.RecordsKinds, .RecordsMetrics { display: flex; justify-content: center; gap: 8px; }
+.RecordsKinds .Button, .RecordsMetrics .Button { font-size: 16px; }
+.RecordsList { position: relative; min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); border: 1px solid; border-radius: 4px; }
+.RecordsViewport { min-height: 0; margin-right: 22px; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; touch-action: pan-y; }
+.RecordsViewport::-webkit-scrollbar { display: none; }
+.RecordsList > .ScrollBar { position: absolute; right: 3px; top: 35px; bottom: 4px; width: 16px; }
+.RecordsRow { display: grid; grid-template-columns: 34px minmax(132px, 1.5fr) repeat(3, minmax(72px, 1fr)) minmax(170px, 2fr); align-items: center; gap: 8px; padding: 10px; min-height: 56px; box-sizing: border-box; }
+.RecordsHeadings { min-height: 32px; padding-block: 5px; padding-right: 32px; font-size: 12px; border-radius: 3px 3px 0 0; }
+.RecordsHeadings > *, .RecordsRow > * { text-align: center; }
+.RecordDate { font-size: 13px; font-variant-numeric: tabular-nums; }
+.RecordMetricLabel { display: none; }
+.RecordNumber { font-size: 17px; }
+.RecordValue.state-selected .RecordNumber { font-size: 24px; }
+.RecordPaintings { display: flex; justify-content: center; gap: 9px; padding-bottom: 4px; }
+.RecordPainting { width: calc((100% - 18px) / 3); max-width: 60px; aspect-ratio: auto; flex: none; position: relative; padding: 0; border: 0; background: transparent; cursor: pointer; }
+.RecordsEmpty { padding: 24px; text-align: center; }
+.RecordsFooter { display: flex; justify-content: flex-end; }
+@media (max-width: 700px) {
+    .RecordsScreen { gap: 7px; padding-inline: 12px; }
+    .RecordsHeadings { display: none; }
+    .RecordsList > .ScrollBar { top: 4px; }
+    .RecordsRow { grid-template-columns: 24px repeat(3, minmax(0, 1fr)); gap: 4px 7px; padding: 8px; }
+    .RecordRank { grid-column: 1; grid-row: 1 / 4; }
+    .RecordDate { grid-column: 2 / 5; font-size: 12px; }
+    .RecordMetricLabel { display: block; font-size: 10px; }
+    .RecordNumber { font-size: 16px; }
+    .RecordValue.state-selected .RecordNumber { font-size: 21px; }
+    .RecordPaintings { grid-column: 2 / 5; gap: 8px; }
+    .RecordPainting { width: 48px; }
+    .RecordsMetrics .Button { font-size: 12px; padding: 5px 8px; }
+    .RecordsKinds .Button { font-size: 14px; padding: 5px 9px; }
+}
+@media (min-width: 600px) and (max-width: 700px) and (max-height: 420px) {
+    .RecordsRow { grid-template-columns: 24px 118px repeat(3, minmax(45px, 1fr)) 110px; min-height: 48px; }
+    .RecordRank, .RecordDate, .RecordPaintings { grid-column: auto; grid-row: auto; }
+    .RecordDate { display: block; font-size: 11px; }
+    .RecordMetricLabel { font-size: 9px; }
+    .RecordPainting { width: 30px; }
+    .RecordPaintings { gap: 6px; }
+}
+@media (max-height: 420px) {
+    .RecordsScreen { gap: 4px; padding-block: 6px; }
+    .RecordsTitle { font-size: 18px; }
+    .RecordsKinds .Button, .RecordsMetrics .Button, .RecordsFooter .Button { padding-block: 3px; }
+}

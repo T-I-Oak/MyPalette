@@ -1,0 +1,55 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { emptyRecords, recordResult, rankedResults, achievementRates, formatRate } from '../../../src/game/personalRecords.js';
+
+const result = (cards, fame = 1, day = 1, shipped = 0) => ({ fame, day, shipped: Array(shipped).fill({}),
+    journal: { requests: cards.map(([id, step]) => ({ card: { id, step } })), progress: [] } });
+
+test('再入手・後退・再達成は最高ステップ一つだけを加算し、代表作品を今回加算後に選ぶ', () => {
+    const input = result([['A01', 0], ['A01', 1], ['B01', 2], ['C01', 0], ['A02', 0]]);
+    input.journal.progress = [{ card: { id: 'A01', step: 3 } }, { card: { id: 'B01', step: 1 } }];
+    const next = recordResult(emptyRecords(), input, 100);
+    assert.equal(next.totalGames, 1);
+    assert.deepEqual(next.counts.A01, [0, 0, 0, 1]);
+    assert.deepEqual(next.counts.B01, [0, 0, 1, 0]);
+    assert.deepEqual(next.results[0].paintings, [{ id: 'A01', step: 3 }, { id: 'B01', step: 2 }, { id: 'C01', step: 0 }]);
+    assert.deepEqual(next.cards, { A01: 3, B01: 2, C01: 0, A02: 0 });
+});
+
+test('同ステップの代表作品は未丸め累積到達率とIDで選び、過去の選定を固定する', () => {
+    const previous = emptyRecords(); previous.totalGames = 2000;
+    previous.counts = { A01: [0, 0, 0, 1000], B01: [0, 0, 0, 1001], C01: [0, 0, 0, 1000] };
+    const next = recordResult(previous, result([['A01', 3], ['B01', 3], ['C01', 3]]), 100);
+    assert.deepEqual(next.results[0].paintings.map(p => p.id), ['C01', 'A01', 'B01']);
+    const fixed = structuredClone(next.results[0]);
+    const again = recordResult(next, result([['B01', 3]]), 101);
+    assert.deepEqual(again.results.find(r => r.order === 2001), fixed);
+    assert.equal(previous.totalGames, 2000);
+});
+
+test('3観点の上位の和集合のみ保存し、圏外でも累計を保持する', () => {
+    let records = emptyRecords();
+    for (let i = 0; i < 45; i++) records = recordResult(records, result([['A01', 0]], i, 45 - i, i % 15), i);
+    assert.ok(records.results.length <= 30);
+    for (const metric of ['fame', 'day', 'shipped']) assert.equal(rankedResults(records, metric).length, 10);
+    assert.equal(new Set(records.results.map(r => r.order)).size, records.results.length);
+    records = recordResult(records, result([['A01', 0]], -1, 0, 0), 99);
+    assert.equal(records.results.some(r => r.order === 46), false);
+    assert.equal(records.totalGames, 46);
+    assert.deepEqual(records.counts.A01, [46, 0, 0, 0]);
+});
+
+test('同値は終了日時、さらに記録順で新しい結果を先にする', () => {
+    let records = recordResult(emptyRecords(), result([]), 100);
+    records = recordResult(records, result([]), 101);
+    records = recordResult(records, result([]), 101);
+    assert.deepEqual(rankedResults(records, 'fame').map(r => r.order), [3, 2, 1]);
+    assert.deepEqual(rankedResults(emptyRecords(), 'fame'), []);
+});
+
+test('依頼獲得率・出荷率・完成率の分子と分母・小数第一位', () => {
+    const records = emptyRecords(); records.totalGames = 18; records.counts.A01 = [3, 2, 1, 1];
+    assert.deepEqual(achievementRates(records, 'A01'), [[7, 18], [1, 18], [1, 7]]);
+    assert.deepEqual(achievementRates(records, 'A01').map(([n, d]) => formatRate(n, d)),
+        ['38.9% (7/18)', '5.6% (1/18)', '14.3% (1/7)']);
+});
