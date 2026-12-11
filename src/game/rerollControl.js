@@ -1,5 +1,4 @@
-import { bindText, bindAttribute } from '../ui/localization.js';
-import { gameText } from './gameMessages.js';
+import { showGameConfirmation } from './confirmation.js';
 import { matchingDice } from './goals.js';
 
 export function needsRerollConfirmation(game) {
@@ -35,34 +34,6 @@ export function mountRerollControl(root, game, blocked, execute) {
         },
         hasAchievable: () => needsRerollConfirmation(game),
         execute,
-        confirm(answer) {
-            const overlay = document.createElement('div'); overlay.className = 'RerollOverlay texture-scrim';
-            const dialog = document.createElement('section');
-            dialog.className = 'RerollConfirmation texture-floating';
-            dialog.setAttribute('role', 'dialog'); dialog.setAttribute('aria-modal', 'true');
-            bindAttribute(dialog, 'aria-label', () => gameText('achievable'));
-            const message = document.createElement('p'); bindText(message, () => gameText('achievable'));
-            const actions = document.createElement('div'); actions.className = 'RerollConfirmationActions';
-            const background = [...root.children];
-            const inert = background.map(node => node.inert);
-            for (const node of background) node.inert = true;
-            const close = () => {
-                document.removeEventListener('keydown', onKey);
-                overlay.remove();
-                background.forEach((node, index) => { node.inert = inert[index]; });
-            };
-            const finish = accepted => { close(); answer(accepted); };
-            for (const [label, accepted] of [['back', false], ['reroll', true]]) {
-                const button = document.createElement('button'); button.type = 'button'; button.tabIndex = -1;
-                button.className = 'Button texture-raised'; bindText(button, () => gameText(label));
-                button.addEventListener('click', () => finish(accepted)); actions.append(button);
-            }
-            function onKey(event) {
-                if (event.key === 'Escape') { event.preventDefault(); finish(false); }
-            }
-            document.addEventListener('keydown', onKey);
-            dialog.append(message, actions); overlay.append(dialog); root.append(overlay);
-            return close;
-        },
+        confirm: answer => showGameConfirmation(root, 'achievable', 'reroll', answer),
     });
 }

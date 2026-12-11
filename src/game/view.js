@@ -3,6 +3,7 @@ import { gameText } from './gameMessages.js';
 import { cardName } from '../cardNames.js';
 import { createGameSession } from './session.js';
 import { mountRerollControl } from './rerollControl.js';
+import { mountEndDayControl } from './endDayControl.js';
 import { createDayStartFlow } from './dayStartFlow.js';
 import { isDiceEffectSelection, canSelectEffectDie, canConfirmDiceEffect } from './diceEffectSelection.js';
 import { matchingDice } from './goals.js';
@@ -53,6 +54,8 @@ export function mountGame(root, settings, presentation, onFinished = null, { onE
         selection: () => [...selected], act });
     const rerollControl = mountRerollControl(root, game, () => disposed || moving,
         id => act(() => game.reroll(id)));
+    const endDayControl = mountEndDayControl(root, game, () => disposed || moving || ending,
+        () => act(() => game.endDay()));
     function searchGoal(event) {
         const icon = event.target.closest?.('[data-goal-condition]');
         if (!icon || ending) return;
@@ -229,7 +232,7 @@ export function mountGame(root, settings, presentation, onFinished = null, { onE
         }
         if (['play', 'awaitingStart', 'start', 'end', 'betweenDays'].includes(s.phase)) {
             const endDay = gameButton(gameText('endDay'),
-                () => act(() => game.endDay()), !canPlay);
+                () => endDayControl.request(), !canPlay);
             bindText(endDay, () => gameText('endDay'));
             endDay.dataset.gameEndDay = '';
             endDay.classList.toggle('state-attention', endDayAttention(game, moving));
@@ -282,6 +285,7 @@ export function mountGame(root, settings, presentation, onFinished = null, { onE
         disposed = true;
         inspection?.close();
         rerollControl.dispose();
+        endDayControl.dispose();
         dayStart.dispose();
         notices.dispose();
         root.removeEventListener('click', searchGoal, true);
