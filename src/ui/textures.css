@@ -1,4 +1,8 @@
 .texture-paper { background: var(--ui-surface); border-color: var(--ui-border); }
+.texture-records { color: var(--ui-text); background: var(--ui-cork-surface) var(--cork-board-image) center / cover; border: 6px solid var(--ui-cork-frame); border-top-color: var(--ui-cork-frame-light); border-left-color: var(--ui-cork-frame-light); }
+.texture-records .RecordsTitle { text-shadow: 0 1px var(--ui-surface); }
+.texture-records .RecordsRow + .RecordsRow { border-top: 1px solid var(--ui-control-border); }
+.GalleryStatistics.texture-paper { color: var(--ui-text); background: var(--ui-message-surface); border-color: var(--ui-control-border); }
 .texture-scrim { background: var(--ui-scrim); }
 .texture-scrim-light { background: var(--ui-scrim-light); }
 .texture-beveled-frame { --frame-surface: linear-gradient(150deg, var(--frame-inner), color-mix(in srgb, var(--frame-inner) 65%, var(--frame-outer)) 49%, var(--frame-inner) 84%); background: var(--frame-surface); }
@@ -59,7 +63,8 @@
 .texture-callout path { fill: var(--ui-surface); stroke: var(--ui-callout-border); }
 .texture-callout { filter: drop-shadow(0 2px 2px var(--ui-callout-shadow)); }
 .texture-floating { background: var(--ui-floating-surface); border-color: var(--ui-floating-border); box-shadow: 0 3px 8px var(--ui-artwork-shadow); }
-.texture-tinted { color: var(--ui-text); background: var(--ui-tinted-surface); border-color: var(--ui-primary); box-shadow: 0 8px 24px var(--ui-easel-shadow); }
+.texture-tinted { color: var(--ui-text); background: var(--ui-tinted-surface); border-color: var(--ui-primary); }
+.texture-modal-shadow { box-shadow: 0 8px 24px var(--ui-easel-shadow); }
 .texture-surface-warm { background: var(--ui-surface-warm); border-color: var(--ui-border); }
 .texture-surface-cool { background: var(--ui-surface-cool); border-color: var(--ui-border); }
 

@@ -1,22 +1,24 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mergeGalleryRecords, loadGalleryRecords, saveGalleryResult } from '../../../src/game/galleryRecords.js';
+import { loadGalleryRecords, saveGalleryResult } from '../../../src/game/galleryRecords.js';
 import { initializeAppVersion } from '../../../src/version.js';
 import { readFileSync } from 'node:fs';
 import { Game } from '../../../src/game/engine.js';
+import { emptyRecords, recordResult } from '../../../src/game/personalRecords.js';
 
-const result = (requests, progress = []) => ({ journal: {
+const result = (requests, progress = []) => ({ fame: 1, day: 1, shipped: [], journal: {
     requests: requests.map(card => ({ card })), progress: progress.map(card => ({ card })),
 } });
 
 test('初期カード・追加入手・返却済みカードを残し、最高ステップを維持する', () => {
-    const previous = { unlocked: true, cards: { A01: 2, B01: 3 } };
-    const next = mergeGalleryRecords(previous, result(
+    const previous = { ...emptyRecords(), unlocked: true, cards: { A01: 2, B01: 3 } };
+    const next = recordResult(previous, result(
         [{ id: 'A01', step: 0 }, { id: 'A02', step: 0 }, { id: 'C01', step: 0 }],
         [{ id: 'A01', step: 1 }, { id: 'C01', step: 2 }],
     ));
-    assert.deepEqual(next, { unlocked: true, cards: { A01: 2, B01: 3, A02: 0, C01: 2 } });
-    assert.deepEqual(previous, { unlocked: true, cards: { A01: 2, B01: 3 } });
+    assert.equal(next.unlocked, true);
+    assert.deepEqual(next.cards, { A01: 2, B01: 3, A02: 0, C01: 2 });
+    assert.deepEqual(previous, { ...emptyRecords(), unlocked: true, cards: { A01: 2, B01: 3 } });
 });
 
 test('初回終了までは未解放、終了の保存後は再取得でき、他の保存キーを保つ', () => {
@@ -27,13 +29,38 @@ test('初回終了までは未解放、終了の保存後は再取得でき、�
         getItem: key => values.get(key) ?? null, setItem: (key, value) => values.set(key, value),
     } });
     try {
-        assert.deepEqual(loadGalleryRecords(), { unlocked: false, cards: {} });
+        assert.deepEqual(loadGalleryRecords(), emptyRecords());
         saveGalleryResult(result([{ id: 'A01', step: 0 }]));
-        assert.deepEqual(loadGalleryRecords(), { unlocked: true, cards: { A01: 0 } });
+        assert.equal(loadGalleryRecords().unlocked, true);
+        assert.deepEqual(loadGalleryRecords().cards, { A01: 0 });
+        assert.equal(loadGalleryRecords().totalGames, 1);
         saveGalleryResult(result([{ id: 'A01', step: 0 }], [{ id: 'A01', step: 3 }]));
         saveGalleryResult(result([{ id: 'A01', step: 0 }]));
         assert.equal(loadGalleryRecords().cards.A01, 3);
         assert.deepEqual(JSON.parse(values.get('MyPalette')).other, { keep: true });
+    } finally {
+        if (original) Object.defineProperty(globalThis, 'localStorage', original);
+        else delete globalThis.localStorage;
+    }
+});
+
+test('旧ギャラリーのテスト用履歴を参照せず、新領域を共通初期化しUI設定を保持する', () => {
+    initializeAppVersion();
+    const original = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+    let raw = JSON.stringify({ gallery: { v: 0, d: { unlocked: true, cards: { A01: 3 } } },
+        'ui.diceList': { v: 0, d: { position: { x: 10, y: 20 }, size: null } } });
+    Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: {
+        getItem: () => raw, setItem: (_key, value) => { raw = value; },
+    } });
+    try {
+        assert.deepEqual(loadGalleryRecords(), emptyRecords());
+        assert.deepEqual(loadGalleryRecords(), emptyRecords(), '閲覧・再読込で加算しない');
+        const current = JSON.parse(raw);
+        assert.equal(current['ui.diceList'].d.position.x, 10);
+        assert.deepEqual(current.playRecords.d, emptyRecords());
+        saveGalleryResult(result([{ id: 'B01', step: 0 }]));
+        assert.deepEqual(loadGalleryRecords().cards, { B01: 0 });
+        assert.equal(loadGalleryRecords().totalGames, 1);
     } finally {
         if (original) Object.defineProperty(globalThis, 'localStorage', original);
         else delete globalThis.localStorage;
@@ -53,7 +80,7 @@ test('実ゲームの初期配布とステップ変更・返却・追加入手�
     for (const die of state.dice) { die.used = false; die.faces[die.current] = { color: 'red', material: 'brush' }; }
     game.endDay();
     assert.equal(state.phase, 'finished');
-    const records = mergeGalleryRecords({ unlocked: false, cards: {} }, game.result());
+    const records = recordResult(emptyRecords(), game.result());
     assert.equal(records.unlocked, true);
     assert.equal(records.cards[card.id], 2);
     assert.equal(records.cards[acquired], 0);

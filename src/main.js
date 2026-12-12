@@ -16,6 +16,7 @@ import { createLayoutPresentation } from './game/layoutPresentation.js';
 import { createResultScreen } from './game/resultScreen.js';
 import { loadGalleryRecords, saveGalleryResult } from './game/galleryRecords.js';
 import { createGalleryScreen } from './game/galleryScreen.js';
+import { createRecordsScreen } from './game/recordsScreen.js';
 import './ui/theme.css';
 import './ui/layout.css';
 import './ui/textures.css';
@@ -45,11 +46,11 @@ const layoutScreen = createLayoutScreen(root, document.querySelector('#panel-tog
 const gameLayout = root.querySelector('.LayoutContent');
 let startupMessage = '';
 const { screen: title, notice, setMenuItems } = createTitleScreen(version);
-const menuActions = { start, gallery: openGallery };
-let menuItems = [], startButton, galleryScreen;
+const menuActions = { start, gallery: openGallery, records: openRecords };
+let menuItems = [], startButton, galleryScreen, recordsScreen;
 function refreshMenu() {
     const records = loadGalleryRecords();
-    menuItems = setMenuItems(titleMenuEntries.filter(entry => entry.unlocked || entry.id === 'gallery' && records.unlocked)
+    menuItems = setMenuItems(titleMenuEntries.filter(entry => entry.unlocked || ['records', 'gallery'].includes(entry.id) && records.unlocked)
         .map(entry => ({ ...entry, onSelect: menuActions[entry.id] })));
     startButton = menuItems[0].button;
 }
@@ -63,11 +64,16 @@ function setPreparing(preparing) {
 root.append(title);
 let activeGame, activePresentation, resultScreen;
 function disposeGame() {
+    recordsScreen?.dispose(); recordsScreen = null;
     galleryScreen?.dispose(); galleryScreen = null;
     settingsUI.attachTo(null);
     resultScreen?.dispose(); resultScreen = null;
     activeGame?.dispose(); activeGame = null;
     activePresentation?.dispose(); activePresentation = null;
+}
+
+function openRecords() {
+    return openCollection('records');
 }
 
 function showTitle() {
@@ -80,7 +86,9 @@ function showTitle() {
     setPreparing(false);
 }
 
-async function openGallery() {
+function openGallery() { return openCollection('gallery'); }
+
+async function openCollection(kind) {
     if (startButton.disabled) return;
     setPreparing(true);
     let settings;
@@ -90,12 +98,14 @@ async function openGallery() {
         if (issues.length) throw new Error(issues.join('\n'));
     } catch {
         if (applicationDisposed) return;
-        startupMessage = 'galleryFailed'; notice.textContent = gameText(startupMessage);
+        startupMessage = `${kind}Failed`; notice.textContent = gameText(startupMessage);
         setPreparing(false); return;
     }
     if (applicationDisposed) return;
     title.hidden = true;
-    galleryScreen = createGalleryScreen(root, loadGalleryRecords(), Object.fromEntries(settings.cards.map(card => [card.id, card])), showTitle);
+    const records = loadGalleryRecords(), definitions = Object.fromEntries(settings.cards.map(card => [card.id, card]));
+    if (kind === 'records') recordsScreen = createRecordsScreen(root, records, definitions, showTitle);
+    else galleryScreen = createGalleryScreen(root, records, definitions, showTitle);
 }
 
 async function start() {

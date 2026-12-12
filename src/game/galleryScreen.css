@@ -42,6 +42,11 @@
 .GalleryZoomViewport { min-width: 0; min-height: 0; display: grid; place-items: center; container-type: size; }
 .GalleryZoomViewport .GalleryZoomFrame { width: min(90cqw, calc(90cqh * 1.1)); aspect-ratio: 1.1; }
 .GalleryZoomFrame .GalleryZoomArtwork { width: 100%; aspect-ratio: 3 / 2; margin: 0; box-sizing: border-box; }
+.GalleryZoomPlaques { display: flex; align-items: stretch; justify-content: center; gap: 4cqw; width: 100%; }
+.GalleryZoomPlaques .PaintingCertificate { width: 40cqw; }
+.GalleryStatistics { box-sizing: border-box; width: 54cqw; border: .25cqw solid; border-radius: 1cqw; padding: 1cqw; display: flex; flex-direction: column; justify-content: space-around; }
+.GalleryStatistic { display: flex; justify-content: space-between; gap: 1cqw; font-size: 3.2cqw; white-space: nowrap; }
+.GalleryStatisticValue { font-variant-numeric: tabular-nums; }
 @media (max-height: 420px) {
     .GalleryScreen { gap: 6px; padding-block: max(6px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-bottom)); }
     .GalleryTitle { font-size: 18px; padding: 2px 18px; }

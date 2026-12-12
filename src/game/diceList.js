@@ -26,7 +26,7 @@ export function createDiceList(host, toggleDie, onVisibilityChange = () => {}) {
     const state = new DiceListState(), acquisition = new DiceAcquisitionState(), rows = new Map();
     let acquireCandidate, canAcquire = false, renderedRequest = null;
     const panel = document.createElement('section');
-    panel.className = 'DiceList texture-tinted'; panel.hidden = true;
+    panel.className = 'DiceList texture-tinted texture-modal-shadow'; panel.hidden = true;
     panel.setAttribute('role','dialog'); bindAttribute(panel, 'aria-label', () => gameText('diceList'));
     const heading = document.createElement('header'); heading.className = 'DiceListHeading texture-label-inverse';
     const title = document.createElement('span'); bindText(title, () => gameText('diceList'));
