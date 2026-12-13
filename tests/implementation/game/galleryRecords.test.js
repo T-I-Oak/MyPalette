@@ -7,7 +7,7 @@ import { Game } from '../../../src/game/engine.js';
 import { emptyRecords, recordResult } from '../../../src/game/personalRecords.js';
 
 const result = (requests, progress = []) => ({ fame: 1, day: 1, shipped: [], journal: {
-    requests: requests.map(card => ({ card })), progress: progress.map(card => ({ card })),
+    requests: requests.map(card => ({ card })), progress: progress.map(card => ({ card, fromStep: 0 })), declines: [], credit: null,
 } });
 
 test('初期カード・追加入手・返却済みカードを残し、最高ステップを維持する', () => {

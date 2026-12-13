@@ -17,15 +17,18 @@ document.querySelector('#result-prepare').onclick=async()=>{
     }
     if(document.querySelector('.ResultScreen')) {message.textContent='終了してからゲームを開始してください。';return;}
     const {createRunJournal}=await import('./src/game/runJournal.js');
+    const {emptyRecords,recordResultDetails}=await import('./src/game/personalRecords.js');
     const game=activeGame.session.game,count=Number(document.querySelector('#result-count').value);
     const records=createRunJournal(),cards=Object.keys(game.definitions).slice(0,count);
     for(const card of game.state.hand) records.request(1,{...card,step:0});
-    cards.forEach((id,i)=>{records.request(1+i%4,{id,step:0});records.progress(2+i%4,{id,step:3});});
-    records.progress(2,{id:Object.keys(game.definitions)[44],step:2});
+    cards.forEach((id,i)=>{records.request(1+i%4,{id,step:0});records.progress(2+i%4,{id,step:3},0);});
+    records.progress(2,{id:Object.keys(game.definitions)[44],step:2},0);
     if(count) records.credit(5,3+count);
     review.open=false;
     resultScreen.begin();
-    const showing=resultScreen.show({day:7,fame:count*7,shipped:cards.map(id=>({id,step:3})),journal:records.snapshot(),definitions:game.definitions});
+    const result={day:7,fame:count*7,shipped:cards.map(id=>({id,step:3})),journal:records.snapshot(),definitions:game.definitions};
+    result.representativePaintings=recordResultDetails(emptyRecords(),result).entry.paintings;
+    const showing=resultScreen.show(result);
     if(document.querySelector('#result-images').value==='failed') {
         const image=document.querySelector('.JournalPainting, .JournalThumbnail img');
         image.src='./assets/paintings/__review_missing_image__.png';

@@ -4,7 +4,7 @@
 
 - 計画: `phase_feature_v0.75-journal-history_plan.md`
 - ブランチ: `feature/v0.75-journal-history`
-- 確認バージョン: 0.75.0
+- 確認バージョン: 初回実装0.75.0、レビューR1対応0.75.1
 - 検証日: 2026-12-12（Asia/Tokyo）
 
 ## 実装結果
@@ -91,3 +91,40 @@ PNGコピーは捕捉スタブで、実際のクリップボード書き込み�
 - 「○○を下絵まで進めた。」→「○○の下絵を描いた。」
 
 計画書・実装仕様・ブラウザー検証の期待文言も指定に合わせた。英語文言は維持する。対象テスト（translations / runJournal）7件、本番ビルド、`git diff --check`が成功した。
+
+## レビューR1対応（0.75.1）
+
+### 変更
+
+- `runJournal.js`の`progress(day, card, fromStep)`から`fromStep = 0`を除去した。通常達成・変更効果・確認ページ・テストは変更前のステップを明示する。
+- `journalDays()`は必須の`declines`配列を直接参照する。辞退なしは生成元が空配列を持つ。
+- `createResultJournal()`は必須の`representativePaintings`配列を直接参照する。正式入口の確定済み選定は維持し、各確認ページ・準備／共有／設定等の合成結果にも明示した。
+- 関連確認で見つかった日誌の詳細生成の`Number.isFinite(selectedStep) ? selectedStep : card.step`も除去し、サムネイルから渡された値をそのまま使用する。サムネイルには既に選択ステップを設定している。
+- 内部データの補完を除去する対応であり、省略検知のための例外・ガード・移行処理は追加していない。文言の方向判定式と代表作品選定式は維持する。
+- 初期信用3・最高信用未記録のnull・未取得作品のカウンター初期化など、仕様上の初期状態は維持する。
+- `package.json`と`package-lock.json`を0.75.1へ更新。必須データの契約を実装仕様22へ記載した。
+- 修正対象の確認ページを再生成した。開発サーバーへ挿入する検証コードの動的importは、挿入先の`src/main.js`基準で解決する。
+- 既存のオーナー受け入れを維持する。表示・文言を新しく変更していないため、再受け入れは依頼しない。
+
+### 対象検証
+
+2026-12-13、分離Edge 158.0.4370.61、一時コンテキストで実施。保存済みカード設定とオーナーのブラウザー保存を変更しない。今回起動した検証用サーバーは3001番。共有確認は捕捉スタブとし、外部投稿しない。
+
+- `node --test tests/implementation/game/runJournal.test.js tests/implementation/game/journalEngine.test.js tests/implementation/game/personalRecords.test.js tests/implementation/game/galleryRecords.test.js tests/implementation/game/translations.test.js`: 22件成功。
+- `npm.cmd test`: 全421件成功、失敗0。
+- `npm.cmd run build`: 成功、183モジュール、0.75.1。
+- `node scripts/review/createJournalHistoryReview.cjs`・`createResultShareReview.cjs`・`createPaintingImagesReview.cjs`: 生成成功。共有確認ページ生成から日誌確認ページも生成する。
+- `node --check tmp_result_journal_main.js`・`tmp_result_share_main.js`・`tmp_journal_history_main.js`: 構文確認成功。
+- `node scripts/check/checkJournalHistory.cjs http://127.0.0.1:3001/MyPalette/`: 日英32配置、全履歴・文言・ラベル、詳細復帰、PNG生成、終了と再開始が成功。更新された日本語文言と表示バージョン0.75.1をPNGでも目視確認した。
+- `node scripts/check/checkResultJournal.cjs http://127.0.0.1:3001/MyPalette/`: 正式入口からの終了、代表作品一致、詳細とスクロール維持、日英・各画面サイズ、再開始、HMR破棄が成功。
+- `node scripts/check/checkResultJournalReview.cjs http://127.0.0.1:3001/MyPalette/`: 合成結果0・1・2・3・20・44枚、各画面サイズ・スクロール・詳細が成功。
+- `node scripts/check/checkResultPreparation.cjs http://127.0.0.1:3001/MyPalette/`: fast / slow / failed / timeout / dispose / resize / expand-disposeの7ケース成功。
+- `node scripts/check/checkGameContextMenu.cjs http://127.0.0.1:3001/MyPalette/`: 通常／動きを減らす設定、A/B寸法、終了・再開始が成功。
+- `node scripts/check/checkResultShareViewport.cjs http://127.0.0.1:3001/MyPalette/`: 日英×2動き設定×8サイズ、共有確認の操作、スクロール、終了・再開始が成功。
+- `node scripts/check/checkSettingsI18n.cjs http://127.0.0.1:3001/MyPalette/`: 初期言語・再読込・タブ同期、通常／動きを減らす設定、状態保持、各寸法、日誌終了・再開始、Chromiumタッチの確認が成功。
+- `MYPALETTE_IMAGE_MODES=normal`で`node scripts/check/checkPaintingImages.cjs http://127.0.0.1:3001/MyPalette/`: 通常画像ケースの詳細・達成・出荷・合成日誌・再開始が成功。画像異常ケースの全組み合わせは再実行していない。
+- `git diff --check`: 成功。
+
+前回のランキング84配置の結果は初回実装の記録として保持する。今回の修正で集計・順位・選定式は変更しておらず、対象ユニットテストと全テストで回帰を確認した。実機Safari・実端末共有は今回も未確認。
+
+引継ぎ書とレビュー報告は変更していない。今回起動した3001番の検証用サーバーは停止し、セッションの終了とポートの待受なしを確認した。今回の差分は内部契約と確認用データの修正に限り、追加のオーナー検証は不要。レビューへ戻す終了草案の承認後に引継ぎ書を保存し、終了コミットを行う。

@@ -46,8 +46,8 @@ document.querySelector('#painting-journal').onclick=()=>{
     if(!idle()||journal)return;
     const g=review.session.game;
     journal=createResultScreen(root,{onExit(){journal.dispose();journal=null;review.dispose();reviewPresentation.dispose();location.reload();}});
-    journal.show({day:3,fame:9,shipped:[{id:'A01',step:3},{id:'A02',step:3},{id:'A03',step:3}],definitions:g.definitions,
-        journal:{requests:[{day:1,order:1,card:{id:'A01',step:0}}],progress:[{day:2,order:2,card:{id:'A01',step:3}}],credit:null}});
+    journal.show({day:3,fame:9,shipped:[{id:'A01',step:3},{id:'A02',step:3},{id:'A03',step:3}],definitions:g.definitions,representativePaintings:[{id:'A01',step:3}],
+        journal:{requests:[{day:1,order:1,card:{id:'A01',step:0}}],progress:[{day:2,order:2,fromStep:2,card:{id:'A01',step:3}}],declines:[],credit:null}});
 };
 `;
 const index=html.lastIndexOf('</script>');html=html.slice(0,index)+extra+html.slice(index);

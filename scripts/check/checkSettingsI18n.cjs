@@ -14,9 +14,12 @@ async function instrument(page) {
             'window.settingsPresentation = presentation; activeGame = window.settingsGame = mountGame(');
         await route.fulfill({ response, body: body + `
 window.settingsLayout = layoutScreen;
-window.finishSettingsGame = () => {
+window.finishSettingsGame = async () => {
     const game = activeGame.session.game, state = game.state;
-    return resultScreen.show({day: state.day, fame: state.fame, shipped: state.shipped, journal: game.journal.snapshot(), definitions: game.definitions});
+    const {emptyRecords,recordResultDetails}=await import('./game/personalRecords.js');
+    const result={day: state.day, fame: state.fame, shipped: state.shipped, journal: game.journal.snapshot(), definitions: game.definitions};
+    result.representativePaintings=recordResultDetails(emptyRecords(),result).entry.paintings;
+    return resultScreen.show(result);
 };` });
     });
     await page.route(/\/src\/game\/view\.js(?:\?.*)?$/, async route => {

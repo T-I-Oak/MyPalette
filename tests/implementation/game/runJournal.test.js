@@ -34,7 +34,7 @@ test('credit peak keeps first arrival and snapshots are independent', () => {
 test('recap includes opening and closing, omits empty days and preserves input records', () => {
     const journal = createRunJournal();
     journal.request(1, { id: 'A01', step: 0 });
-    journal.progress(3, { id: 'A01', step: 1 });
+    journal.progress(3, { id: 'A01', step: 1 }, 0);
     const snapshot = journal.snapshot();
     const days = journalDays(snapshot, 3);
     assert.equal(days.length, 2);

@@ -3,11 +3,11 @@ import assert from 'node:assert/strict';
 import { emptyRecords, recordResult, recordResultDetails, rankedResults, achievementRates, formatRate } from '../../../src/game/personalRecords.js';
 
 const result = (cards, fame = 1, day = 1, shipped = 0) => ({ fame, day, shipped: Array(shipped).fill({}),
-    journal: { requests: cards.map(([id, step]) => ({ card: { id, step } })), progress: [] } });
+    journal: { requests: cards.map(([id, step]) => ({ card: { id, step } })), progress: [], declines: [], credit: null } });
 
 test('再入手・後退・再達成は最高ステップ一つだけを加算し、代表作品を今回加算後に選ぶ', () => {
     const input = result([['A01', 0], ['A01', 1], ['B01', 2], ['C01', 0], ['A02', 0]]);
-    input.journal.progress = [{ card: { id: 'A01', step: 3 } }, { card: { id: 'B01', step: 1 } }];
+    input.journal.progress = [{ fromStep: 1, card: { id: 'A01', step: 3 } }, { fromStep: 2, card: { id: 'B01', step: 1 } }];
     const next = recordResult(emptyRecords(), input, 100);
     assert.equal(next.totalGames, 1);
     assert.deepEqual(next.counts.A01, [0, 0, 0, 1]);
@@ -58,7 +58,7 @@ test('a result outside all rankings still returns its fixed representatives with
     let records = emptyRecords();
     for (let i = 0; i < 10; i++) records = recordResult(records, result([['A01', 3]], 100, 100, 10), i);
     const input = result([['B01', 0]], 0, 1, 0);
-    input.journal.progress = [2, 0, 2, 1].map(step => ({ card: { id: 'B01', step } }));
+    input.journal.progress = [2, 0, 2, 1].map((step, index) => ({ fromStep: [0, 2, 0, 2][index], card: { id: 'B01', step } }));
     input.journal.declines = [{ card: { id: 'B01', step: 1 } }];
     const { records: next, entry } = recordResultDetails(records, input, 100);
     assert.equal(next.results.some(r => r.order === 11), false);

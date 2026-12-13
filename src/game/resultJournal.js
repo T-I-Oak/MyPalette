@@ -20,7 +20,7 @@ export function createResultJournal(root, result, onExit) {
     const content = element('div', 'JournalContent'); viewport.append(content); body.append(viewport);
     const cover = createResultCover(result); content.append(cover.element);
     const recap = element('div', 'JournalRecap'); content.append(recap);
-    const representatives = new Set((result.representativePaintings ?? []).map(card => card.id));
+    const representatives = new Set(result.representativePaintings.map(card => card.id));
     let inspection;
     function inspect(card, source) {
         inspection?.close();
@@ -28,7 +28,7 @@ export function createResultJournal(root, result, onExit) {
             createDetail(selectedStep) {
                 const slot = element('div', 'GameCardSlot'), component = new Card(card.id);
                 component.setPresentation('journal', { x: 0, y: 0, angle: 0 });
-                component.setFace(result.definitions[card.id], card.step, Number.isFinite(selectedStep) ? selectedStep : card.step, () => {});
+                component.setFace(result.definitions[card.id], card.step, selectedStep, () => {});
                 slot.append(component.element, element('div', 'GameCardActions')); return slot;
             },
         });

@@ -3,7 +3,7 @@ export function createRunJournal(initialCredit = 3) {
     const requests = [], progress = [], declines = [];
     return {
         request(day, card) { requests.push({ day, order: ++sequence, card: { ...card } }); },
-        progress(day, card, fromStep = 0) {
+        progress(day, card, fromStep) {
             if (card.step !== fromStep) progress.push({ day, order: ++sequence, fromStep, card: { ...card } });
         },
         decline(day, card) { declines.push({ day, order: ++sequence, card: { ...card } }); },
@@ -18,7 +18,7 @@ export function journalDays(snapshot, lastDay) {
     const events = [
         ...snapshot.requests.map(event => ({ ...event, kind: 'request' })),
         ...snapshot.progress.map(event => ({ ...event, kind: 'progress' })),
-        ...(snapshot.declines ?? []).map(event => ({ ...event, kind: 'decline' })),
+        ...snapshot.declines.map(event => ({ ...event, kind: 'decline' })),
         ...(snapshot.credit ? [{ ...snapshot.credit, kind: 'credit' }] : []),
     ].sort((a, b) => a.order - b.order);
     return Array.from({ length: lastDay }, (_, index) => {

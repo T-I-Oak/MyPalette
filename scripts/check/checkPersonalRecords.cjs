@@ -59,12 +59,12 @@ fs.mkdirSync(directory, { recursive: true });
                 const { saveDiceListPreferences } = await import('./src/game/diceListPreferences.js');
                 saveDiceListPreferences({ x: 17, y: 23 }, null);
                 for (let i = 0; i < 17; i++) saveGalleryResult({ fame: 10 + i, day: 20 - i, shipped: Array(i % 4).fill({ id: 'A01', step: 3 }),
-                    journal: { requests: ['A01', 'B02', 'C03', 'A04'].map((id, index) => ({ card: { id, step: index % 4 } })), progress: [] } });
+                    journal: { requests: ['A01', 'B02', 'C03', 'A04'].map((id, index) => ({ card: { id, step: index % 4 } })), progress: [], declines: [], credit: null } });
             });
             await page.reload();
             await page.evaluate(async () => {
                 window.recordsStore.saveGalleryResult({ fame: -1, day: 0, shipped: [],
-                    journal: { requests: [{ card: { id: 'A01', step: 0 } }], progress: [] } });
+                    journal: { requests: [{ card: { id: 'A01', step: 0 } }], progress: [], declines: [], credit: null } });
             });
             await page.getByRole('button', { name: '記録', exact: true }).click();
             await page.waitForSelector('.RecordsScreen');
