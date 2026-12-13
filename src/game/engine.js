@@ -189,8 +189,9 @@ export class Game {
     *finishAchievement(card) {
         const s = this.state;
         const effects = this.step(card).achievementEffects;
+        const fromStep = card.step;
         card.step++; s.field.splice(s.field.indexOf(card), 1);
-        this.journal.progress(s.day, card);
+        this.journal.progress(s.day, card, fromStep);
         if (card.step === 3) {
             s.shipped.push(card); s.credit++; this.log(`${card.id}を出荷、信用＋1`);
             this.journal.credit(s.day, s.credit);

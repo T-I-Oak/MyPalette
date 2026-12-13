@@ -7,9 +7,9 @@ const settings = JSON.parse(readFileSync(new URL('../../../public/data/cards.jso
 test('effect steps are tracked across retreat and re-arrival inside generators', () => {
     const game = new Game(settings, () => .4), card = game.state.hand[0];
     const change = step => { game.run(game.effects([{ type: 'changeCardStep', step }])); game.choose([card.id]); };
-    change(2); game.state.day = 2; change(0); change(2);
-    const event = game.journal.snapshot().progress[0];
-    assert.equal(event.day, 1); assert.equal(event.card.step, 2);
+    change(2); game.state.day = 2; change(0); change(2); change(2);
+    assert.deepEqual(game.journal.snapshot().progress.map(e => [e.day, e.fromStep, e.card.step]),
+        [[1, 0, 2], [2, 2, 0], [2, 0, 2]]);
 });
 
 test('shipping records the peak before reward selection and credit records once', () => {
@@ -47,9 +47,22 @@ test('initial commissions and reacquired paintings retain acquisition-time snaps
     assert.equal(initial.card.step, 0);
     game.run(game.effects([{ type: 'exchangeCards', count: 1 }]));
     game.choose([card.id]);
+    const declined = game.journal.snapshot().declines.at(-1);
+    assert.equal(declined.card.id, card.id);
+    assert.equal(declined.card.step, 2);
+    assert.equal(declined.day, 1);
     const acquired = s.pending.options[0].id;
     game.choose([acquired]);
     assert.equal(game.journal.snapshot().requests.length, 8);
     assert.equal(game.journal.snapshot().requests.at(-1).card.id, acquired);
     assert.equal(game.journal.snapshot().requests.at(-1).card.step, 0);
+});
+
+test('ordinary advancement records its actual previous step; drawing and cleanup are not declines', () => {
+    const game = new Game(settings, () => .4), s = game.state, card = s.hand.pop();
+    game.definitions[card.id].steps[0].achievementEffects = [];
+    s.field.push(card); game.run(game.finishAchievement(card));
+    assert.deepEqual(game.journal.snapshot().progress.map(e => [e.fromStep, e.card.step]), [[0, 1]]);
+    game.draw(1);
+    assert.deepEqual(game.journal.snapshot().declines, []);
 });

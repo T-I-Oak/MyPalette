@@ -30,7 +30,9 @@
 .JournalDay + .JournalDay { margin-top: 30px; }
 .JournalDay h2 { margin: 0 0 18px; font-size: clamp(26px, 4vw, 36px); border-bottom: 1px solid var(--ui-journal-edge); }
 .JournalEvent { display: flex; align-items: center; gap: 14px; margin-block: 12px; min-height: 54px; }
-.JournalEvent p { margin: 0; }
+.JournalEvent p { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.JournalRepresentative { display: inline-block; margin-inline-start: .4em; padding: .1em .45em; border: 1px solid; border-radius: .3em; font-size: .65em; vertical-align: baseline; }
+.texture-journal-representative { color: var(--ui-goal-text); background: var(--ui-goal-surface); border-color: var(--ui-goal-border); }
 .JournalThumbnail { display: block; flex: 0 0 clamp(74px, 15vw, 120px); width: clamp(74px, 15vw, 120px); padding: 0; border: 0; background: none; cursor: pointer; }
 .JournalThumbnail .PaintingArtwork { margin: 0; }
 .JournalThumbnail:focus-visible { outline: 3px solid var(--ui-focus); }
@@ -69,4 +71,12 @@
 @media (max-height: 360px) {
     .ResultShareConfirm { padding: 16px; font-size: 16px; }
     .ResultShareConfirm h2, .ResultShareConfirm p { margin-bottom: 12px; }
+}
+
+@container (max-width: 280px) {
+    .JournalRecap { padding: 16px 16px 16px 24px; }
+    .JournalEvent { display: flow-root; }
+    .JournalThumbnail, .JournalEventIcon { float: inline-start; margin-inline-end: 12px; margin-block-end: 6px; }
+    .JournalThumbnail { flex: none; width: 74px; }
+    .JournalEventIcon { flex: none; width: 74px; height: 50px; }
 }

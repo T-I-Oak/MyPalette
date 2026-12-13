@@ -1,5 +1,5 @@
 import { DataManager } from '../../../GameWorksOAK/src/lib/core/dataManager.js';
-import { emptyRecords, recordResult } from './personalRecords.js';
+import { emptyRecords, recordResultDetails } from './personalRecords.js';
 
 const GAME_ID = 'MyPalette';
 const KEY = 'playRecords';
@@ -11,7 +11,7 @@ export function loadGalleryRecords() {
 
 export function saveGalleryResult(result) {
     const manager = new DataManager(GAME_ID);
-    const next = recordResult(manager.getSavedData(KEY, MIGRATION), result);
-    manager.setSavedData(KEY, next);
-    return next;
+    const { records, entry } = recordResultDetails(manager.getSavedData(KEY, MIGRATION), result);
+    manager.setSavedData(KEY, records);
+    return { records, entry };
 }

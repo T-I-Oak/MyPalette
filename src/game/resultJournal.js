@@ -2,7 +2,7 @@ import { bindPainting, releasePaintings } from './paintingImages.js';
 import { bindText, bindAttribute } from '../ui/localization.js';
 import { gameText } from './gameMessages.js';
 import { cardName } from '../cardNames.js';
-import { journalDays } from './runJournal.js';
+import { journalEventKey, journalDays } from './runJournal.js';
 import { createResultCover } from './resultCover.js';
 import { createScrollBar } from '../ui/scrollBar.js';
 import { showCardDetail } from './cardDetail.js';
@@ -20,6 +20,7 @@ export function createResultJournal(root, result, onExit) {
     const content = element('div', 'JournalContent'); viewport.append(content); body.append(viewport);
     const cover = createResultCover(result); content.append(cover.element);
     const recap = element('div', 'JournalRecap'); content.append(recap);
+    const representatives = new Set(result.representativePaintings.map(card => card.id));
     let inspection;
     function inspect(card, source) {
         inspection?.close();
@@ -27,7 +28,7 @@ export function createResultJournal(root, result, onExit) {
             createDetail(selectedStep) {
                 const slot = element('div', 'GameCardSlot'), component = new Card(card.id);
                 component.setPresentation('journal', { x: 0, y: 0, angle: 0 });
-                component.setFace(result.definitions[card.id], card.step, Number.isFinite(selectedStep) ? selectedStep : card.step, () => {});
+                component.setFace(result.definitions[card.id], card.step, selectedStep, () => {});
                 slot.append(component.element, element('div', 'GameCardActions')); return slot;
             },
         });
@@ -56,9 +57,14 @@ export function createResultJournal(root, result, onExit) {
                 thumbnail = element('img', 'JournalEventIcon'); thumbnail.alt = ''; thumbnail.draggable = false;
                 thumbnail.src = `${import.meta.env.BASE_URL}assets/${event.kind === 'credit' ? 'icons/icon-credit.webp' : 'my-palette-logo.png'}`;
             }
-            const key = event.kind === 'progress' ? event.card.step === 3 ? 'journalShip' : 'journalProgress'
-                : { request: 'journalRequest', credit: 'journalCredit', open: 'journalOpen', close: 'journalClose' }[event.kind];
-            bindText(label, () => gameText(key, { name: event.card ? cardName(event.card.id) : '', step: event.card?.step, count: event.value }));
+            const text = element('span', 'JournalEventText');
+            bindText(text, () => gameText(journalEventKey(event), { name: event.card ? cardName(event.card.id) : '', count: event.value }));
+            label.append(text);
+            if (event.card && representatives.has(event.card.id)) {
+                const badge = element('span', 'JournalRepresentative texture-journal-representative');
+                bindText(badge, () => gameText('representativePaintings'));
+                label.append(badge);
+            }
             row.append(thumbnail, label); section.append(row);
         }
         recap.append(section);

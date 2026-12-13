@@ -135,7 +135,8 @@ async function start() {
     resultScreen = createResultScreen(root, { onExit: showTitle,
         onReady: () => settingsUI.attachTo(null) });
     activeGame = mountGame(root, settings, presentation, result => {
-        saveGalleryResult(result);
+        const { entry } = saveGalleryResult(result);
+        result.representativePaintings = structuredClone(entry.paintings);
         void resultScreen.show(result);
     },
         { onEnding: () => resultScreen.begin() });

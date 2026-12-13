@@ -32,8 +32,8 @@ const base=process.argv[2]||'http://127.0.0.1:3001/MyPalette/';
                 });
                 observer.observe(root,{subtree:true,attributes:true,attributeFilter:['class']});
                 preparation.start=performance.now();preparation.screen.begin();
-                preparation.promise=preparation.screen.show({day:1,fame:9,shipped:[{id:'A01',step:3}],definitions,
-                    journal:{requests:[{day:1,order:1,card:{id:'A01',step:0}}],progress:[],credit:null}});
+                preparation.promise=preparation.screen.show({day:1,fame:9,shipped:[{id:'A01',step:3}],definitions,representativePaintings:[{id:'A01',step:0}],
+                    journal:{requests:[{day:1,order:1,card:{id:'A01',step:0}}],progress:[],declines:[],credit:null}});
             });
             assert.equal(await page.evaluate(()=>preparation.source.inert),true);
             if(mode==='resize'||mode==='expand-dispose') await page.waitForSelector('.ResultScreen.state-expanding');

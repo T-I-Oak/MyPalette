@@ -34,6 +34,8 @@ async function endGame(page) {
         for (const die of s.dice) { die.used = false; die.faces[die.current] = { color: 'red', material: 'brush' }; }
     });
     await page.locator('[data-game-end-day]').click();
+    const confirmation = page.getByRole('button', { name: '仕事を終える', exact: true });
+    if (await confirmation.count()) await confirmation.click();
     await page.waitForFunction(() => document.querySelector('.ResultJournal')?.inert === false, null, { timeout: 30000 });
 }
 (async () => {
@@ -45,6 +47,17 @@ async function endGame(page) {
             const page = await context.newPage(), errors = [];
             page.on('pageerror', error => errors.push(error.message)); await instrument(page);
             await beginGame(page); await endGame(page);
+            const selected = await page.evaluate(async () => {
+                const { loadGalleryRecords } = await import('./src/game/galleryRecords.js');
+                const { cardName } = await import('./src/cardNames.js');
+                const records = loadGalleryRecords(), entry = records.results.find(r => r.order === records.totalGames);
+                return entry.paintings.map(c => cardName(c.id));
+            });
+            const labeled = await page.locator('.ResultJournal .JournalEvent').evaluateAll(rows => rows
+                .filter(row => row.querySelector('.JournalRepresentative'))
+                .map(row => row.querySelector('.JournalThumbnail').getAttribute('aria-label')));
+            assert.deepEqual([...labeled].sort(), [...selected].sort());
+
             assert.equal(await page.locator('.LayoutContent').isVisible(), true);
             assert.equal(await page.locator('.ResultJournal .JournalPaintings').count(), 0);
             assert.equal(await page.locator('.ResultJournal .JournalCover.state-empty').count(), 1);

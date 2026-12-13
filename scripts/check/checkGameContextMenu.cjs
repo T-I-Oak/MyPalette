@@ -20,9 +20,12 @@ const base = process.argv[2] || 'http://127.0.0.1:3000/MyPalette/';
                     const body = await response.text();
                     await route.fulfill({ response, body: body + `
 window.contextLayout = layoutScreen;
-window.finishContextGame = () => {
+window.finishContextGame = async () => {
     const game = activeGame.session.game, state = game.state;
-    return resultScreen.show({day: state.day, fame: state.fame, shipped: state.shipped, journal: game.journal.snapshot(), definitions: game.definitions});
+    const {emptyRecords,recordResultDetails}=await import('./game/personalRecords.js');
+    const result={day: state.day, fame: state.fame, shipped: state.shipped, journal: game.journal.snapshot(), definitions: game.definitions};
+    result.representativePaintings=recordResultDetails(emptyRecords(),result).entry.paintings;
+    return resultScreen.show(result);
 };` });
                 });
             }

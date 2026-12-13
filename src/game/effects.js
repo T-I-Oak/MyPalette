@@ -85,14 +85,16 @@ export function* resolveEffects(game, effects, noticeId) {
                 1, 1, effect.type, { effect: { ...effect } });
             if (id) {
                 const card = s.hand.find(c => c.id === id);
+                const fromStep = card.step;
                 card.step = effect.step;
-                game.journal.progress(s.day, card);
+                game.journal.progress(s.day, card, fromStep);
             }
         } else if (effect.type === 'exchangeCards') {
             for (let i = 0; i < effect.count; i++) {
                 const [id] = yield* select(game, 'handReturn', `ストックへ戻す手札 ${i + 1}/${effect.count}`, s.hand.map(c => ({ id: c.id })));
                 if (!id) break;
                 const card = s.hand.splice(s.hand.findIndex(c => c.id === id), 1)[0];
+                game.journal.decline(s.day, card);
                 card.step = 0; s.stocks[id[0]].push(card);
                 if (!s.public[id[0]]) s.public[id[0]] = s.stocks[id[0]][0].id;
                 game.log(`${id}をステップ0でストックへ返却`);
