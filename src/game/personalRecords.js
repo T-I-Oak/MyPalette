@@ -18,6 +18,10 @@ export function rankedResults(records, metric, limit = RANKING_LIMIT) {
 }
 
 export function recordResult(previous, result, endedAt = Date.now()) {
+    return recordResultDetails(previous, result, endedAt).records;
+}
+
+export function recordResultDetails(previous, result, endedAt = Date.now()) {
     const next = structuredClone(previous), peaks = gamePeaks(result);
     next.totalGames++; next.unlocked = true;
     for (const [id, step] of Object.entries(peaks)) {
@@ -34,7 +38,7 @@ export function recordResult(previous, result, endedAt = Date.now()) {
     next.results.push(entry);
     next.results = [...new Map(rankingMetrics.flatMap(metric => rankedResults(next, metric))
         .map(entry => [entry.order, entry])).values()];
-    return next;
+    return { records: next, entry };
 }
 
 export function achievementRates(records, id) {

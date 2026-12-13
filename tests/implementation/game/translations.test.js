@@ -37,3 +37,11 @@ test('カード45件の日英名とゲーム文言の両言語を充足し、保
         }
     }
 });
+
+test('all journal sentences end with language-specific punctuation', () => {
+    for (const key of ['journalOpen', 'journalClose', 'journalRequest', 'journalProgress1', 'journalProgress2',
+        'journalRetreat0', 'journalRetreat1', 'journalShip', 'journalCredit', 'journalDecline']) {
+        assert.ok(gameMessageResources[key]['lang-store'].ja.endsWith('。'), key);
+        assert.ok(gameMessageResources[key]['lang-store'].en.endsWith('.'), key);
+    }
+});

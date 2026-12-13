@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { emptyRecords, recordResult, rankedResults, achievementRates, formatRate } from '../../../src/game/personalRecords.js';
+import { emptyRecords, recordResult, recordResultDetails, rankedResults, achievementRates, formatRate } from '../../../src/game/personalRecords.js';
 
 const result = (cards, fame = 1, day = 1, shipped = 0) => ({ fame, day, shipped: Array(shipped).fill({}),
     journal: { requests: cards.map(([id, step]) => ({ card: { id, step } })), progress: [] } });
@@ -52,4 +52,18 @@ test('依頼獲得率・出荷率・完成率の分子と分母・小数第一�
     assert.deepEqual(achievementRates(records, 'A01'), [[7, 18], [1, 18], [1, 7]]);
     assert.deepEqual(achievementRates(records, 'A01').map(([n, d]) => formatRate(n, d)),
         ['38.9% (7/18)', '5.6% (1/18)', '14.3% (1/7)']);
+});
+
+test('a result outside all rankings still returns its fixed representatives without duplicating counts', () => {
+    let records = emptyRecords();
+    for (let i = 0; i < 10; i++) records = recordResult(records, result([['A01', 3]], 100, 100, 10), i);
+    const input = result([['B01', 0]], 0, 1, 0);
+    input.journal.progress = [2, 0, 2, 1].map(step => ({ card: { id: 'B01', step } }));
+    input.journal.declines = [{ card: { id: 'B01', step: 1 } }];
+    const { records: next, entry } = recordResultDetails(records, input, 100);
+    assert.equal(next.results.some(r => r.order === 11), false);
+    assert.deepEqual(entry.paintings, [{ id: 'B01', step: 2 }]);
+    assert.deepEqual(next.counts.B01, [0, 0, 1, 0]);
+    recordResult(next, result([['B01', 3]]), 101);
+    assert.deepEqual(entry.paintings, [{ id: 'B01', step: 2 }]);
 });
