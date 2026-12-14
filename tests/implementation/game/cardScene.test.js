@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as layout from '../../../src/game/cardSceneLayout.js';
 import { identityPose } from '../../../src/game/cardSceneState.js';
+import { initializeAppVersion } from '../../../src/version.js';
+import { saveCardAlignment } from '../../../src/game/cardAlignmentPreferences.js';
 import { installDom } from '../../helpers/dom.js';
 import { CardStub } from '../../helpers/cardStub.js';
 import { loadOrchestrator } from '../../helpers/loadOrchestrator.js';
@@ -10,6 +12,8 @@ async function setup(t) {
     let scene;
     t.after(() => scene?.dispose());
     const { root } = installDom(t); root.className = 'LayoutContent';
+    initializeAppVersion();
+    const values = new Map(); globalThis.localStorage = { getItem: key => values.get(key) ?? null, setItem: (key, value) => values.set(key, value) };
     const canvas = document.createElement('canvas'); root.append(canvas);
     const frames = new Map(); let nextFrame = 0, draws = 0, finished = 0;
     for (const [key, value] of Object.entries({
@@ -24,10 +28,10 @@ async function setup(t) {
     const { createCardScene } = await loadOrchestrator(t, new URL('../../../src/game/cardScene.js', import.meta.url), {
         './Card.js': { Card: CardStub },
         '../cardIcons.js': { releasePaintingIcons: node => released.push(node) },
-        './cardSceneLayout.js': { ...layout, sceneCardPose: (_screen, _state, where) => {
+        './cardSceneLayout.js': { ...layout, sceneCardPose: (_screen, _state, where, placement) => {
             const pose = identityPose(); pose.flip = where.area === 'deck' ? 180 : 0;
             pose.matrix[12] = ['deck', 'hand', 'stock', 'field', 'discard', 'shipped'].indexOf(where.area) * 100;
-            pose.z = where.index; return pose;
+            pose.matrix[1] = placement.angle; pose.z = where.index; return pose;
         } },
     });
     const play = { begin() {}, sample() {}, finish() { finished++; }, cardDestinationMatrix: () => identityPose().matrix,
@@ -42,6 +46,23 @@ async function setup(t) {
         tick(time) { const callbacks = [...frames.values()]; frames.clear(); callbacks.forEach(callback => callback(time)); },
         pendingFrames: () => frames.size };
 }
+
+test('整列切替で位置・元の角度・カード個体を保ち、演出途中から選択モードへ到着する', async t => {
+    const x = await setup(t), component = x.scene.component('A02');
+    const original = { ...x.scene.placement('A02', 'hand') };
+    saveCardAlignment(true);
+    assert.deepEqual(x.scene.placement('A02', 'hand'), { ...original, angle: 0 });
+    assert.equal(x.scene.model.get('A02').pose.matrix[1], 0);
+    saveCardAlignment(false); assert.deepEqual(x.scene.placement('A02', 'hand'), original);
+    const next = structuredClone(x.state); next.hand.push(next.stocks.A.shift());
+    const moving = x.scene.move(next, 100, 'acquire'); x.tick(0); x.tick(40);
+    const pose = structuredClone(x.scene.model.get('A03').pose);
+    saveCardAlignment(true); x.tick(40);
+    assert.deepEqual(x.scene.model.get('A03').pose, pose);
+    x.tick(100); await moving;
+    assert.equal(x.scene.model.get('A03').pose.matrix[1], 0);
+    assert.equal(x.scene.component('A02'), component); assert.equal(x.root.querySelectorAll('.CardSceneCard').length, 3);
+});
 
 test('カード個体を保持して所属・表示層・到着状態を接続する', async t => {
     const x = await setup(t), component = x.scene.component('A03'), wrapper = x.wrapper('A03');

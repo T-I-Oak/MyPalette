@@ -40,12 +40,21 @@
     scrollbar-color: var(--ui-primary) var(--ui-message-surface);
 }
 .SettingsDialog h2 { margin: 0 0 16px; font-size: 22px; }
-.SettingsLanguages { border: 0; margin: 0 0 20px; padding: 0; display: flex; gap: 10px; flex-wrap: wrap; }
-.SettingsLanguages legend { margin-bottom: 10px; }
-.SettingsDialog .SettingsLanguage { min-height: 44px; flex: 1; font-size: 18px; }
+.SettingsChoices { border: 0; margin: 0 0 24px; padding: 0; display: flex; gap: 10px; flex-wrap: wrap; }
+.SettingsChoices legend, .SettingsRecords legend { margin-bottom: 10px; }
+.SettingsChoices[hidden] { display: none; }
+.SettingsDialog .SettingsLanguage, .SettingsDialog .SettingsAlignmentChoice { min-height: 44px; flex: 1; font-size: 18px; }
 .SettingsDialog .SettingsClose { display: block; margin-left: auto; min-height: 44px; font-size: 18px; }
 .SettingsDialog :focus { outline: none; }
 .SettingsDialog :focus-visible { box-shadow: 0 0 0 2px var(--ui-focus); }
 .SettingsDialog::-webkit-scrollbar { width: 8px; }
 .SettingsDialog::-webkit-scrollbar-track { background: var(--ui-message-surface); }
 .SettingsDialog::-webkit-scrollbar-thumb { background: var(--ui-primary); border-radius: 4px; }
+.SettingsRecords { border: 0; margin: 0; padding: 0; }
+.SettingsResetConfirmation p { margin: 0 0 16px; }
+.SettingsDialog .SettingsReset { min-height: 44px; font-size: 16px; }
+.SettingsFooter { border-top: 1px solid var(--ui-separator); margin-top: 24px; padding-top: 16px; }
+.SettingsResetActions { display: flex; flex-wrap: wrap; gap: 10px; }
+.SettingsResetActions .Button { flex: 1; min-height: 44px; font-size: 16px; }
+.SettingsStatus { white-space: pre-line; }
+.SettingsStatus:empty { display: none; }

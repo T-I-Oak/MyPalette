@@ -9,6 +9,10 @@ export function loadGalleryRecords() {
     return new DataManager(GAME_ID).getSavedData(KEY, MIGRATION);
 }
 
+export function resetGalleryRecords() {
+    new DataManager(GAME_ID).setSavedData(KEY, emptyRecords());
+}
+
 export function saveGalleryResult(result) {
     const manager = new DataManager(GAME_ID);
     const { records, entry } = recordResultDetails(manager.getSavedData(KEY, MIGRATION), result);

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { loadGalleryRecords, saveGalleryResult } from '../../../src/game/galleryRecords.js';
+import { loadGalleryRecords, saveGalleryResult, resetGalleryRecords } from '../../../src/game/galleryRecords.js';
 import { initializeAppVersion } from '../../../src/version.js';
 import { readFileSync } from 'node:fs';
 import { Game } from '../../../src/game/engine.js';
@@ -9,6 +9,25 @@ import { emptyRecords, recordResult } from '../../../src/game/personalRecords.js
 const result = (requests, progress = []) => ({ fame: 1, day: 1, shipped: [], journal: {
     requests: requests.map(card => ({ card })), progress: progress.map(card => ({ card, fromStep: 0 })), declines: [], credit: null,
 } });
+
+test('記録全体だけをリセットし、失敗時は保存値を保持、終了結果を1件目として再保存する', t => {
+    initializeAppVersion();
+    const original = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+    let raw = JSON.stringify({ 'ui.cardAlignment': { v: 0, d: true }, 'ui.diceList': { keep: true }, gallery: { legacy: true } });
+    let fail = false;
+    Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: {
+        getItem: () => raw, setItem: (_key, value) => { if (fail) throw new Error('quota'); raw = value; },
+    } });
+    t.after(() => { if (original) Object.defineProperty(globalThis, 'localStorage', original); else delete globalThis.localStorage; });
+    const finished = result([{ id: 'A01', step: 0 }]);
+    saveGalleryResult(finished); const before = raw;
+    fail = true; assert.throws(resetGalleryRecords, /quota/); assert.equal(raw, before);
+    fail = false; resetGalleryRecords(); assert.deepEqual(loadGalleryRecords(), emptyRecords());
+    const kept = JSON.parse(raw);
+    assert.deepEqual(kept['ui.cardAlignment'], { v: 0, d: true });
+    assert.deepEqual(kept['ui.diceList'], { keep: true }); assert.deepEqual(kept.gallery, { legacy: true });
+    saveGalleryResult(finished); assert.equal(loadGalleryRecords().totalGames, 1);
+});
 
 test('初期カード・追加入手・返却済みカードを残し、最高ステップを維持する', () => {
     const previous = { ...emptyRecords(), unlocked: true, cards: { A01: 2, B01: 3 } };

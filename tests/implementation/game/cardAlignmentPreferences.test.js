@@ -1,0 +1,23 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { installDom } from '../../helpers/dom.js';
+import { initializeAppVersion } from '../../../src/version.js';
+import { loadCardAlignment, saveCardAlignment, onCardAlignmentChange } from '../../../src/game/cardAlignmentPreferences.js';
+
+test('整列は初期オフ、保存成功後だけ同一タブへ通知し、他の保存値を保持する', t => {
+    installDom(t); initializeAppVersion();
+    let raw = JSON.stringify({ playRecords: { keep: true }, 'ui.diceList': { keep: true } }), fail = false;
+    globalThis.localStorage = { getItem: () => raw, setItem: (_key, value) => {
+        if (fail) throw new Error('quota'); raw = value;
+    } };
+    assert.equal(loadCardAlignment(), false);
+    const changes = [], off = onCardAlignmentChange(value => changes.push(value)); t.after(off);
+    saveCardAlignment(true);
+    assert.equal(loadCardAlignment(), true); assert.deepEqual(changes, [true]);
+    fail = true; assert.throws(() => saveCardAlignment(false), /quota/);
+    assert.equal(loadCardAlignment(), true); assert.deepEqual(changes, [true]);
+    fail = false; off(); saveCardAlignment(false);
+    assert.deepEqual(changes, [true]); assert.equal(loadCardAlignment(), false);
+    assert.deepEqual(JSON.parse(raw).playRecords, { keep: true });
+    assert.deepEqual(JSON.parse(raw)['ui.diceList'], { keep: true });
+});

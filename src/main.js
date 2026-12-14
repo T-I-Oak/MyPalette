@@ -25,7 +25,14 @@ import './ui/screenLayout/layout.css';
 
 const version = initializeAppVersion();
 let applicationDisposed = false;
-const settingsUI = createSettings(document.body);
+const settingsUI = createSettings(document.body, { isGameInProgress: () => Boolean(activeGame && activeGame.session.game.state.phase !== 'finished'), onRecordsReset() {
+    if (recordsScreen || galleryScreen || collectionPending) {
+        collectionRequest++; collectionPending = false; showTitle();
+    } else {
+        const preparing = startButton.disabled;
+        refreshMenu(); setPreparing(preparing);
+    }
+} });
 const unsubscribeLanguage = onLanguageChange(() => {
     document.documentElement.lang = getActiveLanguage();
     refreshLocalized(document.body);
@@ -47,7 +54,7 @@ const gameLayout = root.querySelector('.LayoutContent');
 let startupMessage = '';
 const { screen: title, notice, setMenuItems } = createTitleScreen(version);
 const menuActions = { start, gallery: openGallery, records: openRecords };
-let menuItems = [], startButton, galleryScreen, recordsScreen;
+let menuItems = [], startButton, galleryScreen, recordsScreen, collectionRequest = 0, collectionPending = false;
 function refreshMenu() {
     const records = loadGalleryRecords();
     menuItems = setMenuItems(titleMenuEntries.filter(entry => entry.unlocked || ['records', 'gallery'].includes(entry.id) && records.unlocked)
@@ -90,6 +97,8 @@ function openGallery() { return openCollection('gallery'); }
 
 async function openCollection(kind) {
     if (startButton.disabled) return;
+    const request = ++collectionRequest;
+    collectionPending = true;
     setPreparing(true);
     let settings;
     try {
@@ -97,11 +106,13 @@ async function openCollection(kind) {
         const issues = gameIssues(settings);
         if (issues.length) throw new Error(issues.join('\n'));
     } catch {
-        if (applicationDisposed) return;
+        if (applicationDisposed || request !== collectionRequest) return;
+        collectionPending = false;
         startupMessage = `${kind}Failed`; notice.textContent = gameText(startupMessage);
         setPreparing(false); return;
     }
-    if (applicationDisposed) return;
+    if (applicationDisposed || request !== collectionRequest) return;
+    collectionPending = false;
     title.hidden = true;
     const records = loadGalleryRecords(), definitions = Object.fromEntries(settings.cards.map(card => [card.id, card]));
     if (kind === 'records') recordsScreen = createRecordsScreen(root, records, definitions, showTitle);

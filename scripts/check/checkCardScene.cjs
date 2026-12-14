@@ -13,6 +13,7 @@ const base=process.argv[2]||'http://127.0.0.1:3000/MyPalette/';
  <body class="theme-atelier texture-layout"><main class="LayoutScreen"><button id="panel-toggle" class="PanelToggle" type="button"></button></main>
  <script type="module">
  import {initializeAppVersion} from './src/version.js';initializeAppVersion();
+ import {saveCardAlignment} from './src/game/cardAlignmentPreferences.js';
  import {createLayoutScreen} from './src/ui/screenLayout/createLayoutScreen.js';
  import {createLayoutPresentation} from './src/game/layoutPresentation.js';import {mountGame} from './src/game/view.js';
  import './src/ui/theme.css';import './src/ui/layout.css';import './src/ui/textures.css';import './src/ui/states.css';import './src/ui/screenLayout/layout.css';
@@ -21,6 +22,8 @@ const base=process.argv[2]||'http://127.0.0.1:3000/MyPalette/';
  const presentation=createLayoutPresentation(screen);const mounted=mountGame(root,${JSON.stringify(settings)},presentation);window.check={screen,mounted,presentation,settings:${JSON.stringify(settings)}};
  window.frames=[];window.cardSceneFailures=[];window.easelIdentities=new Map();window.layoutStressMotions=[];
  const stress=${Boolean(process.env.MYPALETTE_SCENE_LAYOUT_STRESS)}, stressed=new Set();
+ const alignmentStress=${Boolean(process.env.MYPALETTE_SCENE_ALIGNMENT_STRESS)}, alignedMotions=new WeakSet();
+ window.alignmentStressMotions=[];let aligned=false;
  const finish=presentation.play.finish.bind(presentation.play);
  presentation.play.finish=()=>{
  presentation.play.sample(1);
@@ -43,6 +46,9 @@ const base=process.argv[2]||'http://127.0.0.1:3000/MyPalette/';
  if(!node.isConnected||getComputedStyle(node).visibility==='hidden'||getComputedStyle(node).display==='none')window.cardSceneFailures.push('hidden:'+node.dataset.sceneCard);
  }
  const model=presentation.cards.model,counts=presentation.cards.counts;
+ if(alignmentStress&&model.motion&&!alignedMotions.has(model.motion)&&model.motion.entries.some(entry=>entry.amount>.15&&entry.amount<.85)){
+ alignedMotions.add(model.motion);aligned=!aligned;saveCardAlignment(aligned);alignmentStressMotions.push(model.motion.owner);
+ }
  if(counts.deck+counts.hand+counts.field+counts.discard+counts.shipped+counts.transit+Object.values(counts.stocks).reduce((a,b)=>a+b,0)!==45)window.cardSceneFailures.push('location count');
  for(const [id,record] of model.cards){
  if(!Array.from(record.pose.matrix).every(Number.isFinite)||!Number.isFinite(record.pose.flip))window.cardSceneFailures.push('invalid-pose:'+id);
@@ -80,7 +86,7 @@ const base=process.argv[2]||'http://127.0.0.1:3000/MyPalette/';
  const tilt=shipment?.style.getPropertyValue('--shipment-progress');
  if(motion==='achievement-shipment'&&shipment&&
      (getComputedStyle(shipment).display==='none'||getComputedStyle(shipment.previousElementSibling).visibility!=='hidden'||
-      shipment.querySelector('canvas')?.width!==1536))window.cardSceneFailures.push('shipment face');
+      !(shipment.querySelector('.SceneShippedArtwork')?.naturalWidth>0)))window.cardSceneFailures.push('shipment face');
  if(motion==='stock-reveal'&&mounted.session.game.state.phase==='start'&&[...root.querySelectorAll('.PaletteViewport .DiceResult')].some(n=>!n.hidden))window.cardSceneFailures.push('stock revealed before dice ready');
  if(hidden.length&&motion!=='achievement-canvas')window.cardSceneFailures.push('opacity:'+motion);
  window.frames.push({time,motion,tilt,width:content.clientWidth,day:root.querySelector('.InfoDay span').textContent,hidden:hidden.map(c=>c.id),cards:[...model.cards].map(([id,c])=>({id,matrix:Array.from(c.pose.matrix),flip:c.pose.flip})),easels:[...root.querySelectorAll('.PlayPainting')].map(n=>({id:n.dataset.paintingId,transform:n.style.transform}))});
@@ -107,15 +113,9 @@ const base=process.argv[2]||'http://127.0.0.1:3000/MyPalette/';
  const play=async()=>{await page.locator('.HandFixedActions button:enabled').first().click({force:true});await idle();};
  const stock=async()=>{await page.waitForFunction(()=>document.querySelector('[data-stock-acquire]')?.disabled===false);await page.locator('[data-stock-acquire]').first().click({force:true});await idle();};
  const select=async id=>{
- const point=await page.evaluate(id=>{
-   const node=document.querySelector('.PaletteViewport .DiceResult[data-die-id="'+id+'"]'),rect=node.getBoundingClientRect();
-   for(const y of [.5,.25,.75])for(const x of [.5,.25,.75]){
-     const point={x:rect.x+rect.width*x,y:rect.y+rect.height*y};
-     if(document.elementFromPoint(point.x,point.y)?.closest('.DiceResult')===node)return point;
-   }
-   return null;
- },id);
- assert.ok(point,'対象ダイスの見えている位置を選ぶ');await page.mouse.click(point.x,point.y);
+ await page.locator('.DiceListOpen').click();
+ await page.locator('.DiceListRow[data-die-id="'+id+'"] .DiceListVisual').click();
+ await page.locator('.DiceListClose').click();
  assert.equal(await page.locator('.PaletteViewport .DiceResult[data-die-id="'+id+'"]').getAttribute('aria-label'),'選択中');
  };
  await installDayStartGate(page);await page.goto(base);await page.waitForFunction(()=>window.check);await begin();
@@ -168,10 +168,11 @@ const base=process.argv[2]||'http://127.0.0.1:3000/MyPalette/';
  const ship=await page.evaluate(()=>{const g=check.mounted.session.game,c=g.state.hand[0],d=g.state.dice.find(d=>!d.faces[d.current].special);c.step=2;g.step(c).playEffects=[];g.step(c).achievementEffects=[];g.step(c).goals=[{color:d.faces[d.current].color,material:null}];return {id:c.id,die:d.id};});
  await play();
  await select(ship.die);
- await page.getByRole('button',{name:'選択ダイスで達成',exact:true}).first().click({force:true});await idle();
+ await page.locator('.GameCardActions[data-card-id="'+ship.id+'"]').getByRole('button',{name:'選択ダイスで達成',exact:true}).click({force:true});await idle();
  assert.equal(await page.locator('[data-scene-area="shipped"] [data-scene-card]').count(),1);
  assert.ok(await page.evaluate(()=>window.frames.some(f=>f.motion==='achievement-shipment'&&Number(f.tilt)>0&&Number(f.tilt)<1)));
- assert.equal(await page.locator('[data-scene-area="shipped"] .SceneShippedCanvas canvas').count(),1);
+ assert.equal(await page.locator('[data-scene-area="shipped"] .SceneShippedArtwork').count(),1);
+ assert.ok(await page.locator('[data-scene-area="shipped"] .SceneShippedArtwork').evaluate(image=>image.complete&&image.naturalWidth>0));
  await page.screenshot({path:'tmp_card_scene_shipped.png'});
  await page.locator('[data-scene-area="shipped"] [data-scene-card]').click();await page.locator('.GameCardDetail[data-open="true"]').waitFor();
  await page.getByRole('button',{name:'閉じる',exact:true}).click();
@@ -182,6 +183,11 @@ const base=process.argv[2]||'http://127.0.0.1:3000/MyPalette/';
  const motions=await page.evaluate(()=>layoutStressMotions);
  for(const name of ['initial-deal','draw','play','achievement-canvas','achievement-transfer','achievement-shipment','stock-transfer','hand-return-flight','day-cleanup','recycle-transfer'])assert.ok(motions.includes(name),'layout stress reached '+name);
  console.log('layout stress motions: '+motions.join(', '));
+ }
+ if(process.env.MYPALETTE_SCENE_ALIGNMENT_STRESS){
+ const motions=await page.evaluate(()=>alignmentStressMotions);
+ for(const name of ['draw','play','stock-transfer','hand-return-flight','day-cleanup','recycle-transfer'])assert.ok(motions.includes(name),'alignment stress reached '+name);
+ console.log('alignment stress motions: '+motions.join(', '));
  }
  // Resizing and panel movement keep all physical cards and their identity.
  await page.setViewportSize({width:390,height:844});await page.evaluate(()=>check.screen.openPanel());await page.waitForTimeout(300);
