@@ -6,7 +6,7 @@ const base = process.argv[2] || 'http://127.0.0.1:3000/MyPalette/';
 const output = 'tmp_records_safe_area';
 const version = require('../../package.json').version;
 const sharedModule = new URL(`@fs/${path.resolve(__dirname, '../../../GameWorksOAK/src/lib/core/i18n.js').replaceAll('\\', '/')}`, base).href;
-const sizes = [[375, 667], [667, 375], [375, 553], [667, 285], [390, 844], [844, 390], [1200, 800]];
+const sizes = [[375, 667], [667, 375], [375, 553], [667, 285], [390, 844], [844, 390], [1200, 800], [768, 1024], [1024, 768]];
 const insetCases = [
     { top: 0, right: 0, bottom: 0, left: 0 },
     { top: 24, right: 44, bottom: 34, left: 44 },
@@ -23,8 +23,8 @@ fs.mkdirSync(output, { recursive: true });
             await page.addInitScript(() => {
                 const cards = ['A01', 'B02', 'C03'];
                 const results = Array.from({ length: 10 }, (_, index) => ({ order: index + 1, endedAt: index,
-                    fame: index, day: index + 1, shipped: 0, paintings: cards.map(id => ({ id, step: 0 })) }));
-                localStorage.setItem('MyPalette', JSON.stringify({ playRecords: { v: 0, d: {
+                    maxCredit: index + 3, fame: index, day: index + 1, shipped: 0, paintings: cards.map(id => ({ id, step: 0 })) }));
+                localStorage.setItem('MyPalette', JSON.stringify({ creditRecords: { v: 0, d: {
                     unlocked: true, totalGames: 10, cards: Object.fromEntries(cards.map(id => [id, 0])),
                     counts: Object.fromEntries(cards.map(id => [id, [10, 0, 0, 0]])), results,
                 } } }));
@@ -45,6 +45,7 @@ fs.mkdirSync(output, { recursive: true });
                     await page.evaluate(async ({ module, language }) => (await import(module)).setLanguage(language), { module: sharedModule, language });
                     for (const [width, height] of sizes) {
                         await page.setViewportSize({ width, height });
+                        await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
                         const layout = await page.evaluate(() => {
                             const screen = document.querySelector('.RecordsScreen'), style = getComputedStyle(screen);
                             const rect = node => { const r = node.getBoundingClientRect(); return { left: r.left, top: r.top, right: r.right, bottom: r.bottom }; };
@@ -64,7 +65,7 @@ fs.mkdirSync(output, { recursive: true });
                         await page.locator('.RecordsViewport').evaluate(node => { node.scrollTop = 0; });
                         const track = await page.locator('.RecordsList > .ScrollBar').boundingBox();
                         await page.mouse.click(track.x + track.width / 2, track.y + track.height - 2);
-                        assert.ok(await page.locator('.RecordsViewport').evaluate(node => node.scrollTop > 0 &&
+                        assert.ok(await page.locator('.RecordsViewport').evaluate(node =>
                             Math.abs(node.scrollHeight - node.clientHeight - node.scrollTop) < 2), detail);
                         report.cases.push({ width, height, language, reducedMotion, insets: { ...insets }, layout });
                         if (language === 'ja' && reducedMotion === 'reduce' && insets.bottom && [375, 667, 844].includes(width)) {

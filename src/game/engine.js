@@ -28,7 +28,7 @@ export class Game {
         this.manualDayEnd = manualDayEnd;
         this.deckEvents = [];
         this.state = {
-            day: 0, fame: 0, credit: 3, flyers: 0, progress: 0, orderCost: 3, rerolls: 0,
+            day: 0, fame: 0, credit: 3, maxCredit: 3, maxCreditDay: 1, maxCreditOrder: null, flyers: 0, progress: 0, orderCost: 3, rerolls: 0,
             phase: 'betweenDays', pending: null, achievement: null, dice: [], deck: [], hand: [], field: [], discard: [], shipped: [],
             stocks: {}, public: {}, reserved: [], logs: [], dayEndDice: null, rollRequest: null, recycleRequest: null,
             dayEndRequest: null, effectNotices: [],
@@ -44,8 +44,8 @@ export class Game {
     effectLabel(effect) { return describeEffect(effect); }
     result() {
         if (this.state.phase !== 'finished') throw new Error('結果は未確定です。');
-        const { day, fame, shipped } = this.state;
-        return structuredClone({ day, fame, shipped, journal: this.journal.snapshot(), definitions: this.definitions });
+        const { day, fame, shipped, maxCredit, maxCreditDay, maxCreditOrder } = this.state;
+        return structuredClone({ day, fame, shipped, maxCredit, maxCreditDay, journal: this.journal.snapshot({ value: maxCredit, day: maxCreditDay, order: maxCreditOrder }), definitions: this.definitions });
     }
     log(text) { this.state.logs.push(`${this.state.day}日目：${text}`); }
     makeDie(faces, lifetime) { return { id: `D${++this.sequence}`, faces, current: 0, used: false, lifetime }; }
@@ -194,7 +194,9 @@ export class Game {
         this.journal.progress(s.day, card, fromStep);
         if (card.step === 3) {
             s.shipped.push(card); s.credit++; this.log(`${card.id}を出荷、信用＋1`);
-            this.journal.credit(s.day, s.credit);
+            if (s.credit > s.maxCredit) {
+                s.maxCredit = s.credit; s.maxCreditDay = s.day; s.maxCreditOrder = this.journal.nextOrder();
+            }
         } else { s.discard.push(card); this.log(`${card.id}をステップ${card.step}で捨て札へ`); }
         yield* this.effects(effects, 'reward');
     }

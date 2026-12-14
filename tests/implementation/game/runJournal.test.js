@@ -22,13 +22,15 @@ test('all changes preserve dates, direction, re-arrival, shipping and occurrence
     assert.equal(journal.snapshot().progress[0].card.step, 1);
 });
 
-test('credit peak keeps first arrival and snapshots are independent', () => {
+test('journal uses game peak and reserved order without collecting credit', () => {
     const journal = createRunJournal();
-    journal.credit(1, 4); journal.credit(2, 3); journal.credit(3, 4);
-    assert.deepEqual(journal.snapshot().credit, { day: 1, order: 1, value: 4 });
-    journal.credit(4, 5);
-    const snapshot = journal.snapshot(); snapshot.credit.value = 99;
-    assert.equal(journal.snapshot().credit.value, 5);
+    journal.request(1, { id: 'A01', step: 0 });
+    const peak = { day: 2, value: 4, order: journal.nextOrder() };
+    journal.decline(2, { id: 'A01', step: 0 });
+    const snapshot = journal.snapshot(peak);
+    assert.deepEqual(snapshot.credit, peak);
+    assert.deepEqual(journalDays(snapshot, 2)[1].events.map(e => e.kind), ['credit', 'decline', 'close']);
+    snapshot.credit.value = 99; assert.equal(journal.snapshot(peak).credit.value, 4);
 });
 
 test('recap includes opening and closing, omits empty days and preserves input records', () => {
@@ -47,7 +49,7 @@ test('recap includes opening and closing, omits empty days and preserves input r
 
 test('initial credit is not a peak event', () => {
     const journal = createRunJournal();
-    journal.credit(1, 3); journal.credit(2, 2); journal.credit(3, 3);
+    assert.equal(journal.snapshot({ value: 3, day: 1, order: null }).credit, null);
     assert.equal(journal.snapshot().credit, null);
 });
 

@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { Game } from '../../../src/game/engine.js';
 import { emptyRecords, recordResult } from '../../../src/game/personalRecords.js';
 
-const result = (requests, progress = []) => ({ fame: 1, day: 1, shipped: [], journal: {
+const result = (requests, progress = []) => ({ fame: 1, day: 1, maxCredit: 3, shipped: [], journal: {
     requests: requests.map(card => ({ card })), progress: progress.map(card => ({ card, fromStep: 0 })), declines: [], credit: null,
 } });
 
@@ -66,7 +66,7 @@ test('初回終了までは未解放、終了の保存後は再取得でき、�
 test('旧ギャラリーのテスト用履歴を参照せず、新領域を共通初期化しUI設定を保持する', () => {
     initializeAppVersion();
     const original = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
-    let raw = JSON.stringify({ gallery: { v: 0, d: { unlocked: true, cards: { A01: 3 } } },
+    let raw = JSON.stringify({ playRecords: { v: 0, d: { unlocked: true, totalGames: 99 } }, gallery: { v: 0, d: { unlocked: true, cards: { A01: 3 } } },
         'ui.diceList': { v: 0, d: { position: { x: 10, y: 20 }, size: null } } });
     Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: {
         getItem: () => raw, setItem: (_key, value) => { raw = value; },
@@ -76,8 +76,11 @@ test('旧ギャラリーのテスト用履歴を参照せず、新領域を共�
         assert.deepEqual(loadGalleryRecords(), emptyRecords(), '閲覧・再読込で加算しない');
         const current = JSON.parse(raw);
         assert.equal(current['ui.diceList'].d.position.x, 10);
-        assert.deepEqual(current.playRecords.d, emptyRecords());
-        saveGalleryResult(result([{ id: 'B01', step: 0 }]));
+        assert.deepEqual(current.creditRecords.d, emptyRecords());
+        const finished = result([{ id: 'B01', step: 0 }]); finished.maxCredit = 7;
+        saveGalleryResult(finished);
+        assert.equal(loadGalleryRecords().results[0].maxCredit, 7);
+        assert.equal(JSON.parse(raw).playRecords.d.totalGames, 99);
         assert.deepEqual(loadGalleryRecords().cards, { B01: 0 });
         assert.equal(loadGalleryRecords().totalGames, 1);
     } finally {

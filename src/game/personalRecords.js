@@ -1,5 +1,5 @@
 export const RANKING_LIMIT = 10;
-export const rankingMetrics = ['fame', 'day', 'shipped'];
+export const rankingMetrics = ['fame', 'day', 'shipped', 'maxCredit'];
 
 export function emptyRecords() {
     return { unlocked: false, cards: {}, totalGames: 0, counts: {}, results: [] };
@@ -34,7 +34,7 @@ export function recordResultDetails(previous, result, endedAt = Date.now()) {
         sb - sa || reached(a, sa) - reached(b, sb) || b.localeCompare(a))
         .slice(0, 3).map(([id, step]) => ({ id, step }));
     const entry = { order: next.totalGames, endedAt, fame: result.fame, day: result.day,
-        shipped: result.shipped.length, paintings };
+        shipped: result.shipped.length, maxCredit: result.maxCredit, paintings };
     next.results.push(entry);
     next.results = [...new Map(rankingMetrics.flatMap(metric => rankedResults(next, metric))
         .map(entry => [entry.order, entry])).values()];

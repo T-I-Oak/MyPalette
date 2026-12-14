@@ -45,7 +45,7 @@ fs.mkdirSync(directory, { recursive: true });
         await page.evaluate(async () => {
             const { saveGalleryResult } = await import('./src/game/galleryRecords.js');
             const settings = await (await fetch('./data/cards.json')).json();
-            saveGalleryResult({ fame: 10, day: 3, shipped: [], journal: { requests: settings.cards.map((card, index) => ({ card: { id: card.id, step: index % 4 } })), progress: [], declines: [], credit: null } });
+            saveGalleryResult({ maxCredit: 3, fame: 10, day: 3, shipped: [], journal: { requests: settings.cards.map((card, index) => ({ card: { id: card.id, step: index % 4 } })), progress: [], declines: [], credit: null } });
         });
         await page.reload();
         await page.getByRole('button', { name: 'ギャラリー', exact: true }).click();

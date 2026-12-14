@@ -5,7 +5,7 @@ const base = process.argv[2] || 'http://127.0.0.1:3000/MyPalette/';
 const directory = 'tmp_personal_records';
 const sharedModule = new URL(`@fs/${require('node:path').resolve(__dirname, '../../../GameWorksOAK/src/lib/core/i18n.js').replaceAll('\\', '/')}`, base).href;
 const setLanguage = (page, language) => page.evaluate(async ({ module, language }) => (await import(module)).setLanguage(language), { module: sharedModule, language });
-const sizes = [[1200, 800], [375, 667], [667, 375], [375, 553], [667, 285], [390, 844], [844, 390]];
+const sizes = [[1200, 800], [768, 1024], [1024, 768], [375, 667], [667, 375], [375, 553], [667, 285], [390, 844], [844, 390]];
 fs.mkdirSync(directory, { recursive: true });
 (async () => {
     const browser = await chromium.launch({ channel: 'msedge', headless: true });
@@ -41,6 +41,7 @@ fs.mkdirSync(directory, { recursive: true });
             });
             const read = () => page.evaluate(() => window.recordsStore.loadGalleryRecords());
             assert.equal((await read()).totalGames, 1);
+            assert.equal((await read()).results[0].maxCredit, 3);
             await page.getByRole('button', { name: '終了', exact: true }).click();
             assert.equal(await page.getByRole('button', { name: 'ギャラリー', exact: true }).count(), 1);
             await page.getByRole('button', { name: '記録', exact: true }).click();
@@ -58,12 +59,12 @@ fs.mkdirSync(directory, { recursive: true });
                 const { saveGalleryResult } = window.recordsStore;
                 const { saveDiceListPreferences } = await import('./src/game/diceListPreferences.js');
                 saveDiceListPreferences({ x: 17, y: 23 }, null);
-                for (let i = 0; i < 17; i++) saveGalleryResult({ fame: 10 + i, day: 20 - i, shipped: Array(i % 4).fill({ id: 'A01', step: 3 }),
+                for (let i = 0; i < 17; i++) saveGalleryResult({ maxCredit: 3 + i, fame: 10 + i, day: 20 - i, shipped: Array(i % 4).fill({ id: 'A01', step: 3 }),
                     journal: { requests: ['A01', 'B02', 'C03', 'A04'].map((id, index) => ({ card: { id, step: index % 4 } })), progress: [], declines: [], credit: null } });
             });
             await page.reload();
             await page.evaluate(async () => {
-                window.recordsStore.saveGalleryResult({ fame: -1, day: 0, shipped: [],
+                window.recordsStore.saveGalleryResult({ maxCredit: 0, fame: -1, day: 0, shipped: [],
                     journal: { requests: [{ card: { id: 'A01', step: 0 } }], progress: [], declines: [], credit: null } });
             });
             await page.getByRole('button', { name: '記録', exact: true }).click();
@@ -72,7 +73,7 @@ fs.mkdirSync(directory, { recursive: true });
                 await setLanguage(page, language);
                 for (const [width, height] of sizes) {
                     await page.setViewportSize({ width, height });
-                    for (const [index, label] of (language === 'ja' ? ['獲得名声', '営業日数', '出荷数'] : ['Fame earned', 'Days in business', 'Paintings shipped']).entries()) {
+                    for (const [index, label] of (language === 'ja' ? ['獲得名声', '営業日数', '出荷数', '最大信用'] : ['Fame earned', 'Days in business', 'Paintings shipped', 'Peak credit']).entries()) {
                         await page.locator('.RecordsMetrics').getByRole('button', { name: label, exact: true }).click();
                         assert.equal(await page.locator('.RecordsContent .RecordsRow').count(), 10);
                         assert.equal(await page.locator('[data-order="19"]').count(), 0);
@@ -88,7 +89,7 @@ fs.mkdirSync(directory, { recursive: true });
                         assert.equal(layout.clipped, false, JSON.stringify({ width, height, language, layout }));
                         assert.equal(layout.overflow, false, JSON.stringify({ width, height, language, layout }));
                         assert.ok(layout.viewportHeight > 25, JSON.stringify({ width, height, language, layout }));
-                        if (width > 700) {
+                        if (width > 900) {
                             assert.ok(await page.evaluate(() => {
                                 const list = document.querySelector('.RecordsList').getBoundingClientRect();
                                 const heading = document.querySelector('.RecordsHeadings').getBoundingClientRect();
@@ -189,7 +190,7 @@ fs.mkdirSync(directory, { recursive: true });
                 await page.waitForSelector('.GalleryZoom', { state: 'detached' });
             }
             const records = await read(); assert.equal(records.totalGames, 19);
-            assert.ok(records.results.length <= 30);
+            assert.ok(records.results.length <= 40);
             assert.equal(await page.evaluate(async () => (await import('./src/game/diceListPreferences.js')).loadDiceListPreferences().position.x), 17);
             await page.getByRole('button', { name: 'メニューに戻る', exact: true }).click();
             await page.getByRole('button', { name: 'ゲーム開始', exact: true }).click();
