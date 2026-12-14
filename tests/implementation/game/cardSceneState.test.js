@@ -2,6 +2,18 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CardSceneState, identityPose } from '../../../src/game/cardSceneState.js';
 
+test('整列切替の移動先変更は現在姿勢から残り時間へ接続し、連続切替でも到着する', () => {
+    const scene = new CardSceneState(['A01']);
+    const target = identityPose(); target.matrix[12] = 100;
+    scene.begin(new Map([['A01', () => target]]), 'draw'); scene.sample(.4);
+    scene.retarget(); target.matrix[12] = 200;
+    scene.sample(.4); assert.equal(scene.get('A01').pose.matrix[12], 40);
+    scene.sample(.7); assert.ok(Math.abs(scene.get('A01').pose.matrix[12] - 120) < .00001);
+    scene.retarget(); target.matrix[12] = 100;
+    scene.sample(.7); assert.ok(Math.abs(scene.get('A01').pose.matrix[12] - 120) < .00001);
+    scene.sample(1); assert.equal(scene.get('A01').pose.matrix[12], 100);
+});
+
 test('全IDを一度だけ登録し、待機・移動・完了で同じ個体を維持する', () => {
     const scene = new CardSceneState(['A01', 'A02']);
     const card = scene.get('A01');

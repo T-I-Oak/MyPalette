@@ -12,6 +12,7 @@ import { animateProgress } from './playAnimation.js';
 import { shippedCanvas } from './infoLayout.js';
 import './cardScene.css';
 import { applyCardFacePose } from './cardFacePose.js';
+import { loadCardAlignment, onCardAlignmentChange } from './cardAlignmentPreferences.js';
 
 function createShippedArtwork(id, wrapper, image) {
     const { faceWidth, faceHeight, thickness, perspective, angle, edgeWidth, projectedWidth } = shippedCanvas;
@@ -37,6 +38,7 @@ function createShippedArtwork(id, wrapper, image) {
 }
 
 export function createCardScene(screen, play) {
+    let aligned = loadCardAlignment();
     const root = screen.areas.get('deck').canvas.closest('.LayoutContent');
     const layers = new Map(['main', 'panel', 'moving'].map(name => {
         const layer = document.createElement('div'); layer.className = `CardSceneLayer ${name}`;
@@ -49,7 +51,8 @@ export function createCardScene(screen, play) {
     function placement(id, area) {
         const key = `${area}:${id}`;
         if (!placements.has(key)) placements.set(key, scatteredPlacement(area));
-        return placements.get(key);
+        const value = placements.get(key);
+        return aligned ? { ...value, angle: 0 } : value;
     }
     function refreshContent(id, { area, step }) {
         const component = cards.get(id).component;
@@ -111,6 +114,17 @@ export function createCardScene(screen, play) {
         }
         afterDraw?.();
     }
+    const unsubscribeAlignment = onCardAlignmentChange(value => {
+        aligned = value;
+        if (!initialized) return;
+        model.retarget();
+        if (!model.motion) {
+            for (const [id, where] of locateSceneCards(display)) {
+                if (['hand', 'stock', 'deck', 'discard'].includes(where.area)) model.get(id).pose = poseFor(id);
+            }
+        }
+        draw();
+    });
     return {
         get counts() {
             const value = { deck: 0, hand: 0, field: 0, discard: 0, shipped: 0, transit: 0, stocks: { A: 0, B: 0, C: 0 } };
@@ -224,6 +238,6 @@ export function createCardScene(screen, play) {
             for (const { component, wrapper } of cards.values()) { releasePaintings(component.element); releasePaintingIcons(component.element); wrapper.remove(); }
             cards.clear(); content.clear(); placements.clear(); selected.clear(); initialized = false; busy = false; model = null; activeShipment = undefined;
         },
-        dispose() { this.reset(); for (const layer of layers.values()) layer.remove(); },
+        dispose() { unsubscribeAlignment(); this.reset(); for (const layer of layers.values()) layer.remove(); },
     };
 }

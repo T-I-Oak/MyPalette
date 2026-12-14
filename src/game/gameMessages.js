@@ -3,6 +3,14 @@ import { expandLanguageResource } from '../../../GameWorksOAK/src/lib/core/i18n.
 const translated = (ja, en) => ({ 'lang-store': { ja, en } });
 export const gameMessageResources = Object.fromEntries(Object.entries({
     settings: ['設定', 'Settings'], language: ['言語', 'Language'], close: ['閉じる', 'Close'],
+    cardAlignment: ['カード整列表示', 'Align cards'], settingOn: ['オン', 'On'], settingOff: ['オフ', 'Off'],
+    resetRecordsTitle: ['記録をリセットしますか？', 'Reset records?'], settingsCancel: ['キャンセル', 'Cancel'],
+    resetRecords: ['記録をリセット', 'Reset records'],
+    resetRecordsWarning: ['ランキングとギャラリーの記録をすべて消去します。この操作は取り消せません。', 'All ranking and gallery records will be deleted. This cannot be undone.'],
+    resetRecordsOngoing: ['進行中のゲームは続けられます。終了時の結果は、最初の記録として保存されます。', 'Your current game will continue. Its result will be saved as the first record when it ends.'],
+    resetRecordsSucceeded: ['記録をリセットしました。', 'Records have been reset.'],
+    resetRecordsFailed: ['記録をリセットできませんでした。保存先を確認し、もう一度お試しください。', 'Records could not be reset. Check browser storage and try again.'],
+    settingsSaveFailed: ['表示設定を保存できませんでした。もう一度お試しください。', 'Display preferences could not be saved. Please try again.'],
     titleMenu: ['タイトルメニュー', 'Title menu'], start: ['ゲーム開始', 'Start game'],
     records: ['記録', 'Records'], gallery: ['ギャラリー', 'Gallery'],
     ranking: ['ランキング', 'Ranking'], achievementsSoon: ['アチーブメント（準備中）', 'Achievements (coming soon)'],

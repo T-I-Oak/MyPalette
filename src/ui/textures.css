@@ -1,4 +1,6 @@
 .texture-paper { background: var(--ui-surface); border-color: var(--ui-border); }
+.texture-danger { color: var(--ui-inverse-text); background: var(--ui-invalid-strong-border); border-color: var(--ui-invalid-strong-border); }
+@media (hover: hover) { .texture-danger:hover:not(:disabled) { background: var(--ui-invalid-border); border-color: var(--ui-invalid-border); } }
 .texture-records { color: var(--ui-text); background: var(--ui-cork-surface) var(--cork-board-image) center / cover; border: 6px solid var(--ui-cork-frame); border-top-color: var(--ui-cork-frame-light); border-left-color: var(--ui-cork-frame-light); }
 .texture-records .RecordsTitle { text-shadow: 0 1px var(--ui-surface); }
 .texture-records .RecordsRow + .RecordsRow { border-top: 1px solid var(--ui-control-border); }
