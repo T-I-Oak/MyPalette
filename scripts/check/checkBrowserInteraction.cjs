@@ -10,6 +10,8 @@ const verifyDist = process.env.MYPALETTE_VERIFY_DIST === '1';
     try {
         const page = await browser.newPage({ hasTouch: true, viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
         const errors = [];
+        const developerRequests = [];
+        page.on('request', request => { if (new URL(request.url()).pathname.endsWith('/dev.html')) developerRequests.push(request.url()); });
         page.on('pageerror', error => errors.push(error.message));
         await installBuiltAssetRoutes(page, base);
         await page.goto(base);
@@ -101,6 +103,7 @@ const verifyDist = process.env.MYPALETTE_VERIFY_DIST === '1';
             assert.equal(await page.locator('.GameBrowserSurface').count(), 0);
         }
         assert.deepEqual(errors, []);
+        if (verifyDist) assert.deepEqual(developerRequests, [], 'production input check must never request dev.html');
         console.log(`PASS: ${verifyDist ? 'dist game only (developer scope excluded)' : 'development game and developer scope'}; zoom event cancellation, normal touch events, double tap clicks, dice CSS, rotation/A-B; Safari real-device zoom unverified`);
     } finally {
         await browser.close();
