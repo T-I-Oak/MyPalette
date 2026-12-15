@@ -3,6 +3,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
 const {version}=require('../../package.json');
 const {installBuiltAssetRoutes}=require('../lib/builtAssetRoutes.cjs');
 const base=process.argv[2]||'http://127.0.0.1:3000/MyPalette/';
+const verifyDist=process.env.MYPALETTE_VERIFY_DIST==='1';
 const startTitle=page=>page.getByRole('button',{name:'ゲーム開始',exact:true});
 const startDay=page=>page.getByRole('button',{name:'今日の仕事を始める',exact:true});
 const endDay=page=>page.getByRole('button',{name:'今日の仕事を終える',exact:true});
@@ -25,13 +26,14 @@ const waitForRoll=page=>page.waitForFunction(()=>{
  })));
  throw error;
 });
-(async()=>{const browser=await chromium.launch({channel:'msedge',headless:true});try{
+(async()=>{const browser=await chromium.launch({channel:process.env.MYPALETTE_BROWSER_CHANNEL||'msedge',headless:true});try{
  const runs=[],finalScreens=[];
  for(let i=0;i<4;i++){
   console.log('startup check run',i);
   const viewport=i===1?{width:390,height:844}:{width:1200,height:900};
   const context=await browser.newContext({viewport,deviceScaleFactor:1,reducedMotion:'reduce'});
-  const page=await context.newPage(),errors=[];
+  const page=await context.newPage(),errors=[],developerRequests=[];
+  page.on('request',request=>{if(new URL(request.url()).pathname.endsWith('/dev.html'))developerRequests.push(request.url());});
   await installBuiltAssetRoutes(page,base);
   page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400)errors.push(`${r.status()} ${r.url()}`);});
   await page.goto(base);
@@ -91,7 +93,11 @@ const waitForRoll=page=>page.waitForFunction(()=>{
     await waitForRoll(page);
     assert.match(await page.locator('.InfoDay').textContent(),new RegExp('Day '+day));
     await endDay(page).click();
-    await page.waitForFunction(()=>document.querySelector('.ResultJournal')?.inert===false || document.querySelector('[data-game-end-day]')?.disabled===false,null,{timeout:60000});
+    const confirmation=page.getByRole('button',{name:'仕事を終える',exact:true});
+    if(await confirmation.count())await confirmation.click();
+    await page.waitForFunction(previousDay=>document.querySelector('.ResultJournal')?.inert===false ||
+      (new RegExp(`Day ${previousDay+1}(?![0-9])`).test(document.querySelector('.InfoDay')?.textContent||'') &&
+       document.querySelector('[data-game-end-day]')?.disabled===false),day,{timeout:60000});
     if(await result.isVisible())break;
    }
    assert.ok(await result.isVisible());
@@ -112,11 +118,14 @@ const waitForRoll=page=>page.waitForFunction(()=>{
    assert.match(await page.locator('.InfoDay').textContent(),/Day 1/);
    assert.equal(await startDay(page).count(),0);
   }
-  assert.deepEqual(errors,[]);await context.close();
+  assert.deepEqual(errors,[]);
+  if(verifyDist)assert.deepEqual(developerRequests,[],'production startup must never request dev.html');
+  await context.close();
  }
  fs.writeFileSync('tmp_production_startup_runs.json',JSON.stringify(runs,null,2));
+ if(!verifyDist){
  const page=await browser.newPage({viewport:{width:1200,height:900}}),errors=[];
- const devBase='http://127.0.0.1:3000/MyPalette/';
+ const devBase=base;
  page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400)errors.push(`${r.status()} ${r.url()}`);});
  await page.goto(devBase+'dev.html#dice');await page.getByRole('button',{name:'カード設定を開く',exact:true}).waitFor();
  assert.equal(await page.locator('#app-version').textContent(),version);
@@ -127,7 +136,8 @@ const waitForRoll=page=>page.waitForFunction(()=>{
  assert.equal(await page.locator('.EaselLab').count(),0);assert.equal(await page.getByRole('button',{name:'イーゼル確認を開く',exact:true}).count(),0);
  await page.goto('about:blank');await page.goto(devBase+'dev.html#icons');await page.locator('#editor canvas').first().waitFor();
  assert.deepEqual(errors,[]);
+ }
  const report={conditions:{browser:browser.version(),deviceScaleFactor:1,cache:'fresh browser context per run',network:process.env.MYPALETTE_VERIFY_DIST==='1'?'dist assets routed in browser over existing localhost origin, no throttling':`${new URL(base).origin}, no throttling`,reducedMotion:true},runs,finalScreens};
  fs.writeFileSync('tmp_production_startup.json',JSON.stringify(report,null,2));console.log(JSON.stringify(report,null,2));
- console.log('PASS: stable title while loading, settings retry, day progression and restart in layouts A/B, developer tools');
+ console.log(`PASS: ${verifyDist?'dist game only (developer scope excluded)':'development game and developer scope'}; stable title while loading, settings retry, day progression and restart in layouts A/B`);
 }finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1;});
