@@ -43,7 +43,7 @@ const base = process.argv[2] || 'http://127.0.0.1:3003/MyPalette/';
         await page.locator('.EffectDetails').first().waitFor({ state: 'detached' });
         await holdIcon(page, anchor, false, async () => {
             assert.equal(await page.locator('.EffectDetails .EffectBodyRow').count(), 2);
-            assert.ok((await page.locator('.EffectDetails').innerText()).includes('名声値を増やす。'));
+            assert.ok((await page.locator('.EffectDetails').innerText()).includes('名声を獲得する。'));
             assert.equal(await page.locator('.EffectDetails [role="button"]').count(), 0);
             await assertNoKeyboardToggle(anchor, true);
         });

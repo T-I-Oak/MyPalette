@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { emptyRecords, recordResult, recordResultDetails, rankedResults, achievementRates, formatRate } from '../../../src/game/personalRecords.js';
 
-const result = (cards, fame = 1, day = 1, shipped = 0) => ({ fame, day, shipped: Array(shipped).fill({}),
+const result = (cards, fame = 1, day = 1, shipped = 0) => ({ fame, day, maxCredit: fame + 3, shipped: Array(shipped).fill({}),
     journal: { requests: cards.map(([id, step]) => ({ card: { id, step } })), progress: [], declines: [], credit: null } });
 
 test('再入手・後退・再達成は最高ステップ一つだけを加算し、代表作品を今回加算後に選ぶ', () => {
@@ -27,11 +27,11 @@ test('同ステップの代表作品は未丸め累積到達率とIDで選び、
     assert.equal(previous.totalGames, 2000);
 });
 
-test('3観点の上位の和集合のみ保存し、圏外でも累計を保持する', () => {
+test('4観点の上位の和集合のみ保存し、圏外でも累計を保持する', () => {
     let records = emptyRecords();
     for (let i = 0; i < 45; i++) records = recordResult(records, result([['A01', 0]], i, 45 - i, i % 15), i);
-    assert.ok(records.results.length <= 30);
-    for (const metric of ['fame', 'day', 'shipped']) assert.equal(rankedResults(records, metric).length, 10);
+    assert.ok(records.results.length <= 40);
+    for (const metric of ['fame', 'day', 'shipped', 'maxCredit']) assert.equal(rankedResults(records, metric).length, 10);
     assert.equal(new Set(records.results.map(r => r.order)).size, records.results.length);
     records = recordResult(records, result([['A01', 0]], -1, 0, 0), 99);
     assert.equal(records.results.some(r => r.order === 46), false);
@@ -43,7 +43,8 @@ test('同値は終了日時、さらに記録順で新しい結果を先にす�
     let records = recordResult(emptyRecords(), result([]), 100);
     records = recordResult(records, result([]), 101);
     records = recordResult(records, result([]), 101);
-    assert.deepEqual(rankedResults(records, 'fame').map(r => r.order), [3, 2, 1]);
+    for (const metric of ['fame', 'day', 'shipped', 'maxCredit'])
+        assert.deepEqual(rankedResults(records, metric).map(r => r.order), [3, 2, 1]);
     assert.deepEqual(rankedResults(emptyRecords(), 'fame'), []);
 });
 
@@ -66,4 +67,29 @@ test('a result outside all rankings still returns its fixed representatives with
     assert.deepEqual(next.counts.B01, [0, 0, 1, 0]);
     recordResult(next, result([['B01', 3]]), 101);
     assert.deepEqual(entry.paintings, [{ id: 'B01', step: 2 }]);
+});
+
+
+test('four disjoint rankings retain forty results independently of journal credit', () => {
+    let records = emptyRecords();
+    for (let group = 0; group < 4; group++) for (let i = 0; i < 10; i++) {
+        const input = result([['A01', 0]], 0, 0, 0); input.maxCredit = 0;
+        const metric = ['fame', 'day', 'shipped', 'maxCredit'][group];
+        if (metric === 'shipped') input.shipped = Array(100 + i).fill({});
+        else input[metric] = 100 + i;
+        records = recordResult(records, input, i);
+    }
+    assert.equal(records.results.length, 40);
+    assert.equal(rankedResults(records, 'maxCredit')[0].maxCredit, 109);
+    assert.equal(records.totalGames, 40); assert.equal(records.counts.A01[0], 40);
+});
+
+
+test('ranking saves game credit even when journal has no credit event', () => {
+    const input = result([]); input.maxCredit = 3;
+    const records = recordResult(emptyRecords(), input, 0);
+    assert.equal(records.results[0].maxCredit, 3);
+    input.maxCredit = 8;
+    input.journal.credit = { value: 99, day: 1, order: 1 };
+    assert.equal(recordResult(records, input, 1).results.find(entry => entry.order === 2).maxCredit, 8);
 });

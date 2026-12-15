@@ -11,7 +11,7 @@ const templates = {
     changeMaterial: ['未使用ダイスを選択し、現在の面の画材を{material}に変更する。', 'Select an unused die and change its current face material to {material}.'],
     changeSpecialFace: ['未使用ダイスを選択し、現在の面を{face}に変更する。', 'Select an unused die and change its current face to {face}.'],
     useDie: ['未使用ダイスを選択して使用済みにする。', 'Select unused dice and mark them as used.'],
-    increaseFame: ['名声値を増やす。', 'Increase fame.'],
+    increaseFame: ['名声を獲得する。', 'Increase fame.'],
     decreaseFame: ['名声値を減らす。', 'Decrease fame.'],
     drawCards: ['デッキからカードを引いて手札に加える。', 'Draw cards from the deck into your hand.'],
     gainStockCards: ['ストックの公開カードを選択して捨て札に加える。', 'Select revealed stock cards and add them to the discard pile.'],

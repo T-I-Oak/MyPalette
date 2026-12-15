@@ -1,5 +1,5 @@
-export function createRunJournal(initialCredit = 3) {
-    let sequence = 0, peak = null;
+export function createRunJournal() {
+    let sequence = 0;
     const requests = [], progress = [], declines = [];
     return {
         request(day, card) { requests.push({ day, order: ++sequence, card: { ...card } }); },
@@ -7,10 +7,10 @@ export function createRunJournal(initialCredit = 3) {
             if (card.step !== fromStep) progress.push({ day, order: ++sequence, fromStep, card: { ...card } });
         },
         decline(day, card) { declines.push({ day, order: ++sequence, card: { ...card } }); },
-        credit(day, value) {
-            if (value > (peak?.value ?? initialCredit)) peak = { day, order: ++sequence, value };
+        nextOrder() { return ++sequence; },
+        snapshot(peak = null) {
+            return structuredClone({ requests, progress, declines, credit: peak?.value > 3 ? peak : null });
         },
-        snapshot() { return structuredClone({ requests, progress, declines, credit: peak }); },
     };
 }
 

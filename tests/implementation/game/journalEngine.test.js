@@ -19,7 +19,8 @@ test('shipping records the peak before reward selection and credit records once'
     game.run(game.finishAchievement(card));
     assert.ok(s.pending);
     assert.equal(game.journal.snapshot().progress[0].card.step, 3);
-    assert.equal(game.journal.snapshot().credit.value, 4);
+    assert.equal(s.maxCredit, 4);
+    assert.equal(s.maxCreditDay, 1);
 });
 
 test('credit-zero notification precedes final fame and final snapshot includes it', () => {

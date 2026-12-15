@@ -29,6 +29,7 @@ export const gameMessageResources = Object.fromEntries(Object.entries({
     journalCoverTitle: ['アトリエ My Palette 作業日誌', 'Atelier My Palette Work Journal'],
     journalDayCount: ['{count}日', '{count} days'], journalFame: ['獲得名声', 'Fame earned'],
     journalDayUnit: ['日', ' days'], journalPaintingUnit: ['枚', ' paintings'],
+    maxCredit: ['最大信用', 'Peak credit'],
     journalShipped: ['出荷数', 'Paintings shipped'], journalPaintingCount: ['{count}枚', '{count} paintings'],
     journalDay: ['{day}日目', 'Day {day}'], journalOpen: ['アトリエを開いた。', 'Opened the atelier.'],
     journalClose: ['アトリエを閉鎖した。', 'Closed the atelier.'],

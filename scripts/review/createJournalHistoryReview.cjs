@@ -28,8 +28,8 @@ document.querySelector('#history-show').onclick = async () => {
     journal.request(3, { id: 'A01', step: 0 });
     journal.progress(3, { id: 'A01', step: 2 }, 0);
     journal.progress(3, { id: 'A01', step: 3 }, 2);
-    journal.credit(3, 4);
-    const result = { day: 3, fame: 7, shipped: [{ id: 'A01', step: 3 }], journal: journal.snapshot(), definitions: activeGame.session.game.definitions };
+    const peak = { day: 3, value: 4, order: journal.nextOrder() };
+    const result = { maxCredit: 4, day: 3, fame: 7, shipped: [{ id: 'A01', step: 3 }], journal: journal.snapshot(peak), definitions: activeGame.session.game.definitions };
     result.representativePaintings = recordResultDetails(emptyRecords(), result).entry.paintings;
     window.journalHistoryResult = structuredClone(result);
     review.open = false; resultScreen.begin(); await resultScreen.show(result);

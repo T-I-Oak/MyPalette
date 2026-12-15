@@ -22,7 +22,7 @@ async function open(page) {
 const read = page => page.evaluate(() => JSON.parse(localStorage.getItem('MyPalette')));
 async function seed(page) {
     await page.evaluate(async () => {
-        window.testStore.saveGalleryResult({ fame:5,day:2,shipped:[],journal:{requests:[{card:{id:'A01',step:0}}],progress:[],declines:[],credit:null} });
+        window.testStore.saveGalleryResult({ maxCredit:3,fame:5,day:2,shipped:[],journal:{requests:[{card:{id:'A01',step:0}}],progress:[],declines:[],credit:null} });
         const {saveDiceListPreferences} = await import('./src/game/diceListPreferences.js');
         saveDiceListPreferences({x:17,y:23},null);
     });
@@ -104,7 +104,7 @@ async function placements(page) {
             assert.deepEqual(await read(page),before);
             await page.evaluate(() => { Storage.prototype.setItem=window.originalSetItem; });
             await page.locator('.SettingsResetAccept').click();
-            assert.equal((await read(page)).playRecords.d.totalGames,0);
+            assert.equal((await read(page)).creditRecords.d.totalGames,0);
             assert.deepEqual((await read(page))['ui.diceList'],before['ui.diceList']);
             await page.locator('[data-alignment="true"]').click(); await page.locator('.SettingsClose').click();
             await page.reload(); assert.equal((await read(page))['ui.cardAlignment'].d,true);
@@ -154,9 +154,9 @@ async function placements(page) {
             await page.locator('[data-game-end-day]').click();
             const confirm=page.getByRole('button',{name:'Finish work',exact:true}); if(await confirm.count()) await confirm.click();
             await page.waitForFunction(()=>document.querySelector('.ResultJournal')?.inert===false,null,{timeout:30000});
-            assert.equal((await read(page)).playRecords.d.totalGames,1);
+            assert.equal((await read(page)).creditRecords.d.totalGames,1);
             await reset(page); assert.equal(await page.locator('.ResultJournal').count(),1);
-            assert.equal((await read(page)).playRecords.d.totalGames,0);
+            assert.equal((await read(page)).creditRecords.d.totalGames,0);
             await page.locator('.SettingsClose').click(); await page.getByRole('button',{name:'Finish',exact:true}).click();
             assert.equal(await page.getByRole('button',{name:'Records',exact:true}).count(),0);
             await page.getByRole('button',{name:'Start game',exact:true}).click(); await ready(page);

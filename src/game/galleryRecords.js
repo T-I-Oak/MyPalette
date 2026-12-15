@@ -2,7 +2,7 @@ import { DataManager } from '../../../GameWorksOAK/src/lib/core/dataManager.js';
 import { emptyRecords, recordResultDetails } from './personalRecords.js';
 
 const GAME_ID = 'MyPalette';
-const KEY = 'playRecords';
+const KEY = 'creditRecords';
 const MIGRATION = { init: emptyRecords };
 
 export function loadGalleryRecords() {

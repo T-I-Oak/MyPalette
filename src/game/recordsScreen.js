@@ -8,7 +8,7 @@ import { cardName } from '../cardNames.js';
 import { createScrollBar } from '../ui/scrollBar.js';
 import './recordsScreen.css';
 
-const metrics = { fame: 'journalFame', day: 'journalDays', shipped: 'journalShipped' };
+const metrics = { fame: 'journalFame', day: 'journalDays', shipped: 'journalShipped', maxCredit: 'maxCredit' };
 const make = (tag, className) => { const node = document.createElement(tag); node.className = className; return node; };
 function text(tag, className, key) { return bindText(make(tag, className), () => gameText(key)); }
 function button(key, action) {

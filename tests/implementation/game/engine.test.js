@@ -174,3 +174,28 @@ test('flyers are consumed before credit reaches zero even with empty stocks', ()
     assert.equal(s.flyers, 0); assert.equal(s.orderCost, 5); assert.equal(s.progress, 1);
     assert.equal(s.credit, 0); assert.equal(s.phase, 'finished'); assert.equal(s.pending, null);
 });
+
+
+test('game owns peak credit, first arrival and journal occurrence order', () => {
+    const game = make(), s = game.state;
+    assert.equal(s.maxCredit, 3); assert.equal(s.maxCreditDay, 1);
+    const ship = () => {
+        const card = s.hand.pop(); card.step = 2; s.field.push(card);
+        game.definitions[card.id].steps[2] = { goals: [], playEffects: [], achievementEffects: [] };
+        game.run(game.finishAchievement(card));
+    };
+    ship(); assert.equal(s.maxCredit, 4); assert.equal(s.maxCreditDay, 1);
+    s.credit = 3; s.day = 2; ship();
+    assert.equal(s.maxCredit, 4); assert.equal(s.maxCreditDay, 1);
+    s.day = 3; ship(); assert.equal(s.maxCredit, 5); assert.equal(s.maxCreditDay, 3);
+    s.phase = 'finished';
+    const result = game.result();
+    assert.equal(result.maxCredit, 5); assert.equal(result.maxCreditDay, 3);
+    assert.deepEqual(result.journal.credit, { value: 5, day: 3, order: s.maxCreditOrder });
+    assert.ok(result.journal.progress.at(-1).order < result.journal.credit.order);
+    result.journal.credit.value = 99; assert.equal(game.result().maxCredit, 5);
+    const fresh = make(); fresh.state.phase = 'finished';
+    fresh.state.credit = 0;
+    assert.equal(fresh.result().maxCredit, 3); assert.equal(fresh.result().maxCreditDay, 1);
+    assert.equal(fresh.result().journal.credit, null);
+});

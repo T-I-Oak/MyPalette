@@ -23,10 +23,10 @@ document.querySelector('#result-prepare').onclick=async()=>{
     for(const card of game.state.hand) records.request(1,{...card,step:0});
     cards.forEach((id,i)=>{records.request(1+i%4,{id,step:0});records.progress(2+i%4,{id,step:3},0);});
     records.progress(2,{id:Object.keys(game.definitions)[44],step:2},0);
-    if(count) records.credit(5,3+count);
+    const peak = count ? { day: 5, value: 3 + count, order: records.nextOrder() } : null;
     review.open=false;
     resultScreen.begin();
-    const result={day:7,fame:count*7,shipped:cards.map(id=>({id,step:3})),journal:records.snapshot(),definitions:game.definitions};
+    const result={day:7,fame:count*7,shipped:cards.map(id=>({id,step:3})),journal:records.snapshot(peak),definitions:game.definitions};
     result.representativePaintings=recordResultDetails(emptyRecords(),result).entry.paintings;
     const showing=resultScreen.show(result);
     if(document.querySelector('#result-images').value==='failed') {
