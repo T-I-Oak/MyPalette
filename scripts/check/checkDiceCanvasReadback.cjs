@@ -104,7 +104,7 @@ if (!base || !baseline) throw Error('Usage: node scripts/check/checkDiceCanvasRe
                     const a = before[i], b = after[i];
                     if (a.width !== b.width || a.height !== b.height) throw Error(`Dimensions changed: ${JSON.stringify(a.face)}`);
                     let hitChanges = 0;
-                    for (let p = 0; p < a.hits.length; p++) if (a.hits[p] !== b.hits[p]) hitChanges++;
+                    for (let p = 0; p < Math.max(a.hits.length, b.hits.length); p++) if (a.hits[p] !== b.hits[p]) hitChanges++;
                     const oldPixels = await decode(a.url), newPixels = await decode(b.url);
                     let channels = 0, alpha = 0, max = 0;
                     const histogram = {};
@@ -126,7 +126,7 @@ if (!base || !baseline) throw Error('Usage: node scripts/check/checkDiceCanvasRe
                 exactHitMasks: differences.every(diff => diff.hitChanges === 0) }, null, 2));
             assert.deepEqual(messages.filter(message => /willReadFrequently|multiple readback/i.test(message.text)), []);
             assert.equal(differences.filter(diff => diff.channels).length, 0, 'Decoded pixel differences; inspect tmp_dice_canvas_readback/pixel-differences.json');
-            assert.deepEqual(messages.filter(message => /willReadFrequently|multiple readback/i.test(message.text)), []);
+            assert.equal(differences.filter(diff => diff.hitChanges).length, 0, 'Hit mask differences; inspect tmp_dice_canvas_readback/pixel-differences.json');
             fs.writeFileSync(path.join(output, 'result.json'), JSON.stringify({ browser: browser.version(), faces: result.samples.length,
                 exactImagesAndHitMasks: true, cacheAndDispose: true, contexts: result.contexts, errors }, null, 2));
         }

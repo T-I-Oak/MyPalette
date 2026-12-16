@@ -99,6 +99,7 @@ node scripts/check/checkBrowserInteraction.cjs <開発URL>
 `node scripts/check/checkDiceCanvasReadback.cjs <開発URL> <tmp_基準JSON> --capture`で変更前の全28種の画像・寸法・全画素のクリック判定を保存する。
 変更後は同じブラウザー版・素材・URL条件で`--capture`を外して実行する。初回コンテキスト属性、生成画像のアルファとの判定一致、透明領域、キャッシュ再利用と破棄後の再生成、共有描画の既定設定、コンソール警告を確認する。
 比較はPNGを復号した全画素と判定マスクの厳密一致とし、バックエンド由来でも差があれば非ゼロ終了する。差を自動許容しない。`tmp_dice_canvas_readback/`の`pixel-differences.json`、`comparison.json`、`current.json`、`console.json`を調べ、範囲・原因・対応判断を実装報告に残す。
+比較器の回帰検証は`node scripts/check/checkDiceCanvasReadbackRegression.cjs <開発URL>`。同一画像・判定での成功と、画像を変えず判定ビットだけを反転／マスクを短縮／延長した各ケースでの非ゼロ終了・成功結果非生成を実ブラウザーで確認する。各ケースは専用の一時ディレクトリで実行し、証跡を`tmp_dice_canvas_regression-*/`へ保存する。これは比較器の合否判定の検証であり、変更前画像との差の許容を意味しない。
 
 ## 個別オプションと出力
 
