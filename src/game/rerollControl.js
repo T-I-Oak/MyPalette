@@ -1,4 +1,4 @@
-import { showGameConfirmation } from './confirmation.js';
+import { showGameConfirmation, createConfirmationControl } from './confirmation.js';
 import { matchingDice } from './goals.js';
 
 export function needsRerollConfirmation(game) {
@@ -8,20 +8,12 @@ export function needsRerollConfirmation(game) {
 }
 
 export function createRerollControl({ canReroll, hasAchievable, confirm, execute }) {
-    let pending = null, disposed = false, close;
-    return {
-        request(id) {
-            if (disposed || pending || !canReroll(id)) return;
-            if (!hasAchievable()) { execute(id); return; }
-            const token = pending = {};
-            close = confirm(accepted => {
-                if (disposed || pending !== token) return;
-                pending = null; close = null;
-                if (accepted && canReroll(id)) execute(id);
-            });
-        },
-        dispose() { disposed = true; pending = null; close?.(); },
-    };
+    return createConfirmationControl({
+        canExecute: canReroll,
+        reason: () => hasAchievable() ? 'achievable' : null,
+        confirm: (message, answer) => confirm(answer),
+        execute,
+    });
 }
 
 export function mountRerollControl(root, game, blocked, execute) {

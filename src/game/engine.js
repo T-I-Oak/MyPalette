@@ -3,7 +3,7 @@ import { describeEffect } from '../cardSummary.js';
 import { initialFaces, shuffle, roll, currentFace } from './dice.js';
 import { satisfiesSelection } from './goals.js';
 import { resolveEffects, stockCards, specialEffects } from './effects.js';
-import { createRunJournal } from './runJournal.js';
+import { createRunJournal, INITIAL_CREDIT } from './runJournal.js';
 
 export const FLYER_PROGRESS_PER_FLYER = 2;
 
@@ -28,7 +28,7 @@ export class Game {
         this.manualDayEnd = manualDayEnd;
         this.deckEvents = [];
         this.state = {
-            day: 0, fame: 0, credit: 3, maxCredit: 3, maxCreditDay: 1, maxCreditOrder: null, flyers: 0, progress: 0, orderCost: 3, rerolls: 0,
+            day: 0, fame: 0, credit: INITIAL_CREDIT, maxCredit: INITIAL_CREDIT, maxCreditDay: 1, maxCreditOrder: null, flyers: 0, progress: 0, orderCost: 3, rerolls: 0,
             phase: 'betweenDays', pending: null, achievement: null, dice: [], deck: [], hand: [], field: [], discard: [], shipped: [],
             stocks: {}, public: {}, reserved: [], logs: [], dayEndDice: null, rollRequest: null, recycleRequest: null,
             dayEndRequest: null, effectNotices: [],

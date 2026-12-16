@@ -6,7 +6,18 @@
 
 ### 1. バグ修正
 
-なし。
+#### MP80-01: 縦画面ギャラリーで展示物が画面幅を超え、1枚入りきらない
+
+- 現象: 縦画面（375×667）で展示物の右端が切れ、1枚が画面幅に入りきらないことを実画面で確認した（v0.80定期見直し B-2）。
+- 原因: 段数判定が画面高さのみで決まる（`galleryScreen.js`。2段には高さ590px以上、3段には885px以上が必要）。段数を決める際に幅側の制約も必要である。
+- 修正時: spec/24の段数記述（通常2〜3段、短い横画面1段）を実態へ合わせる。
+- 検証: `checkGallery` に段数の確認と「展示物1枚が画面幅に入りきること」の確認を足す。現行の `checkGallery` はどちらも検査していない。
+
+#### MP80-02: ギャラリーのスワイプが少し動いて止まる
+
+- 現象: ギャラリーのスワイプが少し動いて止まることをChromeエミュレータで観測した。MP80-01とは別件である。
+- 原因は未確認。仮説は、`galleryScroll.js:51` 付近のポインターキャプチャ再取得で `lostpointercapture` が発火し、ドラッグが取り消されるというもの。タッチには暗黙キャプチャがあるため、マウスでは再現しないことの説明が付くが、確定していない。
+- 対応: 再現確認から始める。横スクロールバーの共通部品一般化（MP80-04）とあわせて扱う。
 
 ### 2. 追加機能
 
@@ -25,6 +36,58 @@
 #### MP40-13: カードのアイコン描画をカードごとに1枚の Canvas にまとめる
 
 - 改善: カード上のアイコンごとに Canvas を作る方式を改め、カードごとに共有の Canvas に描画する。正式版のカード表示とサイズ変更時の描画を確認する。
+
+#### MP80-03: 保存失敗を共通ライブラリで吸収し、ゲーム側の保存失敗処理を除去する
+
+- 方向（v0.80定期見直し B-1）: 保存失敗は共通ライブラリが吸収する（alertとリトライ程度）。ゲーム側は保存で例外が発生しないものとして動いてよい。これは共通側への申し送りであり、リトライ回数等の詳細は共通側で決める。
+- ライブラリ吸収後、ゲーム側の保存失敗処理を除去する。対象はspec/20・21の保存失敗時の記述、設定画面のcatch／通知、検証スクリプトの保存失敗ケースである。
+- あわせて同じ機会に、`main.js`・`createSettings.js` の裸のcatchが外界エラーとプログラムのバグを区別していない点を直す（同 S-9）。捕捉範囲を絞り、バグは顕在化させる。
+
+#### MP80-04: 横スクロールバーを共通部品へ一般化する
+
+- 改善（v0.80定期見直し S-1）: `createScrollBar` を方向パラメータで一般化し、名前を方向中立にする。矢印・質感は共通名へ寄せ、暗黙のCSS依存を解消する。記録画面の同型の暗黙依存も含める。
+- ギャラリーのスワイプのバグ修正（MP80-02）とあわせて扱う。
+
+#### MP80-05: 小ヘルパーを共通モジュールへ寄せる
+
+- 改善（v0.80定期見直し S-2）: 要素生成の複製（5ファイル）、ボタン生成の複製（3複製）、inertの退避・復元（4箇所）を整理する。DOM生成の最小ヘルパーとinert退避を共通モジュールへ寄せる。
+- 範囲は新規画面群から始める。
+
+#### MP80-06: 絵画要素の生成を一本化する
+
+- 改善（v0.80定期見直し S-3）: `resultJournal.js` の同一処理を `paintingArtworkElement` へ寄せ、`Card.js` はaltを引数化して寄せる。
+- 要素生成のテスト追加とあわせて行う。現在、要素生成の単体テストはない。
+
+#### MP80-07: 確認UIのクラス名を汎用名へ改名する
+
+- 改善（v0.80定期見直し S-7の改名分）: `RerollOverlay` 等のリロール専用の確認UIクラス名を汎用名へ改名し、定義を `view.css` から適切な場所へ移す。検証スクリプト・テストの参照も更新する。
+- `JournalScrollArrow` の流用も同種である。MP80-04の矢印の共通名化と重複しないよう、あわせて扱う。
+
+#### MP80-08: texture-recordsを意味名へ改名し、枠幅を機能側へ移す
+
+- 改善（v0.80定期見直し S-6）: `texture-records`（実体はコルクボード質感）を意味名へ改名し、枠幅は機能側へ移行する。`.GalleryStatistics.texture-paper` の上書きも解消する。
+- 見た目に関わるため、オーナー確認が要る。
+
+#### MP80-09: CSSの責務分離を完了させる
+
+- 改善（v0.80定期見直し D-4）: 機能クラス内の質感指定と色リテラルを分離する。
+- 完了により、spec/11の責務分離が未完了である旨の宣言はv0.80定期見直しで除去した。`texture-journal-thumb` の定義が `resultScreen.css` に残る点もこの項目に含める（`textures.css` へ移すとカスケード順の変化でつまみの枠色が変わるため、枠色の意図とあわせて判断する）。
+
+#### MP80-10: 互換入口スクリプト8件を削除する
+
+- 改善（v0.80定期見直し D-5／S-8）: `checkCardScene.cjs`／`checkCardSceneLimits.cjs` への単なるrequireである互換入口スクリプト8件の削除候補。対象は `scripts/check/checkAchievementMaterials.cjs`、`checkConsecutiveAchievements.cjs`、`checkDeckMotion.cjs`、`checkDiscardMotion.cjs`、`checkRecycleMotion.cjs`、`checkStockArea.cjs`、`checkStockDiscardMotion.cjs`、`checkStockMotion.cjs` である。
+- 選定表とspec引用は、v0.80定期見直しで実スクリプトへ向け直した。
+
+#### MP80-11: テスト命名を整理する
+
+- 改善: `tests/implementation` 配下で同名のsrcがない14件を、以下の分類で整理する。
+- 対象ソース名へ寄せるもの（3件）: `devServer.test.js`（`cardSettingsPlugin` へ）、`verificationRunner.test.js`（`scripts/lib/verificationRunner.cjs` に対応する名前・置き場所へ）、`ui/settings.test.js`（`createSettings` へ）。
+- 要求テストへ移すもの（10件。流れの確認は `tests/spec` へ）: `dice/readyMotion.test.js`、`dice/scaledField.test.js`、`game/achievementStaging.test.js`、`game/dayStart.test.js`、`game/deckEvents.test.js`、`game/journalEngine.test.js`、`game/largePalette.test.js`、`game/rollRequests.test.js`、`game/startRoll.test.js`、`paintingImageSizes.test.js`。
+- 束ねを分割するもの（1件）: `game/translations.test.js` をカード名・ゲーム文言・カード文言のリソースごとに分割する。
+
+#### MP80-12: ブラウザーチャンネル指定を統一する
+
+- 改善（v0.80定期見直し S-10）: 新規checkスクリプトで `msedge` 固定と環境変数方式が混在している。Edgeのない環境では半分が動かないため、指定方式を統一する。
 
 ### 4. アチーブメント（最後に対応）
 

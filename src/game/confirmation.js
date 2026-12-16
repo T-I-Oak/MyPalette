@@ -1,6 +1,27 @@
 import { bindText, bindAttribute } from '../ui/localization.js';
 import { gameText } from './gameMessages.js';
 
+// Confirmation gate shared by actions that may need the player's consent:
+// reason() returns a message key when confirmation is required, or null to
+// execute immediately. canExecute is checked again after acceptance.
+export function createConfirmationControl({ canExecute, reason, confirm, execute }) {
+    let pending = null, disposed = false, close;
+    return {
+        request(...args) {
+            if (disposed || pending || !canExecute(...args)) return;
+            const message = reason(...args);
+            if (!message) { execute(...args); return; }
+            const token = pending = {};
+            close = confirm(message, accepted => {
+                if (disposed || pending !== token) return;
+                pending = null; close = null;
+                if (accepted && canExecute(...args)) execute(...args);
+            });
+        },
+        dispose() { disposed = true; pending = null; close?.(); close = null; },
+    };
+}
+
 export function showGameConfirmation(root, messageKey, acceptKey, answer) {
     const overlay = document.createElement('div'); overlay.className = 'RerollOverlay texture-scrim-light';
     const dialog = document.createElement('section');

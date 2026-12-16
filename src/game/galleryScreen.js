@@ -7,6 +7,13 @@ import { releasePaintings } from './paintingImages.js';
 import { createGalleryScroll } from './galleryScroll.js';
 import './galleryScreen.css';
 
+const WALL_HEIGHT_RATIO = .78;
+const MIN_WALL_HEIGHT_PER_ROW = 230;
+const CEILING_HEIGHT_RATIO = .12;
+const FLOOR_HEIGHT_RATIO = .1;
+const ROOM_IMAGE_WIDTH = 1626;
+const ROOM_IMAGE_HEIGHT = 912;
+
 const element = (tag, className) => {
     const node = document.createElement(tag); node.className = className; return node;
 };
@@ -38,12 +45,12 @@ export function createGalleryScreen(root, records, definitions, onExit) {
     }
     const bar = createGalleryScroll(viewport, content); screen.insertBefore(bar.controls, footer);
     const observer = new ResizeObserver(() => {
-        const wallHeight = viewport.clientHeight * .78;
-        const rows = Math.max(1, Math.min(3, Math.floor(wallHeight / 230)));
+        const wallHeight = viewport.clientHeight * WALL_HEIGHT_RATIO;
+        const rows = Math.max(1, Math.min(3, Math.floor(wallHeight / MIN_WALL_HEIGHT_PER_ROW)));
         content.style.setProperty('--gallery-rows', rows);
-        content.style.setProperty('--gallery-floor-height', `${viewport.clientHeight * .1}px`);
-        content.style.setProperty('--gallery-ceiling-height', `${viewport.clientHeight * .12}px`);
-        const tileWidth = Math.ceil(screen.clientHeight * 1626 / 912);
+        content.style.setProperty('--gallery-floor-height', `${viewport.clientHeight * FLOOR_HEIGHT_RATIO}px`);
+        content.style.setProperty('--gallery-ceiling-height', `${viewport.clientHeight * CEILING_HEIGHT_RATIO}px`);
+        const tileWidth = Math.ceil(screen.clientHeight * ROOM_IMAGE_WIDTH / ROOM_IMAGE_HEIGHT);
         room.style.setProperty('--gallery-tile-width', `${tileWidth}px`);
         const count = Math.ceil((content.scrollWidth + screen.clientWidth) / tileWidth);
         if (Number.isFinite(count) && count !== roomTrack.children.length) {

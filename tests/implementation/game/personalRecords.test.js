@@ -27,6 +27,13 @@ test('同ステップの代表作品は未丸め累積到達率とIDで選び、
     assert.equal(previous.totalGames, 2000);
 });
 
+test('同グレードでステップと累積到達数が同点の代表作品はID降順に選ぶ', () => {
+    const previous = emptyRecords(); previous.totalGames = 5;
+    previous.counts = { A01: [0, 0, 0, 5], A02: [0, 0, 0, 5], A03: [0, 0, 0, 5], A15: [0, 0, 0, 5] };
+    const next = recordResult(previous, result([['A01', 3], ['A02', 3], ['A03', 3], ['A15', 3]]), 100);
+    assert.deepEqual(next.results[0].paintings.map(p => p.id), ['A15', 'A03', 'A02']);
+});
+
 test('4観点の上位の和集合のみ保存し、圏外でも累計を保持する', () => {
     let records = emptyRecords();
     for (let i = 0; i < 45; i++) records = recordResult(records, result([['A01', 0]], i, 45 - i, i % 15), i);

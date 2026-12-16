@@ -91,7 +91,6 @@ export class Card extends MoveObject {
             bindAttribute(image, 'alt', () => layer.step === currentStep || currentStep === 0 ? name() : '');
             image.classList.toggle('state-masked', layer.masked); art.append(image);
         }
-        art.classList.toggle('state-incomplete', currentStep < 3);
 
         const tabs = make('div', 'PaintingTabs');
         tabs.setAttribute('role', 'tablist');

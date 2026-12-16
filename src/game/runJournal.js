@@ -1,3 +1,7 @@
+// Defined here because engine.js already depends on this module; defining it
+// in engine.js and importing it back would create a cycle.
+export const INITIAL_CREDIT = 3;
+
 export function createRunJournal() {
     let sequence = 0;
     const requests = [], progress = [], declines = [];
@@ -9,7 +13,7 @@ export function createRunJournal() {
         decline(day, card) { declines.push({ day, order: ++sequence, card: { ...card } }); },
         nextOrder() { return ++sequence; },
         snapshot(peak = null) {
-            return structuredClone({ requests, progress, declines, credit: peak?.value > 3 ? peak : null });
+            return structuredClone({ requests, progress, declines, credit: peak?.value > INITIAL_CREDIT ? peak : null });
         },
     };
 }
