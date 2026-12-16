@@ -94,6 +94,12 @@ node scripts/check/checkBrowserInteraction.cjs <開発URL>
 | createStockReview.cjs | tmp_stock_review.html | ストック配置。取得進行はcheckStockAcquisitionを併用 |
 | createUseDiceReview.cjs | tmp_use_dice_review.html | 使用済み化選択。正式接続はcheckUseDiceを併用 |
 
+## ダイス結果Canvasの変更前後比較
+
+`node scripts/check/checkDiceCanvasReadback.cjs <開発URL> <tmp_基準JSON> --capture`で変更前の全28種の画像・寸法・全画素のクリック判定を保存する。
+変更後は同じブラウザー版・素材・URL条件で`--capture`を外して実行する。初回コンテキスト属性、生成画像のアルファとの判定一致、透明領域、キャッシュ再利用と破棄後の再生成、共有描画の既定設定、コンソール警告を確認する。
+比較はPNGを復号した全画素と判定マスクの厳密一致とし、バックエンド由来でも差があれば非ゼロ終了する。差を自動許容しない。`tmp_dice_canvas_readback/`の`pixel-differences.json`、`comparison.json`、`current.json`、`console.json`を調べ、範囲・原因・対応判断を実装報告に残す。
+
 ## 個別オプションと出力
 
 証跡は各スクリプト内の`tmp_`名（主にフォルダー、一部はルートの画像・JSON）。一括実行は工程ログと結果を専用フォルダーへ集約する。自動検証は外部投稿を行わない。`checkResultShare`は検証用ブラウザーの実クリップボードへコピー・貼り付けするため、必要な内容を退避してから実行する。模擬コピーとは分ける。
