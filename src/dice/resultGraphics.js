@@ -20,11 +20,11 @@ export async function loadResultGraphics() {
             const key = JSON.stringify(face);
             if (cache.has(key)) return cache.get(key).url;
             let canvas;
-            if (face.special) canvas = specialIconCanvas(face.special);
+            if (face.special) canvas = specialIconCanvas(face.special, 256, { willReadFrequently: true });
             else {
                 const [gray, fixed] = assets[face.material];
                 canvas = document.createElement('canvas'); canvas.width = gray.naturalWidth; canvas.height = gray.naturalHeight;
-                const ctx = canvas.getContext('2d');
+                const ctx = canvas.getContext('2d', { willReadFrequently: true });
                 ctx.drawImage(gray, 0, 0);
                 const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
                 colorizeGrayscale(pixels.data, INKS[face.color]);
