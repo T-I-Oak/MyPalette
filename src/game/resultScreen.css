@@ -32,7 +32,6 @@
 .JournalEvent { display: flex; align-items: center; gap: 14px; margin-block: 12px; min-height: 54px; }
 .JournalEvent p { margin: 0; min-width: 0; overflow-wrap: anywhere; }
 .JournalRepresentative { display: inline-block; margin-inline-start: .4em; padding: .1em .45em; border: 1px solid; border-radius: .3em; font-size: .65em; vertical-align: baseline; }
-.texture-journal-representative { color: var(--ui-goal-text); background: var(--ui-goal-surface); border-color: var(--ui-goal-border); }
 .JournalThumbnail { display: block; flex: 0 0 clamp(74px, 15vw, 120px); width: clamp(74px, 15vw, 120px); padding: 0; border: 0; background: none; cursor: pointer; }
 .JournalThumbnail .PaintingArtwork { margin: 0; }
 .JournalThumbnail:focus-visible { outline: 3px solid var(--ui-focus); }
@@ -47,22 +46,19 @@
 .ResultScreen.state-expanding .JournalRecap, .ResultScreen.state-expanding .JournalScrollControls, .ResultScreen.state-expanding .JournalActions { visibility: hidden; }
 .ResultScreen.state-expanding .JournalViewport { overflow: visible; }
 .JournalPainting.state-unavailable { background: var(--ui-journal-paper); border: 1px solid var(--ui-journal-edge); }
-.texture-journal-track { background: var(--ui-journal-spine); }
 .ResultShareStage { position: fixed; left: -20000px; top: 0; width: 1584px; pointer-events: none; }
 .ResultShareImage { container-type: inline-size; box-sizing: border-box; width: 1584px; height: 1640px; padding: 48px; display: flex; flex-direction: column; align-items: center; gap: 32px; font-family: system-ui, sans-serif; }
-.texture-share-backdrop { background: var(--ui-cork-surface); color: var(--ui-text); }
 .ResultShareLogo { width: 640px; height: 260px; object-fit: contain; }
 .ResultSharePaper { flex: none; width: 1488px; height: 1172.363636px; aspect-ratio: 33 / 26; overflow: hidden; }
 .ResultShareCopyright { font-size: 28px; line-height: 1; padding: 8px 16px; border-radius: 4px; }
 .ResultShareConfirm h2 { margin: 0 0 16px; }
 .ResultShareConfirm p { margin: 0 0 16px; white-space: pre-line; }
 .ResultShareStatus { margin: 0; min-height: 42px; text-align: center; font-size: 14px; }
-.texture-share-status { color: var(--ui-journal-paper); }
 .ResultShareConfirm { box-sizing: border-box; width: min(532px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 24px); border: 2px solid; border-radius: 12px; padding: 24px; font: 18px/1.6 system-ui, sans-serif; }
-.texture-share-paper { color: var(--ui-text); background: var(--ui-journal-paper); border-color: var(--ui-journal-edge); }
 .ResultShareConfirm .Button { margin: 8px; min-height: 44px; }
 .ResultShareConfirm .Button:focus { outline: none; }
 .ResultShareConfirm .Button:focus-visible { outline: 3px solid var(--ui-focus); outline-offset: 3px; }
+/* Kept here: textures.css loads after layout.css, so moving this would let border-color override .ScrollThumb's border shorthand and change the thumb border color. */
 .texture-journal-thumb { background: var(--ui-journal-paper); border-color: var(--ui-journal-edge); color: var(--ui-journal-spine); }
 @media (max-height: 480px) {
     .ResultJournal { gap: 8px; width: min(852px, 100cqw, calc((100cqh - 90px) * 66 / 52 + 32px)); }

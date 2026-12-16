@@ -45,7 +45,6 @@ export function createResultJournal(root, result, onExit) {
                 bindAttribute(thumbnail, 'aria-label', () => cardName(event.card.id));
                 const artwork = element('div', 'PaintingArtwork');
                 artwork.style.setProperty('--painting-mask', artworkMask.css);
-                artwork.classList.toggle('state-incomplete', event.card.step < 3);
                 for (const layer of artworkLayers(event.card.step)) {
                     const image = element('img', 'PaintingImage'); image.alt = ''; image.draggable = false;
                     bindPainting(image, event.card.id, layer.step);

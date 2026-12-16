@@ -7,7 +7,7 @@
 .GalleryTitle {
     margin: 0; justify-self: center; padding: 5px 24px; text-align: center; font-size: 24px;
     color: var(--ui-text); background: var(--ui-message-surface); border: 1px solid var(--ui-control-border);
-    border-radius: 4px; box-shadow: 0 2px 8px #0006;
+    border-radius: 4px; box-shadow: 0 2px 8px var(--ui-soft-shadow);
 }
 .GalleryViewport { min-height: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; touch-action: none; }
 .GalleryViewport::-webkit-scrollbar { display: none; }

@@ -57,7 +57,7 @@ export function createGalleryViewer(screen, records, definitions) {
         const statistics = element('div', 'GalleryStatistics texture-paper');
         achievementRates(records, id).forEach(([numerator, denominator], index) => {
             const row = element('div', 'GalleryStatistic');
-            const label = element('span', 'GalleryStatisticLabel');
+            const label = element('span', '');
             bindText(label, () => gameText(['acquisitionRate', 'shippingRate', 'completionRate'][index]));
             const value = element('span', 'GalleryStatisticValue'); value.textContent = formatRate(numerator, denominator);
             row.append(label, value); statistics.append(row);

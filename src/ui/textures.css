@@ -53,6 +53,11 @@
     background: linear-gradient(var(--ui-sticky-note-adhesive) 18%, var(--ui-sticky-note-paper) 18%);
     box-shadow: 0 2px 3px var(--ui-cork-shadow);
 }
+.texture-journal-representative { color: var(--ui-goal-text); background: var(--ui-goal-surface); border-color: var(--ui-goal-border); }
+.texture-journal-track { background: var(--ui-journal-spine); }
+.texture-share-backdrop { background: var(--ui-cork-surface); color: var(--ui-text); }
+.texture-share-status { color: var(--ui-journal-paper); }
+.texture-share-paper { color: var(--ui-text); background: var(--ui-journal-paper); border-color: var(--ui-journal-edge); }
 .texture-easel-shadow::before { background: radial-gradient(ellipse at center, var(--ui-easel-shadow), transparent 72%); }
 .texture-surface-muted { border-color: var(--ui-surface-muted-border); background: var(--ui-surface-muted); }
 .texture-label-inverse { color: var(--ui-inverse-text); background: var(--ui-inverse-surface); }

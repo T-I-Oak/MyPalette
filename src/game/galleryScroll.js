@@ -2,6 +2,9 @@ import { scrollBarMetrics, scrollForThumb } from '../ui/scrollBar.js';
 import { bindAttribute } from '../ui/localization.js';
 import { gameText } from './gameMessages.js';
 
+const ARROW_SCROLL_RATIO = .8;
+const DRAG_THRESHOLD_PX = 6;
+
 export function createGalleryScroll(viewport, content) {
     const element = document.createElement('div'); element.className = 'ScrollBar GalleryScroll texture-journal-track';
     const thumb = document.createElement('div'); thumb.className = 'ScrollThumb GalleryThumb texture-journal-thumb'; element.append(thumb);
@@ -10,7 +13,7 @@ export function createGalleryScroll(viewport, content) {
         const button = document.createElement('button'); button.className = 'JournalScrollArrow GalleryScrollArrow';
         button.type = 'button'; button.tabIndex = -1; button.textContent = symbol;
         bindAttribute(button, 'aria-label', () => gameText(key));
-        button.addEventListener('click', () => { viewport.scrollLeft += direction * viewport.clientWidth * .8; });
+        button.addEventListener('click', () => { viewport.scrollLeft += direction * viewport.clientWidth * ARROW_SCROLL_RATIO; });
         return button;
     }
     controls.append(arrow('◀', 'galleryScrollLeft', -1), element, arrow('▶', 'galleryScrollRight', 1));
@@ -47,7 +50,7 @@ export function createGalleryScroll(viewport, content) {
     function move(event) {
         if (drag?.id !== event.pointerId) return;
         const delta = (event.clientX - drag.x) / drag.scale;
-        if (!drag.moved && Math.abs(delta) < 6) return;
+        if (!drag.moved && Math.abs(delta) < DRAG_THRESHOLD_PX) return;
         drag.moved = true; suppressClick = true; drag.host.setPointerCapture(event.pointerId);
         const value = metrics();
         viewport.scrollLeft = drag.bar ? drag.start + (value.travel ? delta / value.travel * value.maxScroll : 0) : drag.start - delta;

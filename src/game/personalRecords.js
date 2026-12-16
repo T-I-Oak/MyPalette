@@ -1,4 +1,6 @@
 export const RANKING_LIMIT = 10;
+const REPRESENTATIVE_LIMIT = 3;
+const COMPLETED_STEP = 3;
 export const rankingMetrics = ['fame', 'day', 'shipped', 'maxCredit'];
 
 export function emptyRecords() {
@@ -32,7 +34,7 @@ export function recordResultDetails(previous, result, endedAt = Date.now()) {
     const reached = (id, step) => next.counts[id].slice(step).reduce((sum, n) => sum + n, 0);
     const paintings = Object.entries(peaks).sort(([a, sa], [b, sb]) =>
         sb - sa || reached(a, sa) - reached(b, sb) || b.localeCompare(a))
-        .slice(0, 3).map(([id, step]) => ({ id, step }));
+        .slice(0, REPRESENTATIVE_LIMIT).map(([id, step]) => ({ id, step }));
     const entry = { order: next.totalGames, endedAt, fame: result.fame, day: result.day,
         shipped: result.shipped.length, maxCredit: result.maxCredit, paintings };
     next.results.push(entry);
@@ -43,7 +45,7 @@ export function recordResultDetails(previous, result, endedAt = Date.now()) {
 
 export function achievementRates(records, id) {
     const counts = records.counts[id];
-    const acquired = counts.reduce((sum, n) => sum + n, 0), shipped = counts[3];
+    const acquired = counts.reduce((sum, n) => sum + n, 0), shipped = counts[COMPLETED_STEP];
     return [[acquired, records.totalGames], [shipped, records.totalGames], [shipped, acquired]];
 }
 

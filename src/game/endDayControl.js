@@ -1,5 +1,5 @@
 import { needsRerollConfirmation } from './rerollControl.js';
-import { showGameConfirmation } from './confirmation.js';
+import { showGameConfirmation, createConfirmationControl } from './confirmation.js';
 
 export function endDayConfirmationReason(game) {
     if (needsRerollConfirmation(game)) return 'achievable';
@@ -10,21 +10,7 @@ export function endDayConfirmationReason(game) {
 }
 
 export function createEndDayControl({ canEndDay, reason, confirm, execute }) {
-    let pending = null, disposed = false, close;
-    return {
-        request() {
-            if (disposed || pending || !canEndDay()) return;
-            const message = reason();
-            if (!message) { execute(); return; }
-            const token = pending = {};
-            close = confirm(message, accepted => {
-                if (disposed || pending !== token) return;
-                pending = null; close = null;
-                if (accepted && canEndDay()) execute();
-            });
-        },
-        dispose() { disposed = true; pending = null; close?.(); close = null; },
-    };
+    return createConfirmationControl({ canExecute: canEndDay, reason, confirm, execute });
 }
 
 export function mountEndDayControl(root, game, blocked, execute) {
