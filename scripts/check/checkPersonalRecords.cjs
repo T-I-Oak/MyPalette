@@ -8,7 +8,7 @@ const setLanguage = (page, language) => page.evaluate(async ({ module, language 
 const sizes = [[1200, 800], [768, 1024], [1024, 768], [375, 667], [667, 375], [375, 553], [667, 285], [390, 844], [844, 390]];
 fs.mkdirSync(directory, { recursive: true });
 (async () => {
-    const browser = await chromium.launch({ channel: 'msedge', headless: true });
+    const browser = await chromium.launch({ channel: process.env.MYPALETTE_BROWSER_CHANNEL || 'msedge', headless: true });
     const report = [];
     try {
         for (const reducedMotion of ['reduce', 'no-preference']) {
