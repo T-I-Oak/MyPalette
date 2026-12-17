@@ -18,6 +18,8 @@ export const gameMessageResources = Object.fromEntries(Object.entries({
     noRecords: ['ゲーム終了後に記録が表示されます。', 'Your records will appear after a game ends.'],
     acquisitionRate: ['依頼獲得率', 'Acquisition rate'], shippingRate: ['出荷率', 'Shipping rate'], completionRate: ['完成率', 'Completion rate'],
     galleryReturn: ['メニューに戻る', 'Return to menu'], galleryCard: ['カード表示', 'Show card'],
+    gallerySize: ['展示サイズ', 'Exhibit size'],
+    gallerySizeSmall: ['小', 'Small'], gallerySizeMedium: ['中', 'Medium'], gallerySizeLarge: ['大', 'Large'],
     galleryBack: ['戻る', 'Back'],
     galleryScrollLeft: ['展示を左へスクロール', 'Scroll gallery left'], galleryScrollRight: ['展示を右へスクロール', 'Scroll gallery right'],
     galleryFailed: ['ギャラリーを開けませんでした。もう一度お試しください。', 'The gallery could not open. Please try again.'],
