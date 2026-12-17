@@ -51,35 +51,65 @@ fs.mkdirSync(directory, { recursive: true });
         await page.getByRole('button', { name: 'ギャラリー', exact: true }).click();
         await page.waitForSelector('.GalleryScreen');
         assert.equal(await page.locator('.GalleryCard').count(), 45);
-        for (const [width, height] of [[1200, 800], [375, 667], [667, 375], [375, 553], [667, 285], [390, 844], [844, 390]]) {
+        const sizeGroup = page.getByRole('group', { name: '展示サイズ' });
+        assert.equal(await sizeGroup.getByRole('button', { name: '中', pressed: true }).count(), 1);
+        for (const [label, cells] of [['小', 9], ['中', 4], ['大', 1]]) {
+            const icon = sizeGroup.getByRole('button', { name: label, exact: true }).locator('.GallerySizeIcon');
+            assert.equal(await icon.locator('span').count(), cells);
+        }
+        // Keep the same gallery open across portrait/landscape changes and size selections.
+        const sizes = [
+            [1200, 800, 2], [375, 667, 2], [667, 375, 2], [375, 553, 2],
+            [667, 285, 2], [390, 844, 2], [844, 390, 2], [240, 1000, 3],
+        ];
+        for (const [width, height, largeRows] of sizes) {
             await page.setViewportSize({ width, height });
             await page.waitForTimeout(150);
-            const layout = await page.evaluate(() => {
-                const viewport = document.querySelector('.GalleryViewport'), card = document.querySelector('.GalleryCard');
-                const bounds = viewport.getBoundingClientRect();
-                const exhibits = [...document.querySelectorAll('.GalleryCard')].slice(0, 2).map(node => {
-                    const rect = node.getBoundingClientRect(), plaque = node.querySelector('.PaintingCertificate').getBoundingClientRect();
-                    const art = node.querySelector('.PaintingArtwork').getBoundingClientRect();
-                    const frame = node.querySelector('.GalleryFrame').getBoundingClientRect();
-                    return { top: rect.top, bottom: rect.bottom, plaqueBottom: plaque.bottom, width: rect.width,
-                        artHeight: art.height, artRatio: art.width / art.height, plaqueRatio: plaque.width / frame.width,
-                        titleRatio: parseFloat(getComputedStyle(node.querySelector('.PaintingCertificateTitle')).fontSize) / frame.width };
+            for (const [size, label, extraRows] of [['large', '大', 0], ['medium', '中', 1], ['small', '小', 2]]) {
+                await sizeGroup.getByRole('button', { name: label, exact: true }).click();
+                assert.equal(await sizeGroup.getByRole('button', { name: label, pressed: true }).count(), 1);
+                const layout = await page.evaluate(() => {
+                    const viewport = document.querySelector('.GalleryViewport');
+                    const style = getComputedStyle(viewport.querySelector('.GalleryContent'));
+                    const rows = style.gridTemplateRows.split(' ').length;
+                    const bounds = viewport.getBoundingClientRect();
+                    const screen = viewport.closest('.GalleryScreen').getBoundingClientRect();
+                    const exhibits = [...viewport.querySelectorAll('.GalleryCard')].slice(0, rows).map(node => {
+                        const rect = node.getBoundingClientRect(), plaque = node.querySelector('.PaintingCertificate').getBoundingClientRect();
+                        const art = node.querySelector('.PaintingArtwork').getBoundingClientRect();
+                        const frame = node.querySelector('.GalleryFrame').getBoundingClientRect();
+                        return { top: rect.top, bottom: rect.bottom, plaqueBottom: plaque.bottom, width: rect.width,
+                            height: rect.height, left: Math.min(rect.left, frame.left, plaque.left),
+                            right: Math.max(rect.right, frame.right, plaque.right),
+                            artHeight: art.height, artRatio: art.width / art.height, plaqueRatio: plaque.width / frame.width,
+                            titleRatio: parseFloat(getComputedStyle(node.querySelector('.PaintingCertificateTitle')).fontSize) / frame.width };
+                    });
+                    return { top: bounds.top, bottom: bounds.bottom, rows,
+                        leftClipInset: bounds.left - screen.left, rightClipInset: screen.right - bounds.right,
+                        left: bounds.left + parseFloat(style.paddingLeft), right: bounds.right - parseFloat(style.paddingRight),
+                        scrollWidth: viewport.scrollWidth, width: viewport.clientWidth, exhibits };
                 });
-                return { top: bounds.top, bottom: bounds.bottom, scrollWidth: viewport.scrollWidth, width: viewport.clientWidth, exhibits };
-            });
-            for (const exhibit of layout.exhibits) {
-                assert.ok(exhibit.top >= layout.top - 1 && exhibit.bottom <= layout.bottom + 1, JSON.stringify({ width, height, layout }));
-                assert.ok(exhibit.plaqueBottom <= exhibit.bottom + 1, JSON.stringify({ width, height, layout }));
-                assert.ok(exhibit.artHeight >= 24, JSON.stringify({ width, height, layout }));
-                assert.ok(Math.abs(exhibit.artRatio - 1.5) < .03, JSON.stringify({ width, height, layout }));
-                assert.ok(Math.abs(exhibit.plaqueRatio - .6 / .98) < .01, JSON.stringify({ width, height, layout }));
-                assert.ok(Math.abs(exhibit.titleRatio - .035 / .98) < .002, JSON.stringify({ width, height, layout }));
+                const details = JSON.stringify({ width, height, layout });
+                assert.equal(layout.rows, largeRows + extraRows, details);
+                assert.ok(Math.abs(layout.leftClipInset) <= 1 && Math.abs(layout.rightClipInset) <= 1, details);
+                for (const exhibit of layout.exhibits) {
+                    assert.ok(exhibit.left >= layout.left - 1 && exhibit.right <= layout.right + 1, details);
+                    assert.ok(Math.abs(exhibit.width / exhibit.height - 1.1) < .01, details);
+                    assert.ok(exhibit.top >= layout.top - 1 && exhibit.bottom <= layout.bottom + 1, JSON.stringify({ width, height, layout }));
+                    assert.ok(exhibit.plaqueBottom <= exhibit.bottom + 1, JSON.stringify({ width, height, layout }));
+                    assert.ok(exhibit.artHeight > 0, details);
+                    assert.ok(Math.abs(exhibit.artRatio - 1.5) < .03, JSON.stringify({ width, height, layout }));
+                    assert.ok(Math.abs(exhibit.plaqueRatio - .6 / .98) < .01, JSON.stringify({ width, height, layout }));
+                    assert.ok(Math.abs(exhibit.titleRatio - .035 / .98) < .002, JSON.stringify({ width, height, layout }));
+                }
+                if (size === 'large') assert.ok(layout.scrollWidth > layout.width);
+                const suffix = size === 'medium' ? '' : `-${size}`;
+                await page.screenshot({ path: `${directory}/${reducedMotion}-${width}-${height}${suffix}.png` });
+                report.push({ width, height, size, reducedMotion, layout });
             }
-            assert.ok(layout.scrollWidth > layout.width);
-            await page.screenshot({ path: `${directory}/${reducedMotion}-${width}-${height}.png` });
-            report.push({ width, height, reducedMotion, layout });
         }
         await page.setViewportSize({ width: 1200, height: 800 });
+        await sizeGroup.getByRole('button', { name: '大', exact: true }).click();
         await page.waitForTimeout(150);
         const viewport = page.locator('.GalleryViewport'), box = await viewport.boundingBox();
         await page.mouse.move(box.x + box.width * .8, box.y + box.height / 2);
