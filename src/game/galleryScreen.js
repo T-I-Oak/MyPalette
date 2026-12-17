@@ -5,6 +5,7 @@ import { gameText } from './gameMessages.js';
 import { cardName } from '../cardNames.js';
 import { releasePaintings } from './paintingImages.js';
 import { createGalleryScroll } from './galleryScroll.js';
+import { loadGallerySize, saveGallerySize } from './gallerySizePreferences.js';
 import './galleryScreen.css';
 
 const WALL_HEIGHT_RATIO = .78;
@@ -13,9 +14,9 @@ const FLOOR_HEIGHT_RATIO = .1;
 const ROOM_IMAGE_WIDTH = 1626;
 const ROOM_IMAGE_HEIGHT = 912;
 const EXHIBIT_SIZES = [
-    { label: 'gallerySizeSmall', extraRows: 2, iconColumns: 3 },
-    { label: 'gallerySizeMedium', extraRows: 1, iconColumns: 2 },
-    { label: 'gallerySizeLarge', extraRows: 0, iconColumns: 1 },
+    { id: 'small', label: 'gallerySizeSmall', extraRows: 2, iconColumns: 3 },
+    { id: 'medium', label: 'gallerySizeMedium', extraRows: 1, iconColumns: 2 },
+    { id: 'large', label: 'gallerySizeLarge', extraRows: 0, iconColumns: 1 },
 ];
 
 const element = (tag, className) => {
@@ -36,32 +37,48 @@ export function createGalleryScreen(root, records, definitions, onExit) {
     const sizeGroup = element('div', 'GallerySizeGroup');
     sizeGroup.setAttribute('role', 'group');
     bindAttribute(sizeGroup, 'aria-label', () => gameText('gallerySize'));
-    let sizeIndex = 1;
-    const sizeButtons = EXHIBIT_SIZES.map(({ label, iconColumns }, index) => {
+    const savedSize = loadGallerySize();
+    let selectedSize = EXHIBIT_SIZES.find(size => size.id === savedSize);
+    const sizeStatus = element('p', 'GallerySizeStatus');
+    sizeStatus.setAttribute('role', 'status');
+    sizeStatus.hidden = true;
+    bindText(sizeStatus, () => sizeStatus.hidden ? '' : gameText('settingsSaveFailed'));
+    const sizeButtons = EXHIBIT_SIZES.map(size => {
+        const { label, iconColumns } = size;
         const choice = element('button', 'Button texture-raised GallerySizeButton');
         choice.type = 'button';
+        choice.tabIndex = -1;
         bindAttribute(choice, 'aria-label', () => gameText(label));
-        bindAttribute(choice, 'title', () => gameText(label));
-        choice.setAttribute('aria-pressed', String(index === sizeIndex));
-        choice.classList.toggle('state-selected', index === sizeIndex);
+        choice.setAttribute('aria-pressed', String(size === selectedSize));
+        choice.classList.toggle('state-selected', size === selectedSize);
         const icon = element('span', 'GallerySizeIcon');
         icon.setAttribute('aria-hidden', 'true');
         icon.style.setProperty('--gallery-size-icon-columns', iconColumns);
         for (let cell = 0; cell < iconColumns ** 2; cell++) icon.append(element('span', ''));
         choice.append(icon);
         choice.addEventListener('click', () => {
-            if (index === sizeIndex) return;
-            sizeIndex = index;
+            if (size === selectedSize) return;
+            try {
+                saveGallerySize(size.id);
+            } catch {
+                sizeStatus.hidden = false;
+                sizeStatus.textContent = gameText('settingsSaveFailed');
+                return;
+            }
+            sizeStatus.hidden = true;
+            sizeStatus.textContent = '';
+            selectedSize = size;
             sizeButtons.forEach((node, position) => {
-                node.setAttribute('aria-pressed', String(position === index));
-                node.classList.toggle('state-selected', position === index);
+                const selected = EXHIBIT_SIZES[position] === size;
+                node.setAttribute('aria-pressed', String(selected));
+                node.classList.toggle('state-selected', selected);
             });
             refreshLayout();
         });
         return choice;
     });
     sizeGroup.append(...sizeButtons);
-    footer.append(sizeGroup, button('galleryReturn', onExit));
+    footer.append(sizeStatus, sizeGroup, button('galleryReturn', onExit));
     screen.append(room, title, viewport, footer); root.append(screen);
     const controller = new AbortController();
     function syncBackground() { roomTrack.style.transform = `translateX(${-viewport.scrollLeft}px)`; }
@@ -85,7 +102,7 @@ export function createGalleryScreen(root, records, definitions, onExit) {
         const availableWidth = Math.max(0, viewport.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight));
         const maxExhibitHeight = Math.min(availableWidth / aspectRatio, wallHeight);
         const fittingRows = maxExhibitHeight > 0 ? Math.floor((wallHeight + rowGap) / (maxExhibitHeight + rowGap)) : 0;
-        const rows = Math.max(2, fittingRows) + EXHIBIT_SIZES[sizeIndex].extraRows;
+        const rows = Math.max(2, fittingRows) + selectedSize.extraRows;
         const rowHeight = Math.max(0, (wallHeight - (rows - 1) * rowGap) / rows);
         content.style.setProperty('--gallery-rows', rows);
         content.style.setProperty('--gallery-card-width', `${Math.min(rowHeight * aspectRatio, availableWidth)}px`);

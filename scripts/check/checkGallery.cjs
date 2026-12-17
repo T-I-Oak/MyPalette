@@ -18,6 +18,7 @@ fs.mkdirSync(directory, { recursive: true });
         });
         await page.goto(base);
         await page.waitForSelector('.TitleMenuButton');
+        await page.getByText(`v${require('../../package.json').version}`, { exact: true }).waitFor();
         assert.equal(await page.getByRole('button', { name: 'ギャラリー', exact: true }).count(), 0);
         await page.getByRole('button', { name: 'ゲーム開始', exact: true }).click();
         await page.waitForFunction(() => window.galleryTestGame?.session.game.state.phase === 'play' &&
@@ -54,8 +55,18 @@ fs.mkdirSync(directory, { recursive: true });
         const sizeGroup = page.getByRole('group', { name: '展示サイズ' });
         assert.equal(await sizeGroup.getByRole('button', { name: '中', pressed: true }).count(), 1);
         for (const [label, cells] of [['小', 9], ['中', 4], ['大', 1]]) {
-            const icon = sizeGroup.getByRole('button', { name: label, exact: true }).locator('.GallerySizeIcon');
+            const choice = sizeGroup.getByRole('button', { name: label, exact: true });
+            assert.equal(await choice.getAttribute('title'), null);
+            assert.equal(await choice.getAttribute('tabindex'), '-1');
+            const icon = choice.locator('.GallerySizeIcon');
             assert.equal(await icon.locator('span').count(), cells);
+        }
+        for (const key of ['Tab', 'Shift+Tab']) {
+            await page.evaluate(() => document.activeElement?.blur());
+            for (let step = 0; step < 4; step++) {
+                await page.keyboard.press(key);
+                assert.equal(await sizeGroup.locator('button:focus').count(), 0, key);
+            }
         }
         // Keep the same gallery open across portrait/landscape changes and size selections.
         const sizes = [
@@ -108,8 +119,36 @@ fs.mkdirSync(directory, { recursive: true });
                 report.push({ width, height, size, reducedMotion, layout });
             }
         }
+        const narrowSizeGroup = await sizeGroup.boundingBox();
+        const narrowReturn = page.getByRole('button', { name: 'メニューに戻る', exact: true });
+        const narrowReturnBounds = await narrowReturn.boundingBox();
+        assert.ok(narrowSizeGroup.y + narrowSizeGroup.height <= narrowReturnBounds.y);
+        await narrowReturn.click();
+        await page.waitForSelector('.TitleScreen:not([hidden])');
+        assert.equal(await page.locator('.GalleryScreen').count(), 0);
+        await page.getByRole('button', { name: 'ギャラリー', exact: true }).click();
+        await sizeGroup.getByRole('button', { name: '小', pressed: true }).waitFor();
+        await page.reload();
+        await page.getByRole('button', { name: 'ギャラリー', exact: true }).click();
+        await sizeGroup.getByRole('button', { name: '小', pressed: true }).waitFor();
         await page.setViewportSize({ width: 1200, height: 800 });
-        await sizeGroup.getByRole('button', { name: '大', exact: true }).click();
+        const largeSize = sizeGroup.getByRole('button', { name: '大', exact: true });
+        await page.evaluate(() => {
+            const setItem = Storage.prototype.setItem;
+            Storage.prototype.setItem = function(key, value) {
+                if (key === 'MyPalette') {
+                    Storage.prototype.setItem = setItem;
+                    throw new DOMException('Test write failure', 'QuotaExceededError');
+                }
+                return setItem.call(this, key, value);
+            };
+        });
+        await largeSize.click();
+        await page.locator('.GallerySizeStatus:visible').waitFor();
+        assert.equal(await sizeGroup.getByRole('button', { name: '小', pressed: true }).count(), 1);
+        await largeSize.click();
+        await sizeGroup.getByRole('button', { name: '大', pressed: true }).waitFor();
+        await page.locator('.GallerySizeStatus').waitFor({ state: 'hidden' });
         await page.waitForTimeout(150);
         const viewport = page.locator('.GalleryViewport'), box = await viewport.boundingBox();
         await page.mouse.move(box.x + box.width * .8, box.y + box.height / 2);
@@ -144,6 +183,18 @@ fs.mkdirSync(directory, { recursive: true });
             assert.ok(motion); assert.equal(motion.duration, 320); assert.ok(motion.width < motion.targetWidth);
         }
         await page.waitForSelector('.GalleryZoom:not([data-motion])');
+        assert.ok(await sizeGroup.evaluate(group => {
+            const footer = group.closest('footer');
+            const selected = group.querySelector('[aria-pressed="true"]').getBoundingClientRect();
+            const wasInert = footer.inert;
+            footer.inert = false;
+            try {
+                const top = document.elementFromPoint(selected.x + selected.width / 2, selected.y + selected.height / 2);
+                return Boolean(top?.closest('.GalleryZoom'));
+            } finally {
+                footer.inert = wasInert;
+            }
+        }), 'gallery zoom covers the selected size button');
         for (const [width, height] of [[1200, 800], [375, 667], [667, 285], [844, 390]]) {
             await page.setViewportSize({ width, height });
             const bounds = await page.locator('.GalleryZoomArtwork').boundingBox();
@@ -184,6 +235,11 @@ fs.mkdirSync(directory, { recursive: true });
         await page.locator('[data-language="en"]').click(); await page.locator('.SettingsClose').click();
         await page.getByRole('button', { name: 'Gallery', exact: true }).click();
         await page.getByRole('button', { name: 'Return to menu', exact: true }).waitFor();
+        const englishSizeGroup = page.getByRole('group', { name: 'Exhibit size' });
+        for (const name of ['Small', 'Medium', 'Large']) {
+            const choice = englishSizeGroup.getByRole('button', { name, exact: true });
+            assert.equal(await choice.getAttribute('title'), null);
+        }
         await page.setViewportSize({ width: 667, height: 285 });
         await page.screenshot({ path: `${directory}/${reducedMotion}-english-short.png` });
         await page.locator('.GalleryExhibit').first().click();
@@ -200,6 +256,30 @@ fs.mkdirSync(directory, { recursive: true });
         await page.getByRole('button', { name: 'Back', exact: true }).click();
         await page.getByRole('button', { name: 'Return to menu', exact: true }).click();
         assert.deepEqual(errors, []);
+        if (reducedMotion === 'no-preference') {
+            const mouseContext = await browser.newContext({ storageState: await context.storageState(), viewport: { width: 375, height: 667 } });
+            try {
+                const mousePage = await mouseContext.newPage();
+                await mousePage.goto(base);
+                await mousePage.getByRole('button', { name: 'Gallery', exact: true }).click();
+                const group = mousePage.getByRole('group', { name: 'Exhibit size' });
+                assert.ok(await mousePage.evaluate(() => matchMedia('(hover: hover)').matches));
+                for (const name of ['Small', 'Medium', 'Large']) {
+                    const choice = group.getByRole('button', { name, exact: true });
+                    await choice.hover();
+                    assert.ok(await choice.locator('.GallerySizeIcon').evaluate(icon => {
+                        const outline = getComputedStyle(icon);
+                        return outline.borderTopStyle === 'solid' && outline.borderTopColor === outline.color &&
+                            [...icon.children].every(cell => {
+                                const style = getComputedStyle(cell);
+                                return style.borderRightStyle === 'solid' && style.borderRightColor === outline.color &&
+                                    style.backgroundColor === 'rgba(0, 0, 0, 0)';
+                            });
+                    }), `${name} keeps visible grid lines on hover`);
+                    if (name === 'Small') await mousePage.screenshot({ path: `${directory}/size-small-hover.png` });
+                }
+            } finally { await mouseContext.close(); }
+        }
         await context.close();
         console.log(JSON.stringify({ reducedMotion, errors }));
         }
