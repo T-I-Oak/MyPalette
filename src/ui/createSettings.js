@@ -49,8 +49,7 @@ export function createSettings(host, { resetRecords = resetGalleryRecords, onRec
         bindText(choice, () => gameText(value ? 'settingOn' : 'settingOff'));
         choice.addEventListener('click', () => {
             if (aligned === value) return;
-            try { saveCardAlignment(value); }
-            catch { notify('settingsSaveFailed'); return; }
+            saveCardAlignment(value);
             aligned = value; syncAlignment(); notify('');
         }, { signal });
         alignment.append(choice); return choice;
@@ -86,8 +85,7 @@ export function createSettings(host, { resetRecords = resetGalleryRecords, onRec
         action.className = `Button ${className} ${accept ? 'texture-danger' : 'texture-raised'}`; bindText(action, () => gameText(label));
         action.addEventListener('click', () => {
             if (!accept) { confirmReset(false); notify(''); return; }
-            try { resetRecords(); }
-            catch { notify('resetRecordsFailed'); return; }
+            resetRecords();
             confirmReset(false); notify('resetRecordsSucceeded'); onRecordsReset();
         }, { signal }); actions.append(action);
     }
@@ -101,17 +99,29 @@ export function createSettings(host, { resetRecords = resetGalleryRecords, onRec
     closeButton.addEventListener('click', () => dialog.close(), { signal });
     const footer = document.createElement('div'); footer.className = 'SettingsFooter'; footer.append(closeButton);
     dialog.append(heading, language, controls, confirmation, status, footer); host.append(button, dialog);
+    const recoveryNoticeTag = 'gameworks-save-recovery';
+    // A native modal makes the rest of the document inert, regardless of z-index.
+    function includeRecoveryNotice() {
+        if (dialog.open) dialog.append(...[...host.children].filter(node => node.tagName.toLowerCase() === recoveryNoticeTag));
+    }
+    const recoveryObserver = typeof MutationObserver === 'undefined' ? null : new MutationObserver(includeRecoveryNotice);
+    function restoreRecoveryNotice() {
+        recoveryObserver?.disconnect();
+        host.append(...dialog.querySelectorAll(recoveryNoticeTag));
+    }
     button.addEventListener('click', () => {
         if (dialog.open) return;
         button.setAttribute('aria-expanded', 'true'); dialog.showModal();
+        recoveryObserver?.observe(host, { childList: true });
+        includeRecoveryNotice();
     }, { signal });
-    dialog.addEventListener('close', () => { button.setAttribute('aria-expanded', 'false'); confirmReset(false); notify(''); }, { signal });
+    dialog.addEventListener('close', () => { restoreRecoveryNotice(); button.setAttribute('aria-expanded', 'false'); confirmReset(false); notify(''); }, { signal });
     dialog.addEventListener('keydown', event => { if (event.key === 'Tab') event.preventDefault(); }, { signal });
     function attachTo(fixedLayer) {
         button.classList.toggle('state-in-area', Boolean(fixedLayer));
         (fixedLayer ?? host).append(button);
     }
     return { button, dialog, attachTo, dispose() {
-        dialog.close(); unsubscribe(); selector._i18nUnsubscribe(); controller.abort(); button.remove(); dialog.remove();
+        dialog.close(); restoreRecoveryNotice(); unsubscribe(); selector._i18nUnsubscribe(); controller.abort(); button.remove(); dialog.remove();
     } };
 }

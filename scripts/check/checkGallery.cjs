@@ -17,14 +17,15 @@ fs.mkdirSync(directory, { recursive: true });
             const response = await route.fetch();
             await route.fulfill({ response, body: (await response.text()).replace('activeGame = mountGame(', 'activeGame = window.galleryTestGame = mountGame(') });
         });
-        await page.route(/\/src\/game\/gallerySizePreferences\.js(?:\?.*)?$/, async route => {
-            const response = await route.fetch();
-            const body = (await response.text()).replace('function saveGallerySize(size) {', `function saveGallerySize(size) {
-                if (window.failGallerySizeSave) {
+        await page.addInitScript(() => {
+            const write = Storage.prototype.setItem;
+            Storage.prototype.setItem = function (key, value) {
+                if (key === 'MyPalette' && window.failGallerySizeSave) {
                     window.failGallerySizeSave = false;
                     throw new DOMException('Test write failure', 'QuotaExceededError');
-                }`);
-            await route.fulfill({ response, body });
+                }
+                return write.call(this, key, value);
+            };
         });
         await page.goto(base);
         await page.waitForSelector('.TitleMenuButton');
@@ -145,12 +146,9 @@ fs.mkdirSync(directory, { recursive: true });
         const largeSize = sizeGroup.getByRole('button', { name: '大', exact: true });
         await page.evaluate(() => { window.failGallerySizeSave = true; });
         await largeSize.click();
-        await page.locator('.GallerySizeStatus:visible').waitFor();
-        assert.equal(await sizeGroup.getByRole('button', { name: '小', pressed: true }).count(), 1);
-        await largeSize.click();
         await sizeGroup.getByRole('button', { name: '大', pressed: true }).waitFor();
-        await page.locator('.GallerySizeStatus').waitFor({ state: 'hidden' });
-        await page.waitForTimeout(150);
+        await page.waitForFunction(() => JSON.parse(localStorage.getItem('MyPalette'))['ui.gallerySize'].d === 'large');
+        assert.equal(await page.locator('gameworks-save-recovery').count(), 0);
         const viewport = page.locator('.GalleryViewport'), box = await viewport.boundingBox();
         await page.mouse.move(box.x + box.width * .8, box.y + box.height / 2);
         await page.mouse.down(); await page.mouse.move(box.x + box.width * .2, box.y + box.height / 2, { steps: 12 }); await page.mouse.up();

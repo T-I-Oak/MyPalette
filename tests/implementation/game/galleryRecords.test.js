@@ -1,6 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadGalleryRecords, saveGalleryResult, resetGalleryRecords } from '../../../src/game/galleryRecords.js';
+import { saveGallerySize } from '../../../src/game/gallerySizePreferences.js';
+import { DataManager } from '../../../../GameWorksOAK/src/lib/core/dataManager.js';
+import { loadOrchestrator } from '../../helpers/loadOrchestrator.js';
+
+function loadStore(t, manager) {
+    return loadOrchestrator(t, new URL('../../../src/game/galleryRecords.js', import.meta.url), {
+        './gameData.js': { gameData: () => manager },
+    });
+}
 import { initializeAppVersion } from '../../../src/version.js';
 import { readFileSync } from 'node:fs';
 import { Game } from '../../../src/game/engine.js';
@@ -21,12 +30,18 @@ test('記録全体だけをリセットし、失敗時は保存値を保持、�
     t.after(() => { if (original) Object.defineProperty(globalThis, 'localStorage', original); else delete globalThis.localStorage; });
     const finished = result([{ id: 'A01', step: 0 }]);
     saveGalleryResult(finished); const before = raw;
-    fail = true; assert.throws(resetGalleryRecords, /quota/); assert.equal(raw, before);
-    fail = false; resetGalleryRecords(); assert.deepEqual(loadGalleryRecords(), emptyRecords());
+    fail = true; resetGalleryRecords(); assert.equal(raw, before);
+    assert.deepEqual(loadGalleryRecords(), emptyRecords());
+    saveGallerySize('large');
+    assert.equal(raw, before);
+    fail = false;
+    saveGalleryResult(finished);
+    assert.equal(loadGalleryRecords().totalGames, 1);
     const kept = JSON.parse(raw);
     assert.deepEqual(kept['ui.cardAlignment'], { v: 0, d: true });
     assert.deepEqual(kept['ui.diceList'], { keep: true }); assert.deepEqual(kept.gallery, { legacy: true });
-    saveGalleryResult(finished); assert.equal(loadGalleryRecords().totalGames, 1);
+    assert.equal(kept.creditRecords.d.totalGames, 1);
+    assert.equal(kept['ui.gallerySize'].d, 'large');
 });
 
 test('初期カード・追加入手・返却済みカードを残し、最高ステップを維持する', () => {
@@ -40,7 +55,7 @@ test('初期カード・追加入手・返却済みカードを残し、最高�
     assert.deepEqual(previous, { ...emptyRecords(), unlocked: true, cards: { A01: 2, B01: 3 } });
 });
 
-test('初回終了までは未解放、終了の保存後は再取得でき、他の保存キーを保つ', () => {
+test('初回終了までは未解放、終了の保存後は再取得でき、他の保存キーを保つ', async t => {
     initializeAppVersion();
     const original = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
     const values = new Map([['MyPalette', JSON.stringify({ other: { keep: true } })]]);
@@ -48,6 +63,7 @@ test('初回終了までは未解放、終了の保存後は再取得でき、�
         getItem: key => values.get(key) ?? null, setItem: (key, value) => values.set(key, value),
     } });
     try {
+        const { loadGalleryRecords, saveGalleryResult } = await loadStore(t, new DataManager('MyPalette'));
         assert.deepEqual(loadGalleryRecords(), emptyRecords());
         saveGalleryResult(result([{ id: 'A01', step: 0 }]));
         assert.equal(loadGalleryRecords().unlocked, true);
@@ -63,7 +79,7 @@ test('初回終了までは未解放、終了の保存後は再取得でき、�
     }
 });
 
-test('旧ギャラリーのテスト用履歴を参照せず、新領域を共通初期化しUI設定を保持する', () => {
+test('旧ギャラリーのテスト用履歴を参照せず、新領域を共通初期化しUI設定を保持する', async t => {
     initializeAppVersion();
     const original = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
     let raw = JSON.stringify({ playRecords: { v: 0, d: { unlocked: true, totalGames: 99 } }, gallery: { v: 0, d: { unlocked: true, cards: { A01: 3 } } },
@@ -72,6 +88,7 @@ test('旧ギャラリーのテスト用履歴を参照せず、新領域を共�
         getItem: () => raw, setItem: (_key, value) => { raw = value; },
     } });
     try {
+        const { loadGalleryRecords, saveGalleryResult } = await loadStore(t, new DataManager('MyPalette'));
         assert.deepEqual(loadGalleryRecords(), emptyRecords());
         assert.deepEqual(loadGalleryRecords(), emptyRecords(), '閲覧・再読込で加算しない');
         const current = JSON.parse(raw);

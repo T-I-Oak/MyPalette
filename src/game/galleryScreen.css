@@ -40,7 +40,6 @@
 .GalleryCard .PaintingAtelierSignature { font-size: 3.5cqw; border-top: 0; padding: 1cqw 2cqw 0; box-shadow: inset 0 .25cqw var(--ui-separator); }
 .GalleryFooter, .GalleryZoomControls { display: flex; justify-content: flex-end; gap: 12px; }
 .GalleryFooter { flex-wrap: wrap; align-items: center; gap: 6px 12px; }
-.GallerySizeStatus { flex-basis: 100%; margin: 0; padding: 4px 8px; color: var(--ui-text); background: var(--ui-message-surface); }
 .GallerySizeGroup { display: inline-flex; isolation: isolate; }
 .GallerySizeGroup .GallerySizeButton {
     display: grid; place-items: center; min-width: 36px; padding: 8px; border-radius: 0;
