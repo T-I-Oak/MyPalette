@@ -8,7 +8,7 @@ const setLanguage = (page, language) => page.evaluate(async ({ module, language 
 const sizes = [[1200, 800], [768, 1024], [1024, 768], [375, 667], [667, 375], [375, 553], [667, 285], [390, 844], [844, 390]];
 fs.mkdirSync(directory, { recursive: true });
 (async () => {
-    const browser = await chromium.launch({ channel: 'msedge', headless: true });
+    const browser = await chromium.launch({ channel: process.env.MYPALETTE_BROWSER_CHANNEL || 'msedge', headless: true });
     const report = [];
     try {
         for (const reducedMotion of ['reduce', 'no-preference']) {
@@ -51,6 +51,8 @@ fs.mkdirSync(directory, { recursive: true });
             assert.equal(await page.locator('.RecordsList').evaluate(node => node.classList.contains('texture-tinted')), true);
             assert.equal(await page.locator('.RecordsList .ScrollBar').evaluate(node => node.classList.contains('texture-recessed')), true);
             assert.equal(await page.locator('.RecordsList .ScrollThumb').evaluate(node => node.classList.contains('texture-painted')), true);
+            assert.equal(await page.locator('.RecordsList .ScrollBar').evaluate(node => getComputedStyle(node).borderRadius), '8px');
+            assert.equal(await page.locator('.RecordsList .ScrollThumb').evaluate(node => getComputedStyle(node).borderRadius), '6px');
             await page.reload(); assert.equal((await read()).totalGames, 1);
             assert.equal(await page.getByRole('button', { name: '記録', exact: true }).count(), 1);
             assert.equal(await page.getByRole('button', { name: 'ギャラリー', exact: true }).count(), 1);

@@ -37,9 +37,8 @@
 .JournalThumbnail:focus-visible { outline: 3px solid var(--ui-focus); }
 .JournalEventIcon { width: clamp(74px, 15vw, 120px); height: 70px; object-fit: contain; flex: 0 0 clamp(74px, 15vw, 120px); }
 .JournalScrollControls { display: flex; flex-direction: column; width: 22px; flex: 0 0 22px; }
-.JournalScrollControls .ScrollBar { flex: 1; width: 18px; margin: 4px 2px; border-radius: 3px; }
-.JournalScrollControls .ScrollThumb { border-radius: 2px; }
-.JournalScrollArrow { padding: 0; height: 25px; border: 0; background: transparent; color: var(--ui-journal-paper); cursor: pointer; }
+.JournalScrollControls .ScrollBar { flex: 1; width: 18px; margin: 4px 2px; }
+.JournalScrollControls .ScrollArrow { height: 25px; }
 .JournalActions { display: flex; justify-content: center; gap: 24px; padding-right: 32px; }
 .JournalActions .Button { min-height: 48px; min-width: 120px; font-size: 24px; }
 .ResultScreen.state-preparing .ResultJournal { visibility: hidden; }
@@ -58,8 +57,6 @@
 .ResultShareConfirm .Button { margin: 8px; min-height: 44px; }
 .ResultShareConfirm .Button:focus { outline: none; }
 .ResultShareConfirm .Button:focus-visible { outline: 3px solid var(--ui-focus); outline-offset: 3px; }
-/* Kept here: textures.css loads after layout.css, so moving this would let border-color override .ScrollThumb's border shorthand and change the thumb border color. */
-.texture-journal-thumb { background: var(--ui-journal-paper); border-color: var(--ui-journal-edge); color: var(--ui-journal-spine); }
 @media (max-height: 480px) {
     .ResultJournal { gap: 8px; width: min(852px, 100cqw, calc((100cqh - 90px) * 66 / 52 + 32px)); }
     .JournalActions .Button { min-height: 30px; height: 30px; font-size: 16px; }

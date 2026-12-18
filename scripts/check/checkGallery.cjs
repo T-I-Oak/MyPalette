@@ -5,8 +5,9 @@ const base = process.argv[2] || 'http://127.0.0.1:3000/MyPalette/';
 const directory = 'tmp_gallery';
 fs.mkdirSync(directory, { recursive: true });
 (async () => {
-    const browser = await chromium.launch({ channel: 'msedge', headless: true });
+    const browser = await chromium.launch({ channel: process.env.MYPALETTE_BROWSER_CHANNEL || 'msedge', headless: true });
     const report = [];
+    const swipes = [];
     try {
         for (const reducedMotion of ['no-preference', 'reduce']) {
         const context = await browser.newContext({ reducedMotion, hasTouch: true });
@@ -15,6 +16,15 @@ fs.mkdirSync(directory, { recursive: true });
         await page.route(/\/src\/main\.js(?:\?.*)?$/, async route => {
             const response = await route.fetch();
             await route.fulfill({ response, body: (await response.text()).replace('activeGame = mountGame(', 'activeGame = window.galleryTestGame = mountGame(') });
+        });
+        await page.route(/\/src\/game\/gallerySizePreferences\.js(?:\?.*)?$/, async route => {
+            const response = await route.fetch();
+            const body = (await response.text()).replace('function saveGallerySize(size) {', `function saveGallerySize(size) {
+                if (window.failGallerySizeSave) {
+                    window.failGallerySizeSave = false;
+                    throw new DOMException('Test write failure', 'QuotaExceededError');
+                }`);
+            await route.fulfill({ response, body });
         });
         await page.goto(base);
         await page.waitForSelector('.TitleMenuButton');
@@ -133,16 +143,7 @@ fs.mkdirSync(directory, { recursive: true });
         await sizeGroup.getByRole('button', { name: '小', pressed: true }).waitFor();
         await page.setViewportSize({ width: 1200, height: 800 });
         const largeSize = sizeGroup.getByRole('button', { name: '大', exact: true });
-        await page.evaluate(() => {
-            const setItem = Storage.prototype.setItem;
-            Storage.prototype.setItem = function(key, value) {
-                if (key === 'MyPalette') {
-                    Storage.prototype.setItem = setItem;
-                    throw new DOMException('Test write failure', 'QuotaExceededError');
-                }
-                return setItem.call(this, key, value);
-            };
-        });
+        await page.evaluate(() => { window.failGallerySizeSave = true; });
         await largeSize.click();
         await page.locator('.GallerySizeStatus:visible').waitFor();
         assert.equal(await sizeGroup.getByRole('button', { name: '小', pressed: true }).count(), 1);
@@ -155,23 +156,75 @@ fs.mkdirSync(directory, { recursive: true });
         await page.mouse.down(); await page.mouse.move(box.x + box.width * .2, box.y + box.height / 2, { steps: 12 }); await page.mouse.up();
         assert.ok(await viewport.evaluate(node => node.scrollLeft > 0));
         assert.equal(await page.locator('.GalleryZoom').count(), 0);
-        const track = await page.locator('.GalleryScroll').boundingBox();
+        const bar = page.getByRole('scrollbar', { name: 'ギャラリー' });
+        assert.equal(await bar.getAttribute('aria-orientation'), 'horizontal');
+        assert.equal(await bar.evaluate(node => getComputedStyle(node).borderRadius), '3px');
+        assert.equal(await bar.locator('.ScrollThumb').evaluate(node => getComputedStyle(node).borderRadius), '2px');
+        const track = await bar.boundingBox();
         await page.mouse.click(track.x + track.width - 3, track.y + track.height / 2);
         assert.ok(await viewport.evaluate(node => Math.abs(node.scrollWidth - node.clientWidth - node.scrollLeft) <= 1));
+        const thumb = await bar.locator('.ScrollThumb').boundingBox();
+        const thumbX = thumb.x + thumb.width / 2, thumbY = thumb.y + thumb.height / 2;
+        const beforeThumb = await viewport.evaluate(node => node.scrollLeft);
+        await page.mouse.move(thumbX, thumbY);
+        await page.mouse.down();
+        await page.mouse.move(thumbX - track.width / 4, thumbY, { steps: 6 });
+        await page.mouse.up();
+        const afterThumb = await viewport.evaluate(node => node.scrollLeft);
+        assert.ok(afterThumb < beforeThumb);
+        const arrows = page.locator('.GalleryScrollControls .ScrollArrow');
+        assert.deepEqual(await arrows.evaluateAll(nodes => nodes.map(node => {
+            const { color, backgroundColor } = getComputedStyle(node);
+            return [color, backgroundColor];
+        })), Array(2).fill(['rgb(255, 246, 223)', 'rgba(0, 0, 0, 0)']));
+        await arrows.first().click();
+        const afterLeft = await viewport.evaluate(node => node.scrollLeft);
+        assert.ok(afterLeft < afterThumb);
+        await arrows.last().click();
+        assert.ok(await viewport.evaluate(node => node.scrollLeft) > afterLeft);
         await viewport.evaluate(node => { node.scrollLeft = 0; });
         const touch = await context.newCDPSession(page);
-        const x = box.x + box.width * .8, y = box.y + box.height / 2;
+        const artwork = await page.locator('.GalleryViewport .PaintingArtwork').first().boundingBox();
+        const x = Math.round(artwork.x + artwork.width / 2), y = Math.round(artwork.y + artwork.height / 2);
+        const distance = Math.min(120, x - box.x - 10);
+        assert.ok(distance >= 80);
+        assert.ok(await viewport.evaluate((node, travel) => node.scrollWidth - node.clientWidth > travel, distance));
+        await page.evaluate(({ x, y }) => {
+            if (!document.elementFromPoint(x, y)?.closest('.GalleryExhibit')) throw Error('Touch must start on an exhibit');
+            window.galleryPointerTrace = [];
+            for (const type of ['pointerdown', 'gotpointercapture', 'lostpointercapture', 'pointermove', 'pointerup', 'pointercancel', 'click']) {
+                document.querySelector('.GalleryViewport').addEventListener(type, event => {
+                    window.galleryPointerTrace.push({ type, x: event.clientX, target: event.target.className });
+                });
+            }
+        }, { x, y });
         await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
-        for (let index = 1; index <= 10; index++) await touch.send('Input.dispatchTouchEvent', {
-            type: 'touchMove', touchPoints: [{ x: x - box.width * .5 * index / 10, y }],
-        });
+        const positions = [];
+        for (let index = 1; index <= 6; index++) {
+            const nextX = x - distance * index / 6;
+            await touch.send('Input.dispatchTouchEvent', {
+                type: 'touchMove', touchPoints: [{ x: nextX, y }],
+            });
+            await page.waitForFunction(expected => window.galleryPointerTrace.some(event =>
+                event.type === 'pointermove' && Math.abs(event.x - expected) <= 1), nextX);
+            positions.push(await viewport.evaluate(node => node.scrollLeft));
+        }
         await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-        assert.ok(await viewport.evaluate(node => node.scrollLeft > 0)); await touch.detach();
+        await page.waitForFunction(() => window.galleryPointerTrace.some(event => event.type === 'pointerup'));
+        const trace = await page.evaluate(() => window.galleryPointerTrace);
+        assert.ok(positions.every((position, index) => position > (positions[index - 1] ?? 0)), JSON.stringify({ positions, trace }));
+        swipes.push({ reducedMotion, positions, trace });
+        // Let Chromium's post-swipe tap suppression elapse before the independent tap.
+        await page.waitForTimeout(800);
         assert.equal(await page.locator('.GalleryZoom').count(), 0);
         assert.ok(await page.locator('.GalleryRoomTile').count() > 1);
         await viewport.evaluate(node => { node.scrollLeft = 0; });
-        await page.locator('.GalleryExhibit').first().click();
-        await page.waitForSelector('.GalleryZoom');
+        await touch.detach();
+        await page.locator('.GalleryExhibit').first().tap();
+        await page.waitForSelector('.GalleryZoom', { timeout: 5000 }).catch(async error => {
+            console.error('Tap trace:', await page.evaluate(() => window.galleryPointerTrace));
+            throw error;
+        });
         if (reducedMotion === 'no-preference') {
             const motion = await page.locator('.GalleryZoomFrame').evaluate(frame => {
                 const animation = frame.getAnimations()[0];
@@ -283,7 +336,7 @@ fs.mkdirSync(directory, { recursive: true });
         await context.close();
         console.log(JSON.stringify({ reducedMotion, errors }));
         }
-        fs.writeFileSync(`${directory}/report.json`, JSON.stringify({ browser: browser.version(), report }, null, 2));
+        fs.writeFileSync(`${directory}/report.json`, JSON.stringify({ browser: browser.version(), report, swipes }, null, 2));
         console.log(JSON.stringify({ passed: report.length }));
     } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

@@ -5,9 +5,18 @@
 .FrameEdge[data-edge="bottom"] { clip-path: polygon(0 100%, 100% 100%, calc(100% - var(--frame-band)) calc(100% - var(--frame-band)), var(--frame-band) calc(100% - var(--frame-band))); }
 .FrameEdge[data-edge="left"] { clip-path: polygon(0 0, var(--frame-band) var(--frame-band), var(--frame-band) calc(100% - var(--frame-band)), 0 100%); }
 .FramedSection { box-sizing: border-box; border: 1px solid; border-radius: 6px; padding: 6px; }
-.ScrollBar { position: relative; flex: 0 0 16px; width: 16px; margin-left: 6px; border-radius: 8px; touch-action: none; cursor: pointer; }
-.ScrollThumb { position: absolute; left: 2px; right: 2px; border-radius: 6px; box-sizing: border-box; border: 1px solid; }
-.ScrollThumb::after { content: ''; position: absolute; top: 50%; left: 3px; right: 3px; height: 6px; transform: translateY(-50%); border-block: 1px solid; }
+.ScrollBar { position: relative; border-radius: 8px; touch-action: none; cursor: pointer; }
+.ScrollBar:where([aria-orientation="vertical"]) { flex: 0 0 16px; width: 16px; margin-left: 6px; }
+.ScrollThumb { position: absolute; border-radius: 6px; box-sizing: border-box; border-width: 1px; border-style: solid; }
+.ScrollThumb::after { content: ''; position: absolute; }
+.ScrollBar[aria-orientation="vertical"] > .ScrollThumb { left: 2px; right: 2px; }
+.ScrollBar[aria-orientation="vertical"] > .ScrollThumb::after { top: 50%; left: 3px; right: 3px; height: 6px; transform: translateY(-50%); border-block: 1px solid; }
+.ScrollBar[aria-orientation="horizontal"] { flex: 1; min-width: 0; height: 18px; }
+.ScrollBar[aria-orientation="horizontal"] > .ScrollThumb { top: 2px; bottom: 2px; }
+.ScrollBar[aria-orientation="horizontal"] > .ScrollThumb::after { left: 50%; top: 3px; bottom: 3px; width: 6px; transform: translateX(-50%); border-inline: 1px solid; }
+.ScrollBarCompact { border-radius: 3px; }
+.ScrollBarCompact > .ScrollThumb { border-radius: 2px; }
+.ScrollArrow { padding: 0; border: 0; cursor: pointer; }
 .ControlIcon { display: inline-block; flex-shrink: 0; width: var(--control-icon-size, 1em); height: var(--control-icon-size, 1em); mask-image: var(--control-icon-image); mask-size: contain; mask-position: center; mask-repeat: no-repeat; }
 .Button { appearance: none; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-height: 28px; padding: 4px 12px; border-width: 1px; border-style: solid; border-radius: 999px; font: 24px/1.2 system-ui, sans-serif; text-align: center; vertical-align: middle; cursor: pointer; touch-action: manipulation; }
 .Button[hidden] { display: none; }

@@ -57,10 +57,8 @@
 }
 .GallerySizeIcon > span { border-right: 1px solid currentColor; border-bottom: 1px solid currentColor; }
 .GalleryScrollControls { display: flex; min-width: 0; height: 22px; align-items: center; }
-.GalleryScrollControls .GalleryScroll { flex: 1; width: auto; height: 18px; margin: 2px 4px; border-radius: 3px; }
-.GalleryScrollControls .GalleryThumb { top: 2px; bottom: 2px; right: auto; border-radius: 2px; }
-.GalleryScrollControls .GalleryThumb::after { left: 50%; top: 3px; bottom: 3px; right: auto; width: 6px; height: auto; transform: translateX(-50%); border-block: 0; border-inline: 1px solid; }
-.GalleryScrollControls .GalleryScrollArrow { flex: 0 0 25px; height: 22px; }
+.GalleryScrollControls .ScrollBar { margin: 2px 4px; }
+.GalleryScrollControls .ScrollArrow { flex: 0 0 25px; height: 22px; }
 .GalleryZoom { position: absolute; inset: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 16px; padding: 24px; }
 .GalleryZoomViewport { min-width: 0; min-height: 0; display: grid; place-items: center; container-type: size; }
 .GalleryZoomViewport .GalleryZoomFrame { width: min(90cqw, calc(90cqh * 1.1)); aspect-ratio: 1.1; }
