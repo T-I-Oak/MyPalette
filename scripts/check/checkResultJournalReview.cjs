@@ -49,6 +49,13 @@ fs.mkdirSync('tmp_result_journal', {recursive:true});
             await page.mouse.move(track.x+track.width/2,track.y+track.height,{steps:8});await page.mouse.up();
             assert.ok(await page.locator('.ResultJournal .JournalViewport').evaluate(node=>node.scrollHeight-node.clientHeight-node.scrollTop<2));
             const arrows = page.locator('.ResultJournal .JournalScrollControls .ScrollArrow');
+            const bar = page.locator('.ResultJournal .JournalScrollControls .ScrollBar');
+            assert.equal(await bar.evaluate(node => getComputedStyle(node).borderRadius), '3px');
+            assert.equal(await bar.locator('.ScrollThumb').evaluate(node => getComputedStyle(node).borderRadius), '2px');
+            assert.deepEqual(await arrows.evaluateAll(nodes => nodes.map(node => {
+                const { color, backgroundColor } = getComputedStyle(node);
+                return [color, backgroundColor];
+            })), Array(2).fill(['rgb(255, 246, 223)', 'rgba(0, 0, 0, 0)']));
             const journalViewport = page.locator('.ResultJournal .JournalViewport');
             const bottom = await journalViewport.evaluate(node => node.scrollTop);
             await arrows.first().click();

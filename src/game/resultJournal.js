@@ -68,8 +68,12 @@ export function createResultJournal(root, result, onExit) {
         }
         recap.append(section);
     }
-    const bar = createScrollBar(viewport, content, { trackTexture: 'texture-scroll-track', thumbTexture: 'texture-scroll-thumb' });
-    const controls = element('div', 'JournalScrollControls'), up = element('button', 'ScrollArrow'), down = element('button', 'ScrollArrow');
+    const bar = createScrollBar(viewport, content, {
+        compact: true, trackTexture: 'texture-scroll-track', thumbTexture: 'texture-scroll-thumb',
+    });
+    const controls = element('div', 'JournalScrollControls');
+    const up = element('button', 'ScrollArrow texture-scroll-arrow');
+    const down = element('button', 'ScrollArrow texture-scroll-arrow');
     up.textContent = '▲'; down.textContent = '▼'; up.type = down.type = 'button'; up.tabIndex = down.tabIndex = -1;
     bindAttribute(up, 'aria-label', () => gameText('journalScrollUp')); bindAttribute(down, 'aria-label', () => gameText('journalScrollDown'));
     up.addEventListener('click', () => { viewport.scrollTop -= viewport.clientHeight * .8; });

@@ -7,7 +7,7 @@ const DRAG_THRESHOLD_PX = 6;
 
 export function createGalleryScroll(viewport, content) {
     const bar = createScrollBar(viewport, content, {
-        orientation: 'horizontal', label: 'gallery',
+        orientation: 'horizontal', label: 'gallery', compact: true,
         trackTexture: 'texture-scroll-track', thumbTexture: 'texture-scroll-thumb',
     });
     const controls = document.createElement('div');
@@ -16,7 +16,7 @@ export function createGalleryScroll(viewport, content) {
     const { signal } = controller;
     function arrow(symbol, key, direction) {
         const button = document.createElement('button');
-        button.className = 'ScrollArrow';
+        button.className = 'ScrollArrow texture-scroll-arrow';
         button.type = 'button';
         button.tabIndex = -1;
         button.textContent = symbol;
@@ -43,7 +43,7 @@ export function createGalleryScroll(viewport, content) {
         suppressClick = false;
         drag = { id: event.pointerId, x: event.clientX, start: viewport.scrollLeft, scale, moved: false };
         if (event.pointerType === 'mouse') event.preventDefault();
-    }, { signal });
+    }, { signal, passive: false });
     viewport.addEventListener('pointermove', event => {
         if (drag?.id !== event.pointerId) return;
         const delta = (event.clientX - drag.x) / drag.scale;

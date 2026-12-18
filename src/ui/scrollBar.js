@@ -18,11 +18,12 @@ const axes = {
 };
 
 export function createScrollBar(viewport, content, {
-    trackTexture, thumbTexture, orientation = 'vertical', label = 'scrollList',
+    trackTexture, thumbTexture, orientation = 'vertical', label = 'scrollList', compact = false,
 }) {
     const axis = axes[orientation];
     const element = document.createElement('div');
     element.className = `ScrollBar ${trackTexture}`;
+    element.classList.toggle('ScrollBarCompact', compact);
     element.setAttribute('role', 'scrollbar');
     bindAttribute(element, 'aria-label', () => gameText(label));
     element.setAttribute('aria-orientation', orientation);
@@ -69,14 +70,14 @@ export function createScrollBar(viewport, content, {
         element.setPointerCapture(event.pointerId);
         thumb.classList.add('state-dragging');
         event.preventDefault();
-    }, { signal });
+    }, { signal, passive: false });
     element.addEventListener('pointermove', event => {
         if (active?.id !== event.pointerId) return;
         const delta = (event[axis.pointer] - active.pointer) / active.scale;
         viewport[axis.offset] = scrollForThumb(active.position + delta, metrics());
         refresh();
         event.preventDefault();
-    }, { signal });
+    }, { signal, passive: false });
     for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
         element.addEventListener(type, event => {
             if (active?.id === event.pointerId && (type !== 'lostpointercapture' || event.target === element)) cancel();

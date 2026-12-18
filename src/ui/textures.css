@@ -56,6 +56,7 @@
 .texture-journal-representative { color: var(--ui-goal-text); background: var(--ui-goal-surface); border-color: var(--ui-goal-border); }
 .texture-scroll-track { background: var(--ui-journal-spine); }
 .texture-scroll-thumb { background: var(--ui-journal-paper); border-color: var(--ui-journal-edge); color: var(--ui-journal-spine); }
+.texture-scroll-arrow { background: transparent; color: var(--ui-journal-paper); }
 .texture-share-backdrop { background: var(--ui-cork-surface); color: var(--ui-text); }
 .texture-share-status { color: var(--ui-journal-paper); }
 .texture-share-paper { color: var(--ui-text); background: var(--ui-journal-paper); border-color: var(--ui-journal-edge); }

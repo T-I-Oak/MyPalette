@@ -51,6 +51,8 @@ fs.mkdirSync(directory, { recursive: true });
             assert.equal(await page.locator('.RecordsList').evaluate(node => node.classList.contains('texture-tinted')), true);
             assert.equal(await page.locator('.RecordsList .ScrollBar').evaluate(node => node.classList.contains('texture-recessed')), true);
             assert.equal(await page.locator('.RecordsList .ScrollThumb').evaluate(node => node.classList.contains('texture-painted')), true);
+            assert.equal(await page.locator('.RecordsList .ScrollBar').evaluate(node => getComputedStyle(node).borderRadius), '8px');
+            assert.equal(await page.locator('.RecordsList .ScrollThumb').evaluate(node => getComputedStyle(node).borderRadius), '6px');
             await page.reload(); assert.equal((await read()).totalGames, 1);
             assert.equal(await page.getByRole('button', { name: '記録', exact: true }).count(), 1);
             assert.equal(await page.getByRole('button', { name: 'ギャラリー', exact: true }).count(), 1);
