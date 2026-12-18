@@ -55,8 +55,6 @@
 .ResultShareStatus { margin: 0; min-height: 42px; text-align: center; font-size: 14px; }
 .ResultShareConfirm { box-sizing: border-box; width: min(532px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 24px); border: 2px solid; border-radius: 12px; padding: 24px; font: 18px/1.6 system-ui, sans-serif; }
 .ResultShareConfirm .Button { margin: 8px; min-height: 44px; }
-.ResultShareConfirm .Button:focus { outline: none; }
-.ResultShareConfirm .Button:focus-visible { outline: 3px solid var(--ui-focus); outline-offset: 3px; }
 @media (max-height: 480px) {
     .ResultJournal { gap: 8px; width: min(852px, 100cqw, calc((100cqh - 90px) * 66 / 52 + 32px)); }
     .JournalActions .Button { min-height: 30px; height: 30px; font-size: 16px; }

@@ -61,6 +61,7 @@ class TestNode {
             return true;
         });
     }
+    contains(node) { return node === this || this.children.some(child => child.contains(node)); }
     closest(selector) { return this.matches(selector) ? this : this.parentNode?.closest(selector) ?? null; }
     querySelectorAll(selector) {
         return this.children.flatMap(child => [...(child.matches(selector) ? [child] : []), ...child.querySelectorAll(selector)]);
@@ -68,6 +69,7 @@ class TestNode {
     querySelector(selector) { return this.querySelectorAll(selector)[0] ?? null; }
     addEventListener(type, listener, options) {
         const list = this.listeners.get(type) ?? [];
+        options?.signal?.addEventListener('abort', () => this.removeEventListener(type, listener, options), { once: true });
         list.push({ listener, capture: options === true || Boolean(options?.capture) }); this.listeners.set(type, list);
     }
     removeEventListener(type, listener, options) {
@@ -76,7 +78,7 @@ class TestNode {
     }
     async emit(type, values = {}) {
         const event = { type, target: this, defaultPrevented: false,
-            preventDefault() { this.defaultPrevented = true; }, stopPropagation() { this.stopped = true; }, ...values };
+            preventDefault() { this.defaultPrevented = true; }, stopPropagation() { this.stopped = true; }, stopImmediatePropagation() { this.stopped = true; }, ...values };
         const path = []; for (let node = this; node; node = node.parentNode) path.push(node);
         for (const [nodes, capture] of [[path.toReversed(), true], [path, false]]) {
             for (const node of nodes) {

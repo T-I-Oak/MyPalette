@@ -1,3 +1,4 @@
+import { hasGameModal } from '../ui/gameModal.js';
 import { imageTimeout, paintingReady } from './paintingImages.js';
 import { createResultJournal } from './resultJournal.js';
 import { animateProgress } from './playAnimation.js';
@@ -21,7 +22,7 @@ export function createResultScreen(root, { onExit, onReady }) {
         message = document.createElement('div'); message.className = 'ResultGameOver'; message.textContent = 'GAME OVER';
         message.setAttribute('role', 'status'); overlay.append(backdrop, message); root.append(overlay);
         for (const type of ['keydown', 'keypress', 'keyup']) document.addEventListener(type, event => {
-            if (event.target.closest?.('dialog[open]') || root.querySelector('.GameCardDetail')) return;
+            if (hasGameModal() || event.target.closest?.('gameworks-save-recovery') || root.querySelector('.GameCardDetail')) return;
             event.preventDefault(); event.stopImmediatePropagation();
         }, { capture: true, signal });
         introduction = (async () => {

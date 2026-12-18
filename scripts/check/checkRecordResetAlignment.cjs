@@ -103,7 +103,7 @@ async function placements(page) {
             await page.locator('[data-alignment="true"]').click();
             assert.equal(await page.locator('[data-alignment="true"]').getAttribute('aria-pressed'), 'true');
             assert.deepEqual(await read(page),before);
-            const notice = page.locator('.SettingsDialog gameworks-save-recovery');
+            const notice = page.locator('gameworks-save-recovery');
             const retry = notice.locator('button');
             await retry.waitFor();
             await page.evaluate(() => { Storage.prototype.setItem=window.originalSetItem; });

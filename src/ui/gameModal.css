@@ -1,0 +1,12 @@
+.GameModalLayer {
+    position: fixed;
+    inset: 0;
+    z-index: 9700;
+    display: grid;
+    place-items: center;
+    overscroll-behavior: contain;
+}
+.GameModalLayer > [role="dialog"] {
+    overflow: auto;
+    overscroll-behavior: contain;
+}
