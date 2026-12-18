@@ -36,11 +36,13 @@ const base=process.argv[2]||'http://127.0.0.1:3000/MyPalette/';
  if(expected.some((v,i)=>Math.abs(v-record.pose.matrix[i])>1e-7))window.cardSceneFailures.push('easel-anchor:'+id);
  }
  }
+ const currentEasels=new Map();
  for(const node of root.querySelectorAll('.PlayPainting')){
  const id=node.dataset.paintingId;
  if(easelIdentities.has(id)&&easelIdentities.get(id)!==node)window.cardSceneFailures.push('easel-identity:'+id);
- easelIdentities.set(id,node);
+ currentEasels.set(id,node);
  }
+ window.easelIdentities=currentEasels;
  const hidden=[...model.cards.values()].filter(c=>c.opacity<.999);
  const motion=root.querySelector('[data-card-scene-motion]')?.dataset.cardSceneMotion;
  if(motion==='stock-reveal'&&mounted.session.game.state.phase==='start'&&mounted.session.game.state.dice.some(d=>d.current!==null))window.cardSceneFailures.push('stock revealed before dice ready');
@@ -66,12 +68,8 @@ const base=process.argv[2]||'http://127.0.0.1:3000/MyPalette/';
  const pair=document.querySelector('.PlayPainting[data-painting-id="'+card.id+'"]'),actual=new DOMMatrix(pair.style.transform);
  const expected=area.readScreenRect({...slots[index],width:playMetrics.width,height:playMetrics.height});
  if(Math.abs(actual.m41-expected.x)>.001||Math.abs(actual.m42-expected.y)>.001||Math.abs(actual.m11-expected.width/playMetrics.width)>1e-6)failures.push('easel final position:'+card.id+':'+pair.style.transform);
- if(pair.hasAttribute('data-retired'))failures.push('active retired:'+card.id);
  }
- for(const pair of document.querySelectorAll('.PlayPainting[data-retired]')){
- const matrix=new DOMMatrix(pair.style.transform);
- if(matrix.m41+400*matrix.m11>0)failures.push('retired easel visible:'+pair.dataset.paintingId);
- }
+ if(document.querySelectorAll('.PlayPainting').length!==field.length)failures.push('unused easel still assigned');
  for(const [id,record] of p.cards.model.cards){
  const expected=p.cards.poseFor(id);
  if(expected.matrix.some((v,i)=>Math.abs(v-record.pose.matrix[i])>1e-7)||expected.flip!==record.pose.flip)failures.push('card final pose:'+id);
@@ -104,12 +102,21 @@ const base=process.argv[2]||'http://127.0.0.1:3000/MyPalette/';
  await page.getByRole('button',{name:'選択ダイスで達成',exact:true}).first().click({force:true});await idle();
  assert.equal(await page.evaluate(()=>check.mounted.session.game.state.field.length),2);await verify('reduce achievement and reflow');
  const end=async()=>{await page.evaluate(()=>{const s=check.mounted.session.game.state;s.credit=100;s.flyers=0;s.dice.forEach(d=>d.used=true);});await page.getByRole('button',{name:'今日の仕事を終える',exact:true}).click({force:true});await idle();};
- await end();await verify('reduce cleanup');assert.equal(await page.locator('.PlayPainting:not([data-retired])').count(),0);
+ const beforeCleanup=await page.evaluate(()=>{window.cleanupEasels=[...document.querySelectorAll('.PlayPainting')];return cleanupEasels.length;});
+ await end();await verify('reduce cleanup');assert.equal(await page.locator('.PlayPainting').count(),0);
+ assert.equal(beforeCleanup,2);
+ assert.ok(await page.evaluate(()=>cleanupEasels.every(node=>!node.isConnected&&!node.dataset.paintingId)));
  await begin();await verify('reduce morning draw and recycle');assert.equal(await page.evaluate(()=>check.mounted.session.game.state.recycleRequest),null);
  const ship=await page.evaluate(()=>{const g=check.mounted.session.game,c=g.state.hand[0],d=g.state.dice.find(d=>!d.faces[d.current].special);c.step=2;for(const c of [...g.state.hand,...g.state.field])g.step(c).goals=[{color:d.faces[d.current].color,material:null}];return {id:c.id,die:d.id};});
- await play();await play();await verify('reduce play after morning');await select(ship.die);
+ await play();await play();await verify('reduce play after morning');
+ assert.ok(await page.evaluate(()=>cleanupEasels.every(node=>node.isConnected)),'日末に空いた台を翌日のカードに割り当てる');
+ await page.evaluate(id=>window.shipEasel=document.querySelector('.PlayPainting[data-painting-id="'+id+'"]'),ship.id);
+ await select(ship.die);
  await page.getByRole('button',{name:'選択ダイスで達成',exact:true}).first().click({force:true});await idle();await verify('reduce shipping');
  assert.equal(await page.evaluate(id=>check.mounted.session.game.state.shipped.some(c=>c.id===id),ship.id),true);
+ assert.ok(await page.evaluate(()=>!shipEasel.isConnected&&!shipEasel.dataset.paintingId));
+ await play();await verify('reduce play after shipping');
+ assert.ok(await page.evaluate(id=>shipEasel.isConnected&&shipEasel.dataset.paintingId!==id,ship.id));
  await end();await verify('reduce final cleanup');
  await page.setViewportSize({width:390,height:844});await page.waitForTimeout(100);await verify('reduce mobile');
  console.log('PASS: reduced motion first/multiple play, scaling, achievement, retirement, cleanup, morning recycle, shipping, mobile, 45 identities');
