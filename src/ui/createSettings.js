@@ -2,6 +2,7 @@ import { openGameModal } from './gameModal.js';
 import { setupLanguageSelector, getActiveLanguage, setLanguage, onLanguageChange } from '../../../GameWorksOAK/src/lib/core/i18n.js';
 import { gameText } from '../game/gameMessages.js';
 import { bindText, bindAttribute } from './localization.js';
+import '../../../GameWorksOAK/src/lib/styles/layers.css';
 import './gameModal.css';
 import './settings.css';
 import { loadCardAlignment, saveCardAlignment } from '../game/cardAlignmentPreferences.js';

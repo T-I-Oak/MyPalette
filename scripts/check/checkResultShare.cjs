@@ -17,7 +17,7 @@ async function createPreview({ language, count }) {
     const definitions = Object.fromEntries(settings.cards.map(card => [card.id, card]));
     const result = { day: 7, fame: count * 7, shipped: settings.cards.slice(0, count).map(card => ({ id: card.id, step: 3 })), definitions, representativePaintings: [], journal: createRunJournal().snapshot() };
     const journal = createResultJournal(document.body, result, () => journal.dispose());
-    journal.panel.style.cssText = 'position:fixed;left:100px;top:30px;width:820px;z-index:9400';
+    journal.panel.style.cssText = 'position:fixed;left:100px;top:30px;width:820px;z-index:var(--oak-layer-game)';
     document.body.append(journal.panel); journal.refresh(); window.shareReview = journal;
     const layout = JSON.stringify(journal.cover.layout);
     const blob = await createResultShareImage(result, journal.cover.layout, new AbortController().signal);

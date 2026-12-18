@@ -28,7 +28,7 @@ async function checkModalRecovery(page, { touch }) {
         };
         const probe = document.createElement('button');
         probe.id = 'modal-input-probe';
-        probe.style.cssText = 'position:fixed;left:10px;top:10px;padding:6px;z-index:9650';
+        probe.style.cssText = 'position:fixed;left:10px;top:10px;padding:6px;z-index:var(--oak-layer-game)';
         probe.textContent = 'Background input';
         probe.addEventListener('click', () => saveTest.clicks++);
         document.body.append(probe);

@@ -2,7 +2,7 @@
     position: fixed;
     top: calc(10px + env(safe-area-inset-top));
     right: calc(10px + env(safe-area-inset-right));
-    z-index: 9600;
+    z-index: var(--oak-layer-game);
     display: flex;
     align-items: center;
     min-height: 32px;

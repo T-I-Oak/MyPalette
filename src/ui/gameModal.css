@@ -1,7 +1,7 @@
 .GameModalLayer {
     position: fixed;
     inset: 0;
-    z-index: 9700;
+    z-index: var(--oak-layer-game-over-tutorial);
     display: grid;
     place-items: center;
     overscroll-behavior: contain;
