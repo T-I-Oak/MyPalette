@@ -8,6 +8,7 @@ import { EFFECTS, SPECIAL_FACE_EFFECTS } from './effectCatalog.js';
 import { cardMessages } from './game/cardMessages.js';
 import { paintingBlockIcon } from './game/paintingBlockIcon.js';
 import { createIconPopovers } from './iconPopovers.js';
+import { cardIconPlans, releaseCardIconLayers } from './game/cardIconLayer.js';
 
 const el = (text, className) => {
     const node = document.createElement('span'); node.className = className;
@@ -30,8 +31,8 @@ const iconPopovers = createIconPopovers({
     },
     releasePopup: releasePaintingIcons,
 });
-function effectGraphic(effect, interactive = true) {
-    const node = icon(effect, cardMessages().describeEffect(effect), effectIconCanvas, null, effectIconPlan(effect), false);
+function effectGraphic(effect, interactive = true, shared = false) {
+    const node = icon(effect, cardMessages().describeEffect(effect), effectIconCanvas, null, effectIconPlan(effect), false, shared);
     bindAttribute(node, 'aria-label', () => cardMessages().describeEffect(effect));
     if (interactive) iconPopovers.bind(node, effect);
     return node;
@@ -77,7 +78,7 @@ const paintingObserver = typeof ResizeObserver === 'undefined' ? null : new Resi
         iconPopovers.refresh();
     }
 });
-function icon(value, description, render, edit, plan, withTooltip = true) {
+function icon(value, description, render, edit, plan, withTooltip = true, shared = false) {
     const node = el(undefined, 'CardIcon');
     if (edit || !plan) node.tabIndex = edit ? -1 : 0;
     node.setAttribute('role', edit ? 'button' : 'img'); node.setAttribute('aria-label', description);
@@ -94,16 +95,19 @@ function icon(value, description, render, edit, plan, withTooltip = true) {
         const aspect = iconAspect(plan);
         frame.style.width = `calc(var(--painting-icon-size, 28px) * ${aspect})`;
         frame.style.aspectRatio = String(aspect);
-        paintingDrawers.set(frame, (target, height, scale) => {
-            if (!height) return;
-            const pixels = Math.max(16, Math.min(2048, Math.round(height * scale * window.devicePixelRatio)));
-            if (pixels === target.firstElementChild?.height) return;
-            const canvas = render(value, pixels);
-            canvas.setAttribute('aria-hidden', 'true');
-            target.replaceChildren(canvas);
-        });
+        if (shared) cardIconPlans.set(frame, plan);
+        else {
+            paintingDrawers.set(frame, (target, height, scale) => {
+                if (!height) return;
+                const pixels = Math.max(16, Math.min(2048, Math.round(height * scale * window.devicePixelRatio)));
+                if (pixels === target.firstElementChild?.height) return;
+                const canvas = render(value, pixels);
+                canvas.setAttribute('aria-hidden', 'true');
+                target.replaceChildren(canvas);
+            });
+            paintingObserver?.observe(frame);
+        }
         node.append(frame);
-        paintingObserver?.observe(frame);
     } else queueMicrotask(() => {
         const canvas = render(value, 96); canvas.setAttribute('aria-hidden', 'true'); node.append(canvas);
     });
@@ -136,35 +140,25 @@ document.addEventListener('pointerdown', event => {
 });
 export function releasePaintingIcons(root) {
     iconPopovers.release(root);
+    releaseCardIconLayers(root);
     for (const frame of root.querySelectorAll('.PaintingIconFrame')) {
         if (active?.contains(frame)) { tooltip.hidden = true; active = undefined; }
         paintingObserver?.unobserve(frame);
     }
 }
-export function copyPaintingIconDrawers(source, destination) {
-    const originals = source.querySelectorAll('.PaintingIconFrame');
-    destination.querySelectorAll('.PaintingIconFrame').forEach((frame, index) => {
-        paintingDrawers.set(frame, paintingDrawers.get(originals[index]));
-    });
-}
-export function drawPaintingIcons(root, scale) {
-    for (const frame of root.querySelectorAll('.PaintingIconFrame')) {
-        paintingDrawers.get(frame)?.(frame, parseFloat(getComputedStyle(frame).height), scale);
-    }
-}
-export function paintingIcons(values, kind, describe) {
+export function paintingIcons(values, kind, describe, shared = false) {
     const row = el(undefined, 'CardIconSequence');
     for (const value of values) {
         if (kind === 'goal') {
             const condition = Object.fromEntries(Object.entries({ material: value.material, color: value.color })
                 .filter(([, entry]) => entry !== null));
-            const goal = icon(condition, describe(value), goalIconCanvas, null, goalIconPlan(condition), false);
+            const goal = icon(condition, describe(value), goalIconCanvas, null, goalIconPlan(condition), false, shared);
             bindAttribute(goal, 'aria-label', () => cardMessages().describeGoal(value));
             goal.dataset.goalCondition = JSON.stringify(condition);
             iconPopovers.bind(goal, { kind: 'face', face: condition });
             row.append(goal);
         } else {
-            row.append(effectGraphic(value));
+            row.append(effectGraphic(value, true, shared));
         }
     }
     return row;

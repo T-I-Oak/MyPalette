@@ -6,7 +6,7 @@ const base = process.argv[2] || 'http://127.0.0.1:3000/MyPalette/';
 (async () => {
     const browser = await chromium.launch({ channel: process.env.MYPALETTE_BROWSER_CHANNEL || 'msedge', headless: true });
     try {
-        const page = await browser.newPage({ viewport: { width: 390, height: 360 } });
+        const page = await browser.newPage({ viewport: { width: 390, height: 360 }, deviceScaleFactor: 2 });
         const errors = []; page.on('pageerror', error => { errors.push(error.message); console.error(error); });
         await page.route(base, route => route.fulfill({ contentType: 'text/html; charset=utf-8', body: `
             <body class="GameBrowserSurface"><main id="root"><section id="background"></section><section id="preserved" inert></section></main>
@@ -19,6 +19,7 @@ const base = process.argv[2] || 'http://127.0.0.1:3000/MyPalette/';
             import {cardActionButton} from './src/game/cardActions.js';
             import './src/game/view.css';import './src/ui/theme.css';import './src/ui/layout.css';import './src/ui/states.css';import './src/ui/textures.css';
             const definition=${JSON.stringify(settings.cards[0])};
+            definition.steps[0] = { goals: [], playEffects: [], achievementEffects: [] };
             const source=new Card(definition.id);source.setFace(definition,0,0,()=>{});
             const root=document.querySelector('main');document.querySelector('#background').append(source.element);
             const hiddenAction={id:'hidden',label:'取得',visible:false,enabled:false,run(){throw new Error('hidden action');}};
@@ -29,7 +30,7 @@ const base = process.argv[2] || 'http://127.0.0.1:3000/MyPalette/';
             window.openDetail=()=>{
                 window.detail=showCardDetail({root,label:()=>cardName(definition.id),source:source.element,
                     createDetail(selectedStep=0){const slot=document.createElement('div');slot.className='GameCardSlot';
-                        const card=new Card(definition.id);card.setFace(definition,0,selectedStep,()=>{});
+                        const card=new Card(definition.id);card.setFace(definition,3,selectedStep,()=>{});
                         const actions=document.createElement('div');actions.className='GameCardActions';slot.append(card.element,actions);return slot;},
                     actions:()=>[hiddenAction,disabledAction,{id:'test',label:'実行',visible:true,enabled:true,run(){
                         if(detail.isOpen)throw new Error('action before close');executed++;}}],onClose(){detailCloseCount++;}});
@@ -37,6 +38,27 @@ const base = process.argv[2] || 'http://127.0.0.1:3000/MyPalette/';
             window.ready=true;
             </script>` }));
         await page.goto(base); await page.waitForFunction(() => window.ready);
+        async function iconLayer(card, count) {
+            const canvas = card.locator('.PaintingIconLayer');
+            await canvas.waitFor();
+            assert.equal(await card.locator('canvas').count(), 1);
+            const icons = card.locator('.PaintingIconFrame');
+            assert.equal(await icons.count(), count);
+            assert.ok(await icons.evaluateAll(frames => frames.every(frame => frame.parentElement.getAttribute('aria-label'))));
+            return canvas.evaluate(node => {
+                const { width, height } = node;
+                const panel = node.parentElement, canvas = node.getBoundingClientRect(), ctx = node.getContext('2d');
+                const ink = [...panel.querySelectorAll('.PaintingIconFrame')].every(frame => {
+                    const rect = frame.getBoundingClientRect();
+                    const x = Math.round((rect.left - canvas.left) * width / canvas.width);
+                    const y = Math.round((rect.top - canvas.top) * height / canvas.height);
+                    const w = Math.round(rect.width * width / canvas.width);
+                    const h = Math.round(rect.height * height / canvas.height);
+                    return ctx.getImageData(x, y, w, h).data.some((alpha, index) => index % 4 === 3 && alpha > 0);
+                });
+                return { width, ink, image: node.toDataURL() };
+            });
+        }
         assert.equal(await page.locator('#hidden-action').isVisible(), false);
         for (const attempt of [0, 1]) {
             await page.getByRole('tab', { name: 'Step 2', exact: true }).click();
@@ -49,7 +71,23 @@ const base = process.argv[2] || 'http://127.0.0.1:3000/MyPalette/';
             assert.equal(await detail.locator('.PaintingTab[aria-selected=true]').textContent(), 'Step 2');
             assert.equal(await detail.evaluate(node => node.tagName), 'DIV');
             assert.equal(await detail.evaluate(node => node.parentElement.matches('main')), true);
+            const before = await iconLayer(detail, 5);
+            assert.ok(before.ink);
+            if (attempt === 0) {
+                await page.setViewportSize({ width: 450, height: 460 });
+                await page.waitForFunction(width => document.querySelector('.GameCardDetail .PaintingIconLayer').width > width, before.width);
+                assert.ok((await iconLayer(detail, 5)).ink);
+                await page.setViewportSize({ width: 390, height: 360 });
+                await page.waitForFunction(width => document.querySelector('.GameCardDetail .PaintingIconLayer').width === width, before.width);
+                for (const step of ['Done', 'Step 0']) {
+                    await detail.getByRole('tab', { name: step, exact: true }).click();
+                    assert.equal(await detail.locator('.PaintingIconLayer').count(), 0);
+                }
+            }
             await detail.getByRole('tab', { name: 'Step 1', exact: true }).click();
+            const after = await iconLayer(detail, 4);
+            assert.ok(after.ink);
+            assert.notEqual(after.image, before.image);
             await page.keyboard.press('Tab'); await page.keyboard.press('Shift+Tab');
             assert.equal(await page.evaluate(() => !document.activeElement.closest('.GameCardDetail')), true);
             const bounds = await detail.locator('.GameCardActions').evaluate(node => node.getBoundingClientRect().toJSON());
