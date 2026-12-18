@@ -85,6 +85,14 @@ const waitForRoll=page=>page.waitForFunction(()=>{
   const readyMs=await page.evaluate(()=>performance.now());
   await waitForRoll(page);
   assert.equal(await page.locator('.PaletteViewport .DiceResult:not([hidden])').count(),3);
+  const handPanels = page.locator('[data-scene-area="hand"] .PaintingPanel');
+  assert.ok(await handPanels.count() > 0);
+  assert.ok(await handPanels.evaluateAll(panels => panels.every(panel => {
+   const canvas = panel.querySelector('.PaintingIconLayer');
+   return panel.querySelectorAll('canvas').length === 1 &&
+    canvas?.getAttribute('aria-hidden') === 'true' && canvas.width > 0 &&
+    [...panel.querySelectorAll('.PaintingIconFrame')].every(frame => frame.parentElement.getAttribute('aria-label'));
+  })), 'each hand card uses one icon canvas with individually labeled hit regions');
   const metrics=await page.evaluate(()=>({settledMs:performance.now()}));
   runs.push({viewport,readyMs:Math.round(readyMs),...metrics});
   if(i<2){

@@ -3,7 +3,8 @@ import { bindText, bindAttribute, bindLocalized } from '../ui/localization.js';
 
 import { cardName } from '../cardNames.js';
 import { MoveObject } from '../ui/areaTransition/index.js';
-import { drawPaintingIcons, paintingIcons, releasePaintingIcons } from '../cardIcons.js';
+import { paintingIcons, releasePaintingIcons } from '../cardIcons.js';
+import { drawCardIconLayer, mountCardIconLayer } from './cardIconLayer.js';
 import { goalGroups } from '../goalGroups.js';
 import { cardMessages } from './cardMessages.js';
 import { paintingBlock } from './paintingBlock.js';
@@ -50,6 +51,7 @@ export class Card extends MoveObject {
     setBack() {
         releasePaintings(this.element);
         releasePaintingIcons(this.element);
+        this.iconPanel = null;
         this.element.classList.add('PaintingCardBackOnly');
         this.element.setAttribute('aria-hidden', 'true');
         this.element.replaceChildren(makeBack());
@@ -96,6 +98,7 @@ export class Card extends MoveObject {
         tabs.setAttribute('role', 'tablist');
         bindAttribute(tabs, 'aria-label', () => cardMessages().steps);
         const panel = make('div', 'PaintingPanel');
+        this.iconPanel = panel;
         panel.setAttribute('role', 'tabpanel');
         const labels = definition.steps.map((_, index) => 'Step ' + index);
         if (currentStep === 3) labels.push('Done');
@@ -117,7 +120,7 @@ export class Card extends MoveObject {
         function block(kind, content) {
             return paintingBlock(kind, content, text[kind], true);
         }
-        function select(index) {
+        const select = index => {
             const text = cardMessages();
             root.dataset.selectedStep = String(index);
             releasePaintingIcons(panel);
@@ -149,15 +152,16 @@ export class Card extends MoveObject {
                     bindAttribute(separator, 'aria-label', () => cardMessages().or);
                     goals.append(separator);
                 }
-                goals.append(paintingIcons(group, 'goal', text.describeGoal));
+                goals.append(paintingIcons(group, 'goal', text.describeGoal, true));
             });
             panel.replaceChildren(
                 block('goal', groups.length ? goals : empty()),
-                block('play', step.playEffects.length ? paintingIcons(step.playEffects, 'effect', text.describeEffect) : empty()),
-                block('reward', step.achievementEffects.length ? paintingIcons(step.achievementEffects, 'effect', text.describeEffect) : empty()),
+                block('play', step.playEffects.length ? paintingIcons(step.playEffects, 'effect', text.describeEffect, true) : empty()),
+                block('reward', step.achievementEffects.length ? paintingIcons(step.achievementEffects, 'effect', text.describeEffect, true) : empty()),
             );
+            mountCardIconLayer(panel, this.iconScale);
             onSelect(index);
-        }
+        };
         select(selectedStep);
         sheet.append(header, art, tabs, panel);
         front.append(sheet);
@@ -170,7 +174,8 @@ export class Card extends MoveObject {
     }
 
     render({ scale }) {
-        drawPaintingIcons(this.element, scale);
+        this.iconScale = scale;
+        drawCardIconLayer(this.iconPanel, scale);
     }
 
     onMoveFrame({ phase, progress }) {

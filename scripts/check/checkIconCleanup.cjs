@@ -46,8 +46,12 @@ const base = process.argv[2] || 'http://127.0.0.1:3000/MyPalette/';
         await rememberHosts();
         await togglePanel();
         await page.waitForFunction(() => {
-            const frames = [...document.querySelectorAll('[data-scene-area="stock"] [data-scene-back="false"] .PaintingIconFrame')];
-            return frames.length > 0 && frames.every(frame => frame.querySelector('canvas')?.height > 0);
+            const panels = [...document.querySelectorAll('[data-scene-area="stock"] [data-scene-back="false"] .PaintingPanel')]
+                .filter(panel => panel.querySelector('.PaintingIconFrame'));
+            return panels.length > 0 && panels.every(panel => {
+                const canvas = panel.querySelector('.PaintingIconLayer');
+                return panel.querySelectorAll('canvas').length === 1 && canvas?.height > 0;
+            });
         });
         await togglePanel();
         await checkOwnership('panel closed after redisplay');
@@ -57,14 +61,16 @@ const base = process.argv[2] || 'http://127.0.0.1:3000/MyPalette/';
         const end = page.getByRole('button', { name: '今日の仕事を終える', exact: true });
         for (let step = 0; step < updates; step++) {
             if (await end.count()) {
+                const previousDay = await page.locator('.InfoDay').textContent();
                 await end.click();
-                await page.waitForFunction(() => {
-                    const button = document.querySelector('[data-game-end-day]');
-                    return !button || !button.disabled;
-                });
-                if (await page.getByRole('heading',{name:'ゲーム終了',exact:true}).isVisible()) {
+                const confirmation = page.getByRole('button', { name: '仕事を終える', exact: true });
+                if (await confirmation.count()) await confirmation.click();
+                await page.waitForFunction(day => document.querySelector('.ResultJournal')?.inert === false ||
+                    (document.querySelector('.InfoDay')?.textContent !== day &&
+                        document.querySelector('[data-game-end-day]')?.disabled === false), previousDay);
+                if (await page.locator('.ResultJournal').isVisible()) {
                     endings++;
-                    const returnToTitle = page.getByRole('button', { name: 'タイトルへ戻る', exact: true });
+                    const returnToTitle = page.locator('.JournalActions').getByRole('button', { name: '終了', exact: true });
                     await returnToTitle.waitFor();
                     await checkOwnership('game over');
                     if (step + 1 < updates) {
