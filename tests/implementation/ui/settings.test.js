@@ -8,9 +8,19 @@ import { getLanguage, getActiveLanguage, setLanguage, clearL10nCache } from '../
 async function setup(t, saved, options) {
     initializeAppVersion();
     const { root, document } = installDom(t);
+    document.append(document.body);
+    const observer = Object.getOwnPropertyDescriptor(globalThis, 'MutationObserver');
+    globalThis.MutationObserver = class { observe() {} disconnect() {} };
+    t.after(() => {
+        if (observer) Object.defineProperty(globalThis, 'MutationObserver', observer);
+        else delete globalThis.MutationObserver;
+    });
     const create = document.createElement;
     document.createElement = tag => {
-        const node = create(tag); node.appendChild = child => node.append(child); return node;
+        const node = create(tag);
+        node.appendChild = child => node.append(child);
+        node.focus = () => { document.activeElement = node; };
+        return node;
     };
     const values = new Map([['gameworks_portal_lang', saved]]);
     globalThis.localStorage = { getItem: key => values.get(key) ?? null, setItem: (key, next) => { values.set(key, next); } };
@@ -38,10 +48,10 @@ test('初回は日本語、設定を開く前に対応言語を登録し、共�
     assert.equal(choices.length, 2);
     assert.deepEqual(choices.map(choice => choice.textContent), ['日本語', 'English']);
     assert.equal(choices[1].getAttribute('aria-pressed'), 'true');
-    await settings.button.click(); assert.equal(settings.dialog.open, true);
+    await settings.button.click(); assert.equal(settings.dialog.parentNode.className, 'GameModalLayer texture-scrim');
     await choices[0].click(); assert.equal(getLanguage(), 'ja');
     assert.equal(choices[0].getAttribute('aria-pressed'), 'true');
-    settings.dialog.close(); assert.equal(settings.button.getAttribute('aria-expanded'), 'false');
+    await settings.dialog.querySelector('.SettingsClose').click(); assert.equal(settings.button.getAttribute('aria-expanded'), 'false');
 });
 
 test('リセットは確認が必要で、キャンセル・Escape・閉じるでは呼び出さず', async t => {
@@ -55,9 +65,12 @@ test('リセットは確認が必要で、キャンセル・Escape・閉じる�
     assert.equal(find('SettingsResetConfirmation').hidden, false);
     await find('SettingsResetCancel').click(); assert.equal(attempts, 0);
     await find('SettingsReset').click();
-    await settings.dialog.emit('cancel'); assert.equal(attempts, 0);
+    await settings.dialog.emit('keydown', { key: 'Escape' }); assert.equal(attempts, 0);
     assert.equal(find('SettingsResetConfirmation').hidden, true);
-    await find('SettingsReset').click(); settings.dialog.close(); assert.equal(attempts, 0);
+    await find('SettingsReset').click();
+    await settings.dialog.emit('keydown', { key: 'Escape' });
+    await settings.dialog.emit('keydown', { key: 'Escape' });
+    assert.equal(attempts, 0);
     await settings.button.click(); assert.equal(find('SettingsResetConfirmation').hidden, true);
     await find('SettingsReset').click(); await find('SettingsResetAccept').click();
     assert.equal(attempts, 1); assert.equal(updated, 1);
@@ -89,7 +102,7 @@ test('設定の開閉と外部言語変更は盤面を保持し、破棄後の�
     const { root, settings, choices } = await setup(t);
     assert.equal(getActiveLanguage(), 'ja');
     const selected = document.createElement('button'); selected.dataset.selected = 'D1'; root.append(selected);
-    await settings.button.click(); setLanguage('en'); settings.dialog.close();
+    await settings.button.click(); setLanguage('en'); await settings.dialog.querySelector('.SettingsClose').click();
     assert.equal(root.children[0], selected); assert.equal(selected.dataset.selected, 'D1');
     assert.equal(choices[1].getAttribute('aria-pressed'), 'true');
     settings.dispose(); setLanguage('ja');
@@ -103,8 +116,8 @@ test('ゲーム中はストック固定層へ所属し、タイトルへ戻っ�
     settings.attachTo(fixedLayer);
     assert.equal(settings.button.parentNode, fixedLayer);
     assert.equal(settings.button.classList.contains('state-in-area'), true);
-    assert.equal(settings.dialog.parentNode, document.body);
-    await settings.button.click(); assert.equal(settings.dialog.open, true); settings.dialog.close();
+    assert.equal(settings.dialog.isConnected, false);
+    await settings.button.click(); assert.equal(settings.dialog.parentNode.className, 'GameModalLayer texture-scrim'); await settings.dialog.querySelector('.SettingsClose').click();
     settings.attachTo(null);
     assert.equal(settings.button, original);
     assert.equal(settings.button.parentNode, document.body);

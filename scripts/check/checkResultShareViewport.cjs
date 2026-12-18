@@ -5,12 +5,76 @@ const { journalViewports, browserUIAssumptions } = require('../lib/viewportCases
 const base = process.argv[2] || 'http://127.0.0.1:3000/MyPalette/';
 const output = 'tmp_result_share_viewport'; fs.mkdirSync(output, { recursive: true });
 
+async function checkModalRecovery(page, { touch }) {
+    const activate = locator => touch ? locator.tap() : locator.click();
+    const share = page.locator('.ResultJournal .JournalActions button').first();
+    const gear = page.locator('.SettingsButton');
+    const background = page.locator('#layout-screen');
+    const retry = page.locator('gameworks-save-recovery button');
+    await page.evaluate(async () => {
+        const { gameData } = await import('./src/game/gameData.js');
+        const original = Storage.prototype.setItem;
+        window.saveTest = { writes: 0, blocked: true, clicks: 0 };
+        Storage.prototype.setItem = function (key, value) {
+            if (this === localStorage && key === 'MyPalette') {
+                saveTest.writes++;
+                if (saveTest.blocked) throw new DOMException('Simulated quota', 'QuotaExceededError');
+            }
+            return original.call(this, key, value);
+        };
+        window.failSave = value => {
+            saveTest.blocked = true;
+            gameData().setSavedData('modalRecoveryCheck', value);
+        };
+        const probe = document.createElement('button');
+        probe.id = 'modal-input-probe';
+        probe.style.cssText = 'position:fixed;left:10px;top:10px;padding:6px;z-index:var(--oak-layer-game)';
+        probe.textContent = 'Background input';
+        probe.addEventListener('click', () => saveTest.clicks++);
+        document.body.append(probe);
+    });
+    const probe = page.locator('#modal-input-probe');
+    const point = await probe.boundingBox();
+    const hit = () => (touch ? page.touchscreen.tap(point.x + 5, point.y + 5) : page.mouse.click(point.x + 5, point.y + 5));
+    for (const [trigger, selector, value] of [[gear, '.SettingsDialog', 'settings'], [share, '.ResultShareConfirm', 'share']]) {
+        // Test a pre-existing warning for settings and a warning inserted during result sharing.
+        if (value === 'settings') await page.evaluate(value => failSave(value), value);
+        await activate(trigger);
+        const panel = page.locator(selector);
+        await panel.waitFor();
+        assert.equal(await panel.evaluate(node => node.tagName), 'SECTION');
+        assert.equal(await background.evaluate(node => node.inert), true);
+        await hit();
+        await probe.evaluate(node => node.focus());
+        assert.equal(await probe.evaluate(node => document.activeElement === node), false);
+        await page.keyboard.press('Tab');
+        assert.equal(await page.evaluate(() => saveTest.clicks), 0);
+        if (value === 'share') await page.evaluate(value => failSave(value), value);
+        await retry.waitFor();
+        const before = await page.evaluate(() => { saveTest.blocked = false; return saveTest.writes; });
+        await activate(retry);
+        await retry.waitFor({ state: 'detached' });
+        assert.deepEqual(await page.evaluate(() => [saveTest.writes, JSON.parse(localStorage.getItem('MyPalette')).modalRecoveryCheck.d]), [before + 1, value]);
+        await page.keyboard.press('Escape');
+        if (value === 'share') {
+            assert.equal(await panel.isVisible(), true);
+            await activate(panel.locator('button').last());
+        }
+        assert.equal(await panel.isVisible(), false);
+        assert.equal(await trigger.evaluate(node => node === document.activeElement), value === 'settings');
+        assert.equal(await background.evaluate(node => node.inert), false);
+    }
+    await hit();
+    assert.equal(await page.evaluate(() => saveTest.clicks), 1);
+    await probe.evaluate(node => node.remove());
+}
+
 (async () => {
     const browser = await chromium.launch({ channel: process.env.MYPALETTE_BROWSER_CHANNEL || 'msedge' });
     const report = { browser: browser.version(), browserUIAssumptions, cases: [] };
     try {
         for (const language of ['ja', 'en']) for (const motion of ['reduce', 'no-preference']) {
-            const context = await browser.newContext({ viewport: journalViewports[0], reducedMotion: motion, hasTouch: true });
+            const context = await browser.newContext({ viewport: journalViewports[0], reducedMotion: motion, hasTouch: motion === 'reduce' });
             await context.addInitScript(language => {
                 localStorage.setItem('gameworks_portal_lang', language);
                 Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { write: async () => {} } });
@@ -38,16 +102,11 @@ const output = 'tmp_result_share_viewport'; fs.mkdirSync(output, { recursive: tr
                 await page.locator('.ResultJournal .JournalThumbnail').last().scrollIntoViewIfNeeded();
                 const scroll = await page.locator('.ResultJournal .JournalViewport').evaluate(node => node.scrollTop);
                 await page.locator('.ResultJournal .JournalActions button').first().click();
-                await page.waitForSelector('.ResultShareConfirm[open]');
-                const focus = () => page.evaluate(() => {
-                    const node = document.activeElement, style = getComputedStyle(node);
-                    return { inside: !!node.closest('.ResultShareConfirm'), visible: node.matches(':focus-visible'), style: style.outlineStyle, width: style.outlineWidth, color: style.outlineColor };
-                });
-                for (const key of [null, 'Tab', 'Tab', 'Shift+Tab']) {
+                await page.waitForSelector('.ResultShareConfirm');
+                for (const key of [null, 'Tab', 'Shift+Tab', 'Enter', 'Space']) {
                     if (key) await page.keyboard.press(key);
-                    const current = await focus(); assert.ok(current.inside);
-                    if (current.visible) { assert.equal(current.style, 'solid'); assert.equal(current.width, '3px'); }
-                    else assert.equal(current.style, 'none');
+                    assert.equal(await page.locator('.ResultShareConfirm').isVisible(), true);
+                    assert.equal(await page.locator('.ResultShareConfirm :focus').count(), 0);
                 }
                 const content = await page.locator('.ResultShareConfirm').evaluate(dialog => {
                     const rect = node => { const r = node.getBoundingClientRect(); return { left: r.left, top: r.top, right: r.right, bottom: r.bottom }; };
@@ -57,7 +116,10 @@ const output = 'tmp_result_share_viewport'; fs.mkdirSync(output, { recursive: tr
                 assert.ok(content.children.every(r => r.top >= content.dialog.top && r.bottom <= content.dialog.bottom && r.left >= content.dialog.left && r.right <= content.dialog.right));
                 assert.ok(content.scrollHeight <= content.height + 1); assert.equal(content.pageScroll, 0);
                 if (motion === 'reduce') await page.screenshot({ path: `${output}/${language}-${viewport.width}x${viewport.height}.png` });
-                await page.keyboard.press('Escape'); assert.equal(await page.locator('.ResultShareConfirm').count(), 0);
+                await page.keyboard.press('Escape');
+                assert.equal(await page.locator('.ResultShareConfirm').isVisible(), true);
+                await page.locator('.ResultShareConfirm button').last().click();
+                assert.equal(await page.locator('.ResultShareConfirm').count(), 0);
                 assert.equal(await page.locator('.ResultJournal .JournalViewport').evaluate(node => node.scrollTop), scroll);
                 await page.locator('.ResultJournal .JournalActions button').first().click();
                 if (viewport.height === 285) {
@@ -68,12 +130,18 @@ const output = 'tmp_result_share_viewport'; fs.mkdirSync(output, { recursive: tr
                 assert.deepEqual(await page.evaluate(() => window.openedPosts), []);
                 report.cases.push({ language, motion, viewport: actualViewport, focus: true, allContentVisible: true, scrollPreserved: true });
             }
+            await page.setViewportSize(motion === 'reduce' ? { width: 390, height: 844 } : { width: 1200, height: 800 });
+            await checkModalRecovery(page, { touch: motion === 'reduce' });
+            report.cases.push({ language, input: motion === 'reduce' ? 'emulated touch' : 'mouse', modalRecovery: true });
             await page.setViewportSize(journalViewports[0]);
             await page.locator('.ResultJournal .JournalActions button').first().click();
-            await page.locator('.ResultShareConfirm button').last().focus(); await page.keyboard.press('Enter');
-            assert.equal(await page.locator('.ResultShareConfirm').count(), 0);
-            await page.locator('.ResultJournal .JournalActions button').first().click();
-            await page.locator('.ResultShareConfirm button').first().focus(); await page.keyboard.press('Space');
+            const open = page.locator('.ResultShareConfirm button').first();
+            await open.focus();
+            await page.keyboard.press('Space');
+            await page.keyboard.press('Enter');
+            assert.equal(await page.locator('.ResultShareConfirm').isVisible(), true);
+            assert.deepEqual(await page.evaluate(() => window.openedPosts), []);
+            await open.click();
             assert.equal(await page.locator('.ResultShareConfirm').count(), 0);
             assert.equal(await page.evaluate(() => window.openedPosts.length), 1);
             await page.locator('.ResultJournal .JournalActions button').last().click();

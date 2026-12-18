@@ -17,7 +17,7 @@ async function createPreview({ language, count }) {
     const definitions = Object.fromEntries(settings.cards.map(card => [card.id, card]));
     const result = { day: 7, fame: count * 7, shipped: settings.cards.slice(0, count).map(card => ({ id: card.id, step: 3 })), definitions, representativePaintings: [], journal: createRunJournal().snapshot() };
     const journal = createResultJournal(document.body, result, () => journal.dispose());
-    journal.panel.style.cssText = 'position:fixed;left:100px;top:30px;width:820px;z-index:9999';
+    journal.panel.style.cssText = 'position:fixed;left:100px;top:30px;width:820px;z-index:var(--oak-layer-game)';
     document.body.append(journal.panel); journal.refresh(); window.shareReview = journal;
     const layout = JSON.stringify(journal.cover.layout);
     const blob = await createResultShareImage(result, journal.cover.layout, new AbortController().signal);
@@ -63,15 +63,21 @@ async function createPreview({ language, count }) {
         await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
         const share = page.locator('.JournalActions button').first();
         await share.waitFor(); await page.waitForFunction(() => !document.querySelector('.JournalActions button').disabled);
-        await share.click(); await page.waitForSelector('.ResultShareConfirm[open]');
-        await page.keyboard.press('Tab'); assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Open X');
-        await page.keyboard.press('Shift+Tab'); assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Close');
+        await share.click(); await page.waitForSelector('.ResultShareConfirm');
+        for (const key of ['Tab', 'Shift+Tab', 'Enter', 'Space']) {
+            await page.keyboard.press(key);
+            assert.equal(await page.locator('.ResultShareConfirm').isVisible(), true);
+            assert.equal(await page.locator('.ResultShareConfirm :focus').count(), 0);
+        }
         const clipboard = await page.evaluate(async () => {
             const items = await navigator.clipboard.read(); return items.flatMap(item => item.types);
         });
         assert.ok(clipboard.includes('image/png'));
         await page.screenshot({ path: `${directory}/copy-confirm.png` });
-        await page.keyboard.press('Escape'); assert.equal(await page.locator('.ResultShareConfirm').count(), 0);
+        await page.keyboard.press('Escape');
+        assert.equal(await page.locator('.ResultShareConfirm').isVisible(), true);
+        await page.locator('.ResultShareConfirm button').last().click();
+        assert.equal(await page.locator('.ResultShareConfirm').count(), 0);
         await page.evaluate(() => {
             window.pasteType = null;
             const target = document.createElement('div'); target.contentEditable = 'true'; target.id = 'paste-target';
@@ -83,7 +89,7 @@ async function createPreview({ language, count }) {
             document.querySelector('#paste-target').remove(); window.openedShare = [];
             window.open = (...args) => { window.openedShare.push(args); return null; };
         });
-        await share.click(); await page.waitForSelector('.ResultShareConfirm[open]');
+        await share.click(); await page.waitForSelector('.ResultShareConfirm');
         await page.locator('.ResultShareConfirm button').first().click();
         const opened = await page.evaluate(() => window.openedShare);
         assert.equal(opened.length, 1); assert.ok(new URL(opened[0][0]).searchParams.get('text').includes('https://t-i-oak.github.io/MyPalette/'));
@@ -134,7 +140,7 @@ async function createPreview({ language, count }) {
         await failedLogo.locator('.JournalActions button').first().click();
         await failedLogo.waitForFunction(() => !document.querySelector('.JournalActions button').disabled && !document.querySelector('.ResultShareStatus').textContent);
         await failedLogo.evaluate(() => Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { write: async () => {} } }));
-        await failedLogo.locator('.JournalActions button').first().click(); await failedLogo.waitForSelector('.ResultShareConfirm[open]');
+        await failedLogo.locator('.JournalActions button').first().click(); await failedLogo.waitForSelector('.ResultShareConfirm');
         await failedLogo.screenshot({ path: `${directory}/copy-confirm-ja.png` });
         for (const viewport of [{ width: 390, height: 844 }, { width: 844, height: 390 }]) {
             await failedLogo.setViewportSize(viewport);

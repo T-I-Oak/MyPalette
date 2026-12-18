@@ -1,3 +1,4 @@
+import { hasGameModal } from '../ui/gameModal.js';
 import { releasePaintings } from './paintingImages.js';
 import { bindText, bindAttribute } from '../ui/localization.js';
 import { gameText } from './gameMessages.js';
@@ -47,7 +48,7 @@ export function showCardDetail({ root, label, createDetail, source, actions, onC
         if (!face.contains(event.target) && !actionSlot.contains(event.target)) close();
     }, { signal });
     for (const type of ['keydown', 'keypress', 'keyup']) document.addEventListener(type, event => {
-        if (event.target.closest?.('dialog[open]')) return;
+        if (hasGameModal() || event.target.closest?.('gameworks-save-recovery')) return;
         event.preventDefault(); event.stopImmediatePropagation();
     }, { capture: true, signal });
     refresh();

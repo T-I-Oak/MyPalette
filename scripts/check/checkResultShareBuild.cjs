@@ -18,17 +18,23 @@ const base = process.argv[2] || 'http://127.0.0.1:3000/MyPalette/';
                 write: async items => { window.copiedPNG = await items[0].getType('image/png'); },
             } }));
             await page.goto(base); await page.getByRole('button', { name: 'ゲーム開始', exact: true }).click();
-            for (let day = 0; day < 4; day++) {
+            for (let day = 1; day <= 4; day++) {
                 await page.waitForSelector('[data-game-end-day]:enabled', { timeout: 90000 });
                 await page.locator('[data-game-end-day]').click();
-                await page.waitForFunction(() => document.querySelector('.ResultJournal')?.inert === false || document.querySelector('[data-game-end-day]')?.disabled === false, null, { timeout: 60000 });
-                if (await page.locator('.ResultJournal').count()) break;
+                const confirm = page.getByRole('button', { name: '仕事を終える', exact: true });
+                if (await confirm.count()) await confirm.click();
+                await page.waitForFunction(previousDay =>
+                    document.querySelector('.ResultJournal')?.inert === false ||
+                    (new RegExp(`Day ${previousDay + 1}(?![0-9])`).test(document.querySelector('.InfoDay')?.textContent ?? '') &&
+                        document.querySelector('[data-game-end-day]')?.disabled === false),
+                day, { timeout: 60000 });
+                if (await page.locator('.ResultJournal').isVisible()) break;
             }
             const share = page.locator('.JournalActions button').first();
             await page.waitForFunction(() => !document.querySelector('.JournalActions button')?.disabled);
             const bounds = await page.locator('.ResultJournal').boundingBox();
             assert.ok(bounds.y >= 0 && bounds.y + bounds.height <= viewport.height + 1);
-            await share.click(); await page.waitForSelector('.ResultShareConfirm[open]');
+            await share.click(); await page.waitForSelector('.ResultShareConfirm');
             assert.equal(await page.evaluate(() => window.copiedPNG.type), 'image/png');
             const size = await page.evaluate(async () => {
                 const url = URL.createObjectURL(window.copiedPNG), image = new Image(); image.src = url; await image.decode();

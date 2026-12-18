@@ -65,9 +65,9 @@ function rectangles(page) {
             await page.goto(base);
             const active = saved === null ? 'ja' : saved === 'zh' ? 'en' : saved;
             assert.equal(await page.locator('html').getAttribute('lang'), active);
-            assert.equal(await page.locator(`.SettingsLanguage[data-language="${active}"]`).getAttribute('aria-pressed'), 'true');
             assert.equal(await page.evaluate(() => localStorage.getItem('gameworks_portal_lang')), saved);
             await page.locator('.SettingsButton').click();
+            assert.equal(await page.locator(`.SettingsLanguage[data-language="${active}"]`).getAttribute('aria-pressed'), 'true');
             await page.locator('[data-language="en"]').click();
             await page.locator('.SettingsClose').click();
             await page.reload(); assert.equal(await page.locator('html').getAttribute('lang'),'en');

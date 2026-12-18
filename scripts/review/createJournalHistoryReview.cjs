@@ -6,7 +6,7 @@ main += `
 const review = document.createElement('details'); review.id = 'journal-history-review';
 review.innerHTML = '<summary>v' + version + ' 日誌履歴の検証</summary><p>ゲーム開始後、初日のロールを待って表示。全履歴・文言・代表作品ラベルの配置確認用合成結果です。保存済みの設定・記録は変更しません。</p><button id="history-show">日誌を表示</button><button id="history-reset">最初から確認</button><output id="history-message"></output>';
 const style = document.createElement('style');
-style.textContent = '#journal-history-review {position:fixed;bottom:0;left:0;z-index:10000;max-width:min(600px,95vw);background:#fff8e8;color:#302c28;padding:6px;font:14px/1.4 system-ui} #journal-history-review p {margin:4px} #journal-history-review button {margin:4px;padding:4px}';
+style.textContent = '#journal-history-review {position:fixed;bottom:0;left:0;z-index:var(--oak-layer-game);max-width:min(600px,95vw);background:#fff8e8;color:#302c28;padding:6px;font:14px/1.4 system-ui} #journal-history-review p {margin:4px} #journal-history-review button {margin:4px;padding:4px}';
 document.head.append(style); document.body.append(review);
 document.querySelector('#history-reset').onclick = () => location.reload();
 document.querySelector('#history-show').onclick = async () => {

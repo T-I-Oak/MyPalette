@@ -1,6 +1,9 @@
+import { openGameModal } from './gameModal.js';
 import { setupLanguageSelector, getActiveLanguage, setLanguage, onLanguageChange } from '../../../GameWorksOAK/src/lib/core/i18n.js';
 import { gameText } from '../game/gameMessages.js';
 import { bindText, bindAttribute } from './localization.js';
+import '../../../GameWorksOAK/src/lib/styles/layers.css';
+import './gameModal.css';
 import './settings.css';
 import { loadCardAlignment, saveCardAlignment } from '../game/cardAlignmentPreferences.js';
 import { resetGalleryRecords } from '../game/galleryRecords.js';
@@ -13,8 +16,8 @@ export function createSettings(host, { resetRecords = resetGalleryRecords, onRec
     button.setAttribute('aria-haspopup', 'dialog'); button.setAttribute('aria-expanded', 'false');
     bindAttribute(button, 'aria-label', () => gameText('settings'));
     button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="m9 2-.7 3-2 .9-2.7-.9-2 3.5L3.8 11v2l-2.2 2.5 2 3.5 2.7-.9 2 .9.7 3h4l.7-3 2-.9 2.7.9 2-3.5L19.2 13v-2l2.2-2.5-2-3.5-2.7.9-2-.9-.7-3Z"/><circle cx="11" cy="12" r="3.3"/></svg>';
-    const dialog = document.createElement('dialog');
-    dialog.className = 'SettingsDialog texture-paper texture-scrim-backdrop';
+    const dialog = document.createElement('section');
+    dialog.className = 'SettingsDialog texture-paper';
     dialog.setAttribute('aria-labelledby', 'settings-heading');
     const heading = document.createElement('h2'); heading.id = 'settings-heading';
     const language = document.createElement('fieldset'); language.className = 'SettingsChoices SettingsLanguages';
@@ -73,12 +76,13 @@ export function createSettings(host, { resetRecords = resetGalleryRecords, onRec
     const warning = document.createElement('p'); bindText(warning, () => gameText('resetRecordsWarning'));
     const ongoing = document.createElement('p'); bindText(ongoing, () => gameText('resetRecordsOngoing'));
     const actions = document.createElement('div'); actions.className = 'SettingsResetActions';
-    let confirming = false;
+    let confirming = false, closeModal;
     bindText(heading, () => gameText(confirming ? 'resetRecordsTitle' : 'settings'));
     function confirmReset(show) {
         confirming = show; confirmation.hidden = !show; controls.hidden = show; language.hidden = show;
         footer.hidden = show; ongoing.hidden = !isGameInProgress();
         heading.textContent = gameText(show ? 'resetRecordsTitle' : 'settings');
+        (show ? actions.firstElementChild : reset).focus({ preventScroll: true });
     }
     for (const [className, label, accept] of [['SettingsResetCancel', 'settingsCancel', false], ['SettingsResetAccept', 'resetRecords', true]]) {
         const action = document.createElement('button'); action.type = 'button'; action.tabIndex = -1;
@@ -91,37 +95,36 @@ export function createSettings(host, { resetRecords = resetGalleryRecords, onRec
     }
     confirmation.append(warning, ongoing, actions);
     reset.addEventListener('click', () => { notify(''); confirmReset(true); }, { signal });
-    dialog.addEventListener('cancel', event => {
-        if (!confirmation.hidden) { event.preventDefault(); confirmReset(false); notify(''); }
-    }, { signal });
     const closeButton = document.createElement('button'); closeButton.type = 'button'; closeButton.tabIndex = -1;
     closeButton.className = 'Button SettingsClose texture-raised'; bindText(closeButton, () => gameText('close'));
-    closeButton.addEventListener('click', () => dialog.close(), { signal });
+    closeButton.addEventListener('click', close, { signal });
     const footer = document.createElement('div'); footer.className = 'SettingsFooter'; footer.append(closeButton);
-    dialog.append(heading, language, controls, confirmation, status, footer); host.append(button, dialog);
-    const recoveryNoticeTag = 'gameworks-save-recovery';
-    // A native modal makes the rest of the document inert, regardless of z-index.
-    function includeRecoveryNotice() {
-        if (dialog.open) dialog.append(...[...host.children].filter(node => node.tagName.toLowerCase() === recoveryNoticeTag));
-    }
-    const recoveryObserver = typeof MutationObserver === 'undefined' ? null : new MutationObserver(includeRecoveryNotice);
-    function restoreRecoveryNotice() {
-        recoveryObserver?.disconnect();
-        host.append(...dialog.querySelectorAll(recoveryNoticeTag));
+    dialog.append(heading, language, controls, confirmation, status, footer); host.append(button);
+    function close() {
+        if (!closeModal) return;
+        const disposeModal = closeModal;
+        closeModal = null;
+        confirmReset(false); notify('');
+        button.setAttribute('aria-expanded', 'false');
+        disposeModal();
     }
     button.addEventListener('click', () => {
-        if (dialog.open) return;
-        button.setAttribute('aria-expanded', 'true'); dialog.showModal();
-        recoveryObserver?.observe(host, { childList: true });
-        includeRecoveryNotice();
+        if (closeModal) return;
+        button.setAttribute('aria-expanded', 'true');
+        closeModal = openGameModal(dialog, {
+            initialFocus: choices.find(choice => choice.dataset.language === getActiveLanguage()),
+            returnFocus: button,
+            onEscape() {
+                if (confirming) { confirmReset(false); notify(''); }
+                else close();
+            },
+        });
     }, { signal });
-    dialog.addEventListener('close', () => { restoreRecoveryNotice(); button.setAttribute('aria-expanded', 'false'); confirmReset(false); notify(''); }, { signal });
-    dialog.addEventListener('keydown', event => { if (event.key === 'Tab') event.preventDefault(); }, { signal });
     function attachTo(fixedLayer) {
         button.classList.toggle('state-in-area', Boolean(fixedLayer));
         (fixedLayer ?? host).append(button);
     }
     return { button, dialog, attachTo, dispose() {
-        dialog.close(); restoreRecoveryNotice(); unsubscribe(); selector._i18nUnsubscribe(); controller.abort(); button.remove(); dialog.remove();
+        close(); unsubscribe(); selector._i18nUnsubscribe(); controller.abort(); button.remove(); dialog.remove();
     } };
 }

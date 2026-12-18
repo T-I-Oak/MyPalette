@@ -9,6 +9,7 @@ html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; }
     -webkit-user-select: none;
     -webkit-touch-callout: none;
 }
+.GameBrowserSurface > .LayoutScreen { z-index: var(--oak-layer-game); }
 .LayoutContent { position: relative; width: 100%; overflow: hidden; }
 .texture-layout .LayoutContent {
     --atelier-image-x: center;
