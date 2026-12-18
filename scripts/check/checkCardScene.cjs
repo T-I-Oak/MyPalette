@@ -21,19 +21,25 @@ const base=process.argv[2]||'http://127.0.0.1:3000/MyPalette/';
  const root=document.querySelector('main'),screen=createLayoutScreen(root,document.querySelector('button'));
  const presentation=createLayoutPresentation(screen);const mounted=mountGame(root,${JSON.stringify(settings)},presentation);window.check={screen,mounted,presentation,settings:${JSON.stringify(settings)}};
  window.frames=[];window.cardSceneFailures=[];window.easelIdentities=new Map();window.layoutStressMotions=[];
+ window.departedEasels=new Map();
  const stress=${Boolean(process.env.MYPALETTE_SCENE_LAYOUT_STRESS)}, stressed=new Set();
  const alignmentStress=${Boolean(process.env.MYPALETTE_SCENE_ALIGNMENT_STRESS)}, alignedMotions=new WeakSet();
  window.alignmentStressMotions=[];let aligned=false;
  const finish=presentation.play.finish.bind(presentation.play);
  presentation.play.finish=()=>{
  presentation.play.sample(1);
- const read=()=>JSON.stringify([...document.querySelectorAll('.PlayPainting')].map(n=>[n.dataset.paintingId,n.style.transform]));
+ const field=new Set(presentation.cards.display.field.map(c=>c.id));
+ for(const node of root.querySelectorAll('.PlayPainting')){
+ if(!field.has(node.dataset.paintingId))departedEasels.set(node.dataset.paintingId,new DOMMatrix(node.style.transform));
+ }
+ const read=()=>JSON.stringify([...document.querySelectorAll('.PlayPainting')].filter(n=>field.has(n.dataset.paintingId)).map(n=>[n.dataset.paintingId,n.style.transform]));
  const before=read(),surface=document.querySelector('.PlayPaintingSurface'),pixels=surface.toDataURL();
  const resizeObserver=new MutationObserver(()=>{});resizeObserver.observe(surface,{attributes:true,attributeFilter:['width','height']});
  finish();screen.render();
  if(resizeObserver.takeRecords().length)cardSceneFailures.push('easel redundant canvas resize');resizeObserver.disconnect();
  if(read()!==before)cardSceneFailures.push('easel completion position');
  if(surface.toDataURL()!==pixels)cardSceneFailures.push('easel completion pixels');
+ if(document.querySelectorAll('.PlayPainting').length!==field.size)cardSceneFailures.push('departed easel still assigned');
  };
  window.originalCards=new Map([...document.querySelectorAll('[data-scene-card]')].map(n=>[n.dataset.sceneCard,n]));
  function observe(time){
@@ -66,11 +72,13 @@ const base=process.argv[2]||'http://127.0.0.1:3000/MyPalette/';
  if(expected.some((v,i)=>Math.abs(v-record.pose.matrix[i])>1e-7))window.cardSceneFailures.push('easel-anchor:'+id);
  }
  }
+ const currentEasels=new Map();
  for(const node of root.querySelectorAll('.PlayPainting')){
  const id=node.dataset.paintingId;
  if(easelIdentities.has(id)&&easelIdentities.get(id)!==node)window.cardSceneFailures.push('easel-identity:'+id);
- easelIdentities.set(id,node);
+ currentEasels.set(id,node);
  }
+ window.easelIdentities=currentEasels;
  const hidden=[...model.cards.values()].filter(c=>c.opacity<.999);
  const motion=root.querySelector('[data-card-scene-motion]')?.dataset.cardSceneMotion;
  if(stress&&motion&&!stressed.has(motion)){
@@ -145,9 +153,21 @@ const base=process.argv[2]||'http://127.0.0.1:3000/MyPalette/';
  if(!process.env.MYPALETTE_SCENE_LAYOUT_STRESS)assert.ok(await page.evaluate(before=>frames.slice(before.start).filter(f=>f.motion==='achievement-canvas').every(f=>JSON.stringify(f.easels)===JSON.stringify(before.easels)),beforeAchievement),'配置変更がない達成開始・カンバス演出中に全イーゼルの配置を変えない');
  assert.ok(await page.evaluate(()=>check.mounted.session.game.state.discard.some(c=>c.step===1)));
  assert.ok(await page.evaluate(()=>window.frames.some(f=>f.hidden.length>0)),'カンバス演出中だけ非表示');
- assert.ok(await page.evaluate(()=>new DOMMatrix(document.querySelector('[data-painting-id="'+check.mounted.session.game.state.discard.find(c=>c.step===1).id+'"]').style.transform).m41<0),'イーゼルは左の画面外へ抜ける');
+ assert.ok(await page.evaluate(id=>{
+ const end=departedEasels.get(id);
+ return end&&end.m41+400*end.m11<0&&frames.some(f=>f.motion==='achievement-transfer'&&f.easels.some(e=>e.id===id));
+ },first.id),'撤去完了まで台を保持し、左の画面外へ移動する');
+ assert.ok(await page.evaluate(()=>!firstEasel.isConnected&&!firstEasel.dataset.paintingId&&
+ !firstEasel.querySelector('.PlayCard').hasChildNodes()&&firstEasel.querySelector('button').onclick===null&&
+ !firstEasel.querySelector('button').hasAttribute('aria-label')),'返却した台からカード表示と操作を解除する');
  await page.evaluate(()=>{const g=check.mounted.session.game;g.step(g.state.hand[0]).playEffects=[{type:'gainStockCards',count:1},{type:'drawCards',count:3}];});
  await play();await stock();console.log('stock gain and draw');
+ const reused=await page.evaluate(()=>firstEasel.dataset.paintingId);
+ assert.ok(reused&&reused!==first.id,'別のカードに返却済みの台を割り当てる');
+ await page.evaluate(()=>firstEasel.querySelector('button').click());
+ await page.locator('.GameCardDetail[data-open="true"]').waitFor();
+ assert.equal(await page.locator('.GameCardDetail [data-card-id]').first().getAttribute('data-card-id'),reused);
+ await page.getByRole('button',{name:'閉じる',exact:true}).click();
  assert.equal(await page.evaluate(()=>check.mounted.session.game.state.hand.length),4);
  await page.evaluate(()=>{const g=check.mounted.session.game;g.step(g.state.hand[0]).playEffects=[{type:'exchangeCards',count:1}];});
  await play();
@@ -167,10 +187,13 @@ const base=process.argv[2]||'http://127.0.0.1:3000/MyPalette/';
  // Ship a work, retaining the actual card in the information-area pile.
  const ship=await page.evaluate(()=>{const g=check.mounted.session.game,c=g.state.hand[0],d=g.state.dice.find(d=>!d.faces[d.current].special);c.step=2;g.step(c).playEffects=[];g.step(c).achievementEffects=[];g.step(c).goals=[{color:d.faces[d.current].color,material:null}];return {id:c.id,die:d.id};});
  await play();
+ await page.evaluate(id=>window.shipEasel=document.querySelector('.PlayPainting[data-painting-id="'+id+'"]'),ship.id);
  await select(ship.die);
  await page.locator('.GameCardActions[data-card-id="'+ship.id+'"]').getByRole('button',{name:'選択ダイスで達成',exact:true}).click({force:true});await idle();
  assert.equal(await page.locator('[data-scene-area="shipped"] [data-scene-card]').count(),1);
  assert.ok(await page.evaluate(()=>window.frames.some(f=>f.motion==='achievement-shipment'&&Number(f.tilt)>0&&Number(f.tilt)<1)));
+ assert.ok(await page.evaluate(id=>!shipEasel.isConnected&&frames.some(f=>f.motion==='achievement-shipment'&&
+ Number(f.tilt)>0&&Number(f.tilt)<1&&f.easels.some(e=>e.id===id)),ship.id),'出荷の途中は台を保持し、完了後に返却する');
  assert.equal(await page.locator('[data-scene-area="shipped"] .SceneShippedArtwork').count(),1);
  assert.ok(await page.locator('[data-scene-area="shipped"] .SceneShippedArtwork').evaluate(image=>image.complete&&image.naturalWidth>0));
  await page.screenshot({path:'tmp_card_scene_shipped.png'});
@@ -194,9 +217,11 @@ const base=process.argv[2]||'http://127.0.0.1:3000/MyPalette/';
  assert.equal(await page.locator('[data-scene-card]').count(),45);
  await page.evaluate(()=>cancelAnimationFrame(window.cardSceneRaf));
  await page.locator('.HandFixedActions button:enabled').first().click({force:true});
- await page.waitForFunction(()=>document.querySelector('[data-card-scene-motion]'));
+ await page.waitForFunction(()=>document.querySelector('[data-card-scene-motion="play"] .PlayPainting'));
+ assert.ok(await page.evaluate(()=>shipEasel.isConnected),'出荷から返却した台を再利用する');
  await page.evaluate(()=>check.mounted.dispose());await page.waitForTimeout(100);
  assert.equal(await page.locator('[data-scene-card]').count(),0);
+ assert.equal(await page.locator('.PlayPainting').count(),0);
  await page.emulateMedia({reducedMotion:'reduce'});
  await page.evaluate(async()=>{const {mountGame}=await import('./src/game/view.js');check.mounted=mountGame(document.querySelector('main'),check.settings,check.presentation);});
  assert.equal(await page.locator('[data-scene-card]').count(),45);
@@ -204,6 +229,26 @@ const base=process.argv[2]||'http://127.0.0.1:3000/MyPalette/';
  assert.equal(await page.locator('.LayoutCorkBoard').isVisible(),false);
  await begin();
  assert.equal(await page.evaluate(()=>check.mounted.session.game.state.hand.length),4);
+ await play();
+ assert.ok(await page.evaluate(()=>shipEasel.isConnected),'中断した局の台を次の局で再利用する');
+ assert.ok(await page.evaluate(async()=>{
+ const threeUrl=performance.getEntriesByType('resource').find(entry=>/\/\.vite\/deps\/three\.js(?:\?|$)/.test(entry.name)).name;
+ const {EventDispatcher}=await import(threeUrl);
+ check.mounted.dispose();
+ const dispatch=EventDispatcher.prototype.dispatchEvent;
+ const disposed={geometry:0,material:0,texture:0};
+ EventDispatcher.prototype.dispatchEvent=function(event){
+ if(event.type==='dispose'){
+ if(this.isBufferGeometry)disposed.geometry++;
+ if(this.isMaterial)disposed.material++;
+ if(this.isTexture)disposed.texture++;
+ }
+ return dispatch.call(this,event);
+ };
+ try{check.presentation.dispose();}
+ finally{EventDispatcher.prototype.dispatchEvent=dispatch;}
+ return !document.querySelector('.PersistentEaselLayer')&&disposed.geometry>0&&disposed.material>0&&disposed.texture>0;
+ }),'描画シーンの破棄でプールのジオメトリ、マテリアル、テクスチャを解放する');
  assert.deepEqual(errors,[]);
  console.log('PASS: 45 persistent card identities every frame, visibility invariant, hand/easel reflow, achievement canvas, shipping, stock gain/exchange, draw/recycle, cleanup, resize, cancellation');
  }finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1});

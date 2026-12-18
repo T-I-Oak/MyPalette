@@ -78,7 +78,10 @@ export function createLayoutPresentation(screen, resultGraphics) {
         initialize: (definitions, state) => cards.initialize(definitions, state),
         setAchievable: cards.achievable,
         clear,
-        reset() { hand.clear(); boardSelection = undefined; boardAcquisition.reset(); timeline.cancel(); cards.reset(); play.reset(); palette.reset(); info.reset(); },
+        reset() {
+            hand.clear(); boardSelection = undefined; renderGame = undefined;
+            boardAcquisition.reset(); timeline.cancel(); cards.reset(); play.reset(); palette.reset(); info.reset();
+        },
         searchFaces: palette.searchFaces,
         beginAction(action) { timeline.begin(action); },
         hand: () => cards.display.hand,

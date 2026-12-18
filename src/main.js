@@ -43,6 +43,7 @@ const disposeBrowserContextMenu = preventBrowserContextMenu(document.body);
 if (import.meta.hot) import.meta.hot.dispose(() => {
     applicationDisposed = true;
     disposeGame();
+    activePresentation?.dispose(); activePresentation = null;
     unsubscribeLanguage();
     settingsUI.dispose();
     disposeBrowserZoom();
@@ -76,7 +77,6 @@ function disposeGame() {
     settingsUI.attachTo(null);
     resultScreen?.dispose(); resultScreen = null;
     activeGame?.dispose(); activeGame = null;
-    activePresentation?.dispose(); activePresentation = null;
 }
 
 function openRecords() {
@@ -125,7 +125,7 @@ async function start() {
     startupMessage = 'preparing'; notice.textContent = gameText(startupMessage);
     let settings, graphics;
     try {
-        const [saved, resultGraphics] = await Promise.all([loadSettings(), loadResultGraphics()]);
+        const [saved, resultGraphics] = await Promise.all([loadSettings(), activePresentation ? undefined : loadResultGraphics()]);
         settings = saved.document;
         graphics = resultGraphics;
         const issues = gameIssues(settings);
@@ -141,8 +141,7 @@ async function start() {
     gameLayout.hidden = false;
     settingsUI.attachTo(layoutScreen.areas.get('stock').fixedLayer);
     layoutScreen.render();
-    const presentation = createLayoutPresentation(layoutScreen, graphics);
-    activePresentation = presentation;
+    const presentation = activePresentation ??= createLayoutPresentation(layoutScreen, graphics);
     resultScreen = createResultScreen(root, { onExit: showTitle,
         onReady: () => settingsUI.attachTo(null) });
     activeGame = mountGame(root, settings, presentation, result => {

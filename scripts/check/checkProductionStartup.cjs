@@ -88,6 +88,7 @@ const waitForRoll=page=>page.waitForFunction(()=>{
   const metrics=await page.evaluate(()=>({settledMs:performance.now()}));
   runs.push({viewport,readyMs:Math.round(readyMs),...metrics});
   if(i<2){
+   const playSurface=await page.locator('.PlayPaintingSurface').elementHandle();
    const result=page.locator('.ResultJournal');
    for(let day=1;day<=4;day++){
     await waitForRoll(page);
@@ -115,6 +116,9 @@ const waitForRoll=page=>page.waitForFunction(()=>{
    await page.locator('.JournalActions button').nth(1).click();
    assert.equal(await page.evaluate(()=>document.activeElement.classList.contains('TitleMenuButton')),false);
    await startTitle(page).click();await waitForRoll(page);
+   assert.ok(await playSurface.evaluate(surface=>surface===document.querySelector('.PlayPaintingSurface')),
+    'タイトルから再開した局も同じイーゼル描画シーンを使う');
+   await playSurface.dispose();
    assert.match(await page.locator('.InfoDay').textContent(),/Day 1/);
    assert.equal(await startDay(page).count(),0);
   }

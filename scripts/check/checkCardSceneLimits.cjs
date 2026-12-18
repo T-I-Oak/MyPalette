@@ -102,6 +102,7 @@ const base=process.argv[2]||'http://127.0.0.1:3000/MyPalette/';
  const box=await page.locator('.PaletteViewport .DiceResult[data-die-id="'+die+'"]').boundingBox();await page.mouse.click(box.x+box.width/2,box.y+box.height/2);
  await page.getByRole('button',{name:'選択ダイスで達成',exact:true}).click({force:true});
  await page.waitForFunction(()=>!check.presentation.cards.busy&&!document.querySelector('[data-card-scene-motion]'),null,{timeout:60000});
+ assert.ok(await page.evaluate(()=>!cycleEasel.isConnected&&!cycleEasel.dataset.paintingId));
  assert.equal(await page.evaluate(id=>check.mounted.session.game.state.hand.find(c=>c.id===id).step,cycling),nextStep);
  assert.ok(await page.evaluate(id=>originalCards.get(id)===document.querySelector('[data-scene-card="'+id+'"]'),cycling));
  }

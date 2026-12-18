@@ -30,6 +30,7 @@ export function createPlayPresentation(area, host, relayout) {
     const camera = createPaintingCamera(playMetrics.width / playMetrics.height);
     camera.setViewOffset(playMetrics.width, 760, 0, 50, playMetrics.width, playMetrics.height);
     const entries = new Map();
+    const available = [];
     let order = [], cards, motion = false;
     let renderWidth = 0, renderHeight = 0, renderPixelRatio = 0;
     const find = id => entries.get(id);
@@ -77,9 +78,46 @@ export function createPlayPresentation(area, host, relayout) {
         if (!motion) for (const [id, entry] of entries) entry.frame = target(id);
         render();
     }
-    function removeEntry(entry) {
-        entry.painting?.dispose(); entry.easel.object.removeFromParent(); entry.easel.dispose();
-        entry.pair.remove(); entry.actions?.remove(); entries.delete(entry.id);
+    function createEntry() {
+        const pair = document.createElement('article'); pair.className = 'PlayPainting texture-easel-shadow';
+        const info = document.createElement('div'); info.className = 'PlayCard';
+        const viewport = document.createElement('button'); viewport.type = 'button'; viewport.tabIndex = -1; viewport.className = 'PlayPaintingViewport';
+        pair.append(viewport, info);
+        return { easel: createEasel(), pair, info, viewport };
+    }
+    function borrow(id, index) {
+        const entry = available.pop() ?? createEntry();
+        const { pair, viewport, easel } = entry;
+        entry.id = id;
+        entry.frame = { ...targetForNew(index, order.length), x: root.clientWidth + 40 };
+        pair.dataset.paintingId = id;
+        bindAttribute(viewport, 'aria-label', () => gameText('easel', { name: cardName(entry.id) }));
+        viewport.onclick = () => cards.component(entry.id).element.click();
+        easel.object.visible = false;
+        scene.add(easel.object);
+        row.append(pair);
+        entries.set(id, entry);
+        return entry;
+    }
+    function releaseCanvas(entry) {
+        entry.painting?.dispose();
+        entry.painting = null;
+    }
+    function returnEntry(entry) {
+        entries.delete(entry.id);
+        releaseCanvas(entry);
+        entry.easel.object.removeFromParent();
+        entry.easel.object.rotation.set(0, 0, 0);
+        entry.pair.remove();
+        delete entry.pair.dataset.paintingId;
+        entry.viewport.onclick = null;
+        entry.viewport.removeAttribute('aria-label');
+        entry.info.replaceChildren();
+        entry.info.style.removeProperty('transform');
+        entry.pair.style.removeProperty('transform');
+        entry.actions?.remove();
+        entry.id = entry.frame = entry.from = entry.matrix = entry.actions = null;
+        available.push(entry);
     }
     function sample(progress) {
         for (const [id, entry] of entries) {
@@ -93,10 +131,14 @@ export function createPlayPresentation(area, host, relayout) {
         update,
         begin() { motion = true; for (const entry of entries.values()) entry.from = { ...entry.frame }; },
         sample,
-        finish() { sample(1); for (const entry of entries.values()) if (!order.includes(entry.id)) { entry.pair.dataset.retired = ''; entry.actions?.remove(); entry.actions = null; } motion = false; },
-        dropCanvases() { for (const entry of entries.values()) { entry.painting?.dispose(); entry.painting = null; } render(); },
+        finish() {
+            sample(1);
+            for (const entry of entries.values()) if (!order.includes(entry.id)) returnEntry(entry);
+            motion = false;
+        },
+        dropCanvases() { for (const entry of entries.values()) releaseCanvas(entry); render(); },
         clear() { controls.replaceChildren(); endDay.replaceChildren(); },
-        reset() { for (const entry of [...entries.values()]) removeEntry(entry); order = []; motion = false; render(); },
+        reset() { for (const entry of entries.values()) returnEntry(entry); order = []; motion = false; render(); },
         setEndDayButton(button) { endDay.replaceChildren(); if (button) endDay.append(button); },
         setSessionActions(actions) { endDay.append(actions); },
         cardTarget(id) { return find(id).info; },
@@ -119,22 +161,7 @@ export function createPlayPresentation(area, host, relayout) {
             const size = playStandardSize(order.length); area.standardWidth = size.width; area.standardHeight = size.height;
             const slots = [...section.querySelectorAll('.GameCardAreaContent > .GameCardSlot')];
             for (const [index, card] of state.field.entries()) {
-                let entry = find(card.id);
-                if (!entry) {
-                    const pair = document.createElement('article'); pair.className = 'PlayPainting texture-easel-shadow'; pair.dataset.paintingId = card.id;
-                    const info = document.createElement('div'); info.className = 'PlayCard';
-                    const viewport = document.createElement('button'); viewport.type = 'button'; viewport.tabIndex = -1; viewport.className = 'PlayPaintingViewport';
-                    bindAttribute(viewport, 'aria-label', () => gameText('easel', { name: cardName(card.id) }));
-                    viewport.onclick = () => cards.component(card.id).element.click();
-                    pair.append(viewport, info); row.append(pair);
-                    const easel = createEasel(); easel.object.visible = false; scene.add(easel.object);
-                    const endpoint = targetForNew(index, order.length);
-                    entry = { id: card.id, easel, pair, info, frame: { ...endpoint, x: root.clientWidth + 40 } };
-                    entries.set(card.id, entry);
-                } else if (entry.pair.hasAttribute('data-retired')) {
-                    entry.frame = { ...targetForNew(index, order.length), x: root.clientWidth + 40 };
-                }
-                delete entry.pair.dataset.retired;
+                const entry = find(card.id) ?? borrow(card.id, index);
                 const slot = slots[index]; entry.info.replaceChildren(slot);
                 const actions = slot.querySelector('.GameCardActions'); actions.dataset.cardId = card.id;
                 entry.actions?.remove(); entry.actions = actions; controls.append(actions);
@@ -166,8 +193,7 @@ export function createPlayPresentation(area, host, relayout) {
             if (!signal.aborted) this.releaseCanvas(id);
         },
         releaseCanvas(id) {
-            const entry = find(id);
-            entry.painting.dispose(); entry.painting = null; render();
+            releaseCanvas(find(id)); render();
         },
         shipmentMatrix(id) {
             const { painting, frame } = find(id);
@@ -184,7 +210,12 @@ export function createPlayPresentation(area, host, relayout) {
                 return { x: origin.x + f.x + (point.x+1)*f.width/2, y: origin.y + f.y + (1-point.y)*f.height/2 };
             });
         },
-        dispose() { this.reset(); controls.remove(); endDay.remove(); renderer.dispose(); layer.remove(); name.hidden = false; },
+        dispose() {
+            this.reset();
+            for (const { easel } of available) easel.dispose();
+            available.length = 0;
+            controls.remove(); endDay.remove(); renderer.dispose(); renderer.forceContextLoss(); layer.remove(); name.hidden = false;
+        },
     };
     function targetForNew(index, count) {
         const slot = layoutPlay(count, area.logicalWidth, area.logicalHeight)[index];

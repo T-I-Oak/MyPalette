@@ -237,6 +237,7 @@ export function createCardScene(screen, play) {
             controller.abort(); controller = new AbortController();
             for (const { component, wrapper } of cards.values()) { releasePaintings(component.element); releasePaintingIcons(component.element); wrapper.remove(); }
             cards.clear(); content.clear(); placements.clear(); selected.clear(); initialized = false; busy = false; model = null; activeShipment = undefined;
+            definitions = display = inspector = undefined;
         },
         dispose() { unsubscribeAlignment(); this.reset(); for (const layer of layers.values()) layer.remove(); },
     };
