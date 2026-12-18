@@ -15,7 +15,16 @@ async function setup(t, saved, options) {
     const values = new Map([['gameworks_portal_lang', saved]]);
     globalThis.localStorage = { getItem: key => values.get(key) ?? null, setItem: (key, next) => { values.set(key, next); } };
     clearL10nCache(); t.after(clearL10nCache);
-    const { createSettings } = await loadOrchestrator(t, new URL('../../../src/ui/createSettings.js', import.meta.url));
+    const { DataManager } = await import('../../../../GameWorksOAK/src/lib/core/dataManager.js');
+    const manager = new DataManager('MyPalette');
+    const preferences = {
+        loadCardAlignment: () => manager.getSavedData('ui.cardAlignment', { init: () => false }),
+        saveCardAlignment: value => manager.setSavedData('ui.cardAlignment', value),
+    };
+    const { createSettings } = await loadOrchestrator(t, new URL('../../../src/ui/createSettings.js', import.meta.url), {
+        '../game/cardAlignmentPreferences.js': preferences,
+        '../game/galleryRecords.js': { resetGalleryRecords() {} },
+    });
     const settings = createSettings(document.body, options);
     t.after(() => settings.dispose());
     return { root, settings, choices: settings.dialog.querySelectorAll('[data-language]') };
@@ -35,10 +44,10 @@ test('初回は日本語、設定を開く前に対応言語を登録し、共�
     settings.dialog.close(); assert.equal(settings.button.getAttribute('aria-expanded'), 'false');
 });
 
-test('リセットは確認が必要で、キャンセル・Escape・閉じるでは呼び出さず、失敗から再試行できる', async t => {
-    let attempts = 0, updated = 0, fail = true;
+test('リセットは確認が必要で、キャンセル・Escape・閉じるでは呼び出さず', async t => {
+    let attempts = 0, updated = 0;
     const { settings } = await setup(t, null, {
-        resetRecords() { attempts++; if (fail) throw new Error('quota'); },
+        resetRecords() { attempts++; },
         onRecordsReset() { updated++; },
     });
     const find = name => settings.dialog.querySelector(`.${name}`);
@@ -51,27 +60,23 @@ test('リセットは確認が必要で、キャンセル・Escape・閉じる�
     await find('SettingsReset').click(); settings.dialog.close(); assert.equal(attempts, 0);
     await settings.button.click(); assert.equal(find('SettingsResetConfirmation').hidden, true);
     await find('SettingsReset').click(); await find('SettingsResetAccept').click();
-    assert.equal(attempts, 1); assert.equal(updated, 0);
-    assert.equal(find('SettingsResetConfirmation').hidden, false);
-    assert.match(find('SettingsStatus').textContent, /リセットできません/);
-    fail = false; await find('SettingsResetAccept').click();
-    assert.equal(attempts, 2); assert.equal(updated, 1);
+    assert.equal(attempts, 1); assert.equal(updated, 1);
+    assert.equal(find('SettingsResetConfirmation').hidden, true);
     assert.match(find('SettingsStatus').textContent, /リセットしました/);
 });
 
-test('言語と整列は項目名と選択肢を持ち、同じ選択の再実行と保存失敗では状態を変えない', async t => {
+test('言語と整列は項目名と選択肢を持ち、同じ選択の再実行では再保存しない', async t => {
     const { settings } = await setup(t);
     const field = settings.dialog.querySelector('.SettingsAlignment');
     assert.equal(field.querySelector('legend').textContent, 'カード整列表示');
     const choices = field.querySelectorAll('button');
     assert.deepEqual(choices.map(choice => choice.textContent), ['オフ', 'オン']);
     assert.deepEqual(choices.map(choice => choice.getAttribute('aria-pressed')), ['true', 'false']);
-    let writes = 0, fail = true; const save = localStorage.setItem;
-    localStorage.setItem = (key, value) => { writes++; if (fail) throw Error('quota'); save(key, value); };
+    let writes = 0; const save = localStorage.setItem;
+    localStorage.setItem = (key, value) => { writes++; save(key, value); };
     await choices[0].click(); assert.equal(writes, 0);
     await choices[1].click(); assert.equal(writes, 1);
-    assert.equal(choices[0].getAttribute('aria-pressed'), 'true');
-    fail = false; await choices[1].click();
+    await choices[1].click(); assert.equal(writes, 1);
     assert.deepEqual(choices.map(choice => choice.getAttribute('aria-pressed')), ['false', 'true']);
     assert.equal(settings.dialog.querySelector('.SettingsReset').classList.contains('texture-danger'), true);
     await settings.dialog.querySelector('.SettingsReset').click();

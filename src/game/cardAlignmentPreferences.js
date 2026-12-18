@@ -1,14 +1,14 @@
-import { DataManager } from '../../../GameWorksOAK/src/lib/core/dataManager.js';
+import { gameData } from './gameData.js';
 
 const KEY = 'ui.cardAlignment';
 const MIGRATION = { init: () => false };
 const listeners = new Set();
 
 export function loadCardAlignment() {
-    return new DataManager('MyPalette').getSavedData(KEY, MIGRATION) === true;
+    return gameData().getSavedData(KEY, MIGRATION) === true;
 }
 export function saveCardAlignment(enabled) {
-    new DataManager('MyPalette').setSavedData(KEY, enabled);
+    gameData().setSavedData(KEY, enabled);
     for (const listener of listeners) listener(enabled);
 }
 export function onCardAlignmentChange(listener) {

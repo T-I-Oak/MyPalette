@@ -97,16 +97,21 @@ async function placements(page) {
             assert.deepEqual(await read(page),before);
             await open(page);
             await page.evaluate(() => { window.originalSetItem=Storage.prototype.setItem; Storage.prototype.setItem=function(key,value){if(key==='MyPalette') throw new DOMException('quota','QuotaExceededError'); return originalSetItem.call(this,key,value);}; });
-            await page.locator('[data-alignment="true"]').click();
-            assert.equal(await page.locator('[data-alignment="false"]').getAttribute('aria-pressed'),'true');
             await page.locator('.SettingsReset').click(); await page.locator('.SettingsResetAccept').click();
-            assert.match(await page.locator('.SettingsStatus').textContent(),/could not be reset/);
+            assert.equal(await page.locator('.SettingsResetConfirmation').isVisible(), false);
+            assert.equal(await page.evaluate(() => testStore.loadGalleryRecords().totalGames), 0);
+            await page.locator('[data-alignment="true"]').click();
+            assert.equal(await page.locator('[data-alignment="true"]').getAttribute('aria-pressed'), 'true');
             assert.deepEqual(await read(page),before);
+            const notice = page.locator('.SettingsDialog gameworks-save-recovery');
+            const retry = notice.locator('button');
+            await retry.waitFor();
             await page.evaluate(() => { Storage.prototype.setItem=window.originalSetItem; });
-            await page.locator('.SettingsResetAccept').click();
+            await retry.click();
+            await notice.waitFor({state:'detached'});
             assert.equal((await read(page)).creditRecords.d.totalGames,0);
             assert.deepEqual((await read(page))['ui.diceList'],before['ui.diceList']);
-            await page.locator('[data-alignment="true"]').click(); await page.locator('.SettingsClose').click();
+            await page.locator('.SettingsClose').click();
             await page.reload(); assert.equal((await read(page))['ui.cardAlignment'].d,true);
             assert.equal(await page.getByRole('button',{name:'Records',exact:true}).count(),0);
             // Reset from each collection must dispose its stale view and lock both menu entries.

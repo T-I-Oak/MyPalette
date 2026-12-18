@@ -39,10 +39,6 @@ export function createGalleryScreen(root, records, definitions, onExit) {
     bindAttribute(sizeGroup, 'aria-label', () => gameText('gallerySize'));
     const savedSize = loadGallerySize();
     let selectedSize = EXHIBIT_SIZES.find(size => size.id === savedSize);
-    const sizeStatus = element('p', 'GallerySizeStatus');
-    sizeStatus.setAttribute('role', 'status');
-    sizeStatus.hidden = true;
-    bindText(sizeStatus, () => sizeStatus.hidden ? '' : gameText('settingsSaveFailed'));
     const sizeButtons = EXHIBIT_SIZES.map(size => {
         const { label, iconColumns } = size;
         const choice = element('button', 'Button texture-raised GallerySizeButton');
@@ -58,15 +54,7 @@ export function createGalleryScreen(root, records, definitions, onExit) {
         choice.append(icon);
         choice.addEventListener('click', () => {
             if (size === selectedSize) return;
-            try {
-                saveGallerySize(size.id);
-            } catch {
-                sizeStatus.hidden = false;
-                sizeStatus.textContent = gameText('settingsSaveFailed');
-                return;
-            }
-            sizeStatus.hidden = true;
-            sizeStatus.textContent = '';
+            saveGallerySize(size.id);
             selectedSize = size;
             sizeButtons.forEach((node, position) => {
                 const selected = EXHIBIT_SIZES[position] === size;
@@ -78,7 +66,7 @@ export function createGalleryScreen(root, records, definitions, onExit) {
         return choice;
     });
     sizeGroup.append(...sizeButtons);
-    footer.append(sizeStatus, sizeGroup, button('galleryReturn', onExit));
+    footer.append(sizeGroup, button('galleryReturn', onExit));
     screen.append(room, title, viewport, footer); root.append(screen);
     const controller = new AbortController();
     function syncBackground() { roomTrack.style.transform = `translateX(${-viewport.scrollLeft}px)`; }
