@@ -105,10 +105,23 @@ export function serializeDocument(document) {
 }
 
 export function readDocument(json) {
-    const document = JSON.parse(json.replace(/^\uFEFF/, ''));
+    const result = readDocumentResult(json);
+    if (!result.ok) throw result.error;
+    return result.document;
+}
+
+export function readDocumentResult(json) {
+    const text = json.replace(/^\uFEFF/, '');
+    let document;
+    try {
+        document = JSON.parse(text);
+    } catch (error) {
+        if (!(error instanceof SyntaxError)) throw error;
+        return { ok: false, error };
+    }
     const issues = validateDocument(document);
-    if (issues.length) throw new DocumentValidationError(issues);
-    return document;
+    if (issues.length) return { ok: false, error: new DocumentValidationError(issues) };
+    return { ok: true, document };
 }
 
 export function draftIssues(card) {

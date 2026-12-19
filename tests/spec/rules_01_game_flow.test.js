@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { Game, gameIssues } from '../../src/game/engine.js';
+import { Game } from '../../src/game/engine.js';
 import { matchingDice } from '../../src/game/goals.js';
 const settings = JSON.parse(readFileSync(new URL('../../public/data/cards.json', import.meta.url), 'utf8'));
 function random(seed) { return () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 2 ** 32; }; }
@@ -98,11 +98,14 @@ test('1.3 temporary specials reserve before removal and trigger at next day star
     game.endDay(); assert.equal(s.dice.includes(die), false); assert.equal(s.reserved.length, 1);
     game.nextDay(); assert.equal(s.hand.length, 5); assert.equal(s.reserved.length, 0);
 });
-test('incomplete settings explain card/step and are never repaired or mutated', () => {
+test('structurally valid draft settings are accepted without repair or mutation', () => {
     const incomplete = structuredClone(settings); incomplete.cards[0].steps[1].goals = [];
     incomplete.cards[1].steps[2].playEffects = [{ type: 'changeColor', color: null }];
     const original = JSON.stringify(incomplete);
-    assert.ok(gameIssues(incomplete).some(issue => issue.includes('A01') && issue.includes('ステップ1')));
-    assert.ok(gameIssues(incomplete).some(issue => issue.includes('A02') && issue.includes('ステップ2')));
-    assert.throws(() => new Game(incomplete)); assert.equal(JSON.stringify(incomplete), original);
+    const game = new Game(incomplete);
+    assert.deepEqual(game.definitions.A01.steps[1].goals, []);
+    assert.deepEqual(game.definitions.A02.steps[2].playEffects, [{ type: 'changeColor', color: null }]);
+    assert.equal(JSON.stringify(incomplete), original);
+    incomplete.cards[0].steps = [];
+    assert.throws(() => new Game(incomplete), /A01\.steps/);
 });

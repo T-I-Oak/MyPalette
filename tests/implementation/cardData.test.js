@@ -1,7 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { createDocument, validateDocument, serializeDocument, readDocument, draftIssues } from '../../src/cardData.js';
 import { EFFECTS, SPECIAL_FACES } from '../../src/effectCatalog.js';
+
+test('配布用 public/data/cards.json の全カード・全ステップの設定が完成している', () => {
+    const document = readDocument(readFileSync(new URL('../../public/data/cards.json', import.meta.url), 'utf8'));
+    const issues = document.cards.flatMap(card => draftIssues(card).map(issue => `${card.id}：${issue}`));
+    assert.equal(issues.length, 0, issues.join('\n'));
+});
 
 test('45枚の制作途中データを保存・復元できる', () => {
     const data = createDocument();

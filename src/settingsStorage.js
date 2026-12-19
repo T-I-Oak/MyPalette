@@ -1,4 +1,4 @@
-import { readDocument, serializeDocument } from './cardData.js';
+import { readDocument, readDocumentResult, serializeDocument } from './cardData.js';
 
 export function revision(text) {
     let hash = 2166136261;
@@ -7,8 +7,36 @@ export function revision(text) {
 }
 
 export async function loadSettings(fetcher = fetch) {
-    return loadSettingsFile(`${import.meta.env?.BASE_URL ?? '/'}data/cards.json`, readDocument, fetcher);
+    return loadSettingsFile(cardsUrl(), readDocument, fetcher);
 }
+function cardsUrl() {
+    return `${import.meta.env?.BASE_URL ?? '/'}data/cards.json`;
+}
+
+export async function loadSettingsResult(fetcher = fetch) {
+    const request = fetcher(cardsUrl(), { cache: 'no-store' });
+    let response;
+    try {
+        response = await request;
+    } catch (error) {
+        // Fetch rejects with TypeError when the request fails at the network layer.
+        if (!(error instanceof TypeError)) throw error;
+        return { ok: false, error };
+    }
+    if (!response.ok) return { ok: false };
+
+    const body = response.text();
+    let text;
+    try {
+        text = await body;
+    } catch (error) {
+        // An interrupted or unreadable response body rejects while being consumed.
+        if (!(error instanceof TypeError) && !(error instanceof DOMException && error.name === 'AbortError')) throw error;
+        return { ok: false, error };
+    }
+    return readDocumentResult(text);
+}
+
 export async function loadSettingsFile(url, reader, fetcher = fetch) {
     const response = await fetcher(url, { cache: 'no-store' });
     if (!response.ok) throw new Error('ゲーム設定を読み込めませんでした。再読み込みしてください。');

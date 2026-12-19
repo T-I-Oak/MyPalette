@@ -4,7 +4,7 @@ import { mkdtemp, readFile, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createDocument, serializeDocument } from '../../src/cardData.js';
-import { loadSettings, saveSettings, revision } from '../../src/settingsStorage.js';
+import { loadSettings, loadSettingsResult, saveSettings, revision } from '../../src/settingsStorage.js';
 import { cardSettingsPlugin } from '../../scripts/cardSettingsPlugin.js';
 import { sortDocumentGoals } from '../../src/goalOrdering.js';
 
@@ -20,6 +20,25 @@ test('ゲーム用ファイルを読み込み、保存先へ45枚を送る', asy
     });
     assert.equal(result, 'next');
     await assert.rejects(saveSettings(saved.document, result, async () => Response.json({ error: '保存失敗' }, {status:500})), /保存失敗/);
+});
+
+test('ゲーム用設定は取得・形式エラーを結果で返し、想定外の例外を伝播させる', async () => {
+    const draft = createDocument();
+    assert.deepEqual(await loadSettingsResult(async () => new Response(serializeDocument(draft))), { ok: true, document: draft });
+    const brokenStream = new ReadableStream({ start(controller) { controller.error(new TypeError('connection lost')); } });
+    for (const fetcher of [
+        async () => new Response(null, { status: 503 }),
+        async () => { throw new TypeError('network failure'); },
+        async () => new Response(brokenStream),
+        async () => new Response('{'),
+        async () => new Response('{}'),
+    ]) assert.equal((await loadSettingsResult(fetcher)).ok, false);
+
+    const unexpected = new Error('unexpected failure');
+    await assert.rejects(loadSettingsResult(async () => { throw unexpected; }), error => error === unexpected);
+    await assert.rejects(loadSettingsResult(async () => ({
+        ok: true, text: async () => { throw unexpected; },
+    })), error => error === unexpected);
 });
 
 test('保存APIは検証後に実ファイルを更新し、不正・競合・別Originでは保持する', async () => {
