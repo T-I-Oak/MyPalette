@@ -7,6 +7,31 @@ const verifyDist=process.env.MYPALETTE_VERIFY_DIST==='1';
 const startTitle=page=>page.getByRole('button',{name:'ゲーム開始',exact:true});
 const startDay=page=>page.getByRole('button',{name:'今日の仕事を始める',exact:true});
 const endDay=page=>page.getByRole('button',{name:'今日の仕事を終える',exact:true});
+async function switchLanguage(page, code) {
+ const toggle=page.locator('#panel-toggle'), settings=page.locator('.SettingsButton');
+ const panelClosed=await settings.isHidden();
+ if(panelClosed) await toggle.click();
+ await settings.click();
+ await page.locator(`[data-language="${code}"]`).click();
+ assert.equal(await page.locator('html').getAttribute('lang'),code);
+ await page.locator('.SettingsClose').click();
+ if(panelClosed) await toggle.click();
+}
+async function checkCollectionRetry(page, english) {
+ for(const [name, message, selector] of [
+  [english?'Gallery':'ギャラリー', english?'The gallery could not open. Please try again.':'ギャラリーを開けませんでした。もう一度お試しください。', '.GalleryScreen'],
+  [english?'Records':'記録', english?'Records could not open. Please try again.':'記録を開けませんでした。もう一度お試しください。', '.RecordsScreen'],
+ ]){
+  await page.route('**/data/cards.json',route=>route.abort(),{times:1});
+  const button=page.getByRole('button',{name,exact:true});
+  await button.click();
+  await page.locator('.TitleNotice').filter({hasText:message}).waitFor();
+  assert.ok(await button.isEnabled());
+  await button.click();
+  await page.locator(selector).waitFor();
+  await page.getByRole('button',{name:english?'Return to menu':'メニューに戻る',exact:true}).click();
+ }
+}
 const titleGeometry=page=>page.locator('.TitleMenuButton').evaluate(async button=>{
  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
  return [button,button.querySelector('.TitleFrame'),button.querySelector('.TitlePlaque')]
@@ -42,13 +67,13 @@ const waitForRoll=page=>page.waitForFunction(()=>{
   assert.equal(await page.getByRole('link',{name:'GameWorks OAK',exact:true}).getAttribute('href'),'https://t-i-oak.github.io/GameWorksOAK/');
   assert.equal(await startDay(page).count(),0);
   const before=await titleGeometry(page);
-  if(i<2 || i===3){
+  if(i!==3){
    let release;
    const waiting=new Promise(resolve=>{release=resolve;});
    await page.route('**/data/cards.json',async route=>{
     await waiting;
     if(i===0)await route.fulfill({body:'{}'});
-    else if(i===3){const settings=JSON.parse(fs.readFileSync('public/data/cards.json','utf8'));settings.cards[0].steps[0].goals=[];await route.fulfill({body:JSON.stringify(settings)});}
+    else if(i===2)await route.fulfill({status:503,body:'Unavailable'});
     else await route.fallback();
    },{times:1});
    try {
@@ -59,8 +84,11 @@ const waitForRoll=page=>page.waitForFunction(()=>{
    } finally {
     release();
    }
-  }else await startTitle(page).click();
-  if(i===0 || i===3){
+  }else{
+   await page.route('**/assets/dice/brush_grayscale.png',route=>route.abort(),{times:1});
+   await startTitle(page).click();
+  }
+  if(i!==1){
    const retry=startTitle(page);
    await page.getByRole('status').filter({hasText:'ゲームを開始できませんでした。'}).waitFor();
    await retry.waitFor();
@@ -75,6 +103,12 @@ const waitForRoll=page=>page.waitForFunction(()=>{
    assert.equal(retryGeometry[1].width / retryGeometry[1].height > 1, true);
    assert.ok(await page.locator('.TitlePlaque').evaluate(node=>node.scrollWidth<=node.clientWidth), 'retry label must fit its plaque');
    assert.ok(retryGeometry.every(rect=>rect.left>=0&&rect.top>=0&&rect.right<=viewport.width&&rect.bottom<=viewport.height), 'retry button must remain within viewport');
+   if(i===3){
+    await switchLanguage(page,'en');
+    await page.getByText('Press “Start game” to try again.',{exact:false}).waitFor();
+    assert.ok(await page.getByRole('button',{name:'Start game',exact:true}).isEnabled());
+    await switchLanguage(page,'ja');
+   }
    await retry.click();
   }
   await page.locator('.InfoDay').waitFor();
@@ -123,17 +157,42 @@ const waitForRoll=page=>page.waitForFunction(()=>{
    }
    await page.locator('.JournalActions button').nth(1).click();
    assert.equal(await page.evaluate(()=>document.activeElement.classList.contains('TitleMenuButton')),false);
+   if(i===0) await checkCollectionRetry(page,false);
    await startTitle(page).click();await waitForRoll(page);
    assert.ok(await playSurface.evaluate(surface=>surface===document.querySelector('.PlayPaintingSurface')),
     'タイトルから再開した局も同じイーゼル描画シーンを使う');
    await playSurface.dispose();
    assert.match(await page.locator('.InfoDay').textContent(),/Day 1/);
    assert.equal(await startDay(page).count(),0);
+   if(i===0){
+    // Reopen with the saved unlock and the English language preference.
+    await page.evaluate(()=>localStorage.setItem('gameworks_portal_lang','en'));
+    await page.reload();
+    assert.equal(await page.locator('html').getAttribute('lang'),'en');
+    await checkCollectionRetry(page,true);
+   }
   }
-  assert.deepEqual(errors,[]);
+  assert.deepEqual(errors,i===2?[`503 ${new URL('data/cards.json',base)}`]:[]);
   if(verifyDist)assert.deepEqual(developerRequests,[],'production startup must never request dev.html');
   await context.close();
  }
+ const unexpectedContext=await browser.newContext();
+ try{
+  const page=await unexpectedContext.newPage();
+  await installBuiltAssetRoutes(page,base);
+  await page.addInitScript(()=>{
+   const fetchResource=window.fetch;
+   window.fetch=async (url,options)=>{
+    if(typeof url==='string'&&url.endsWith('/data/cards.json')) throw new Error('Unexpected settings reader failure');
+    return fetchResource(url,options);
+   };
+  });
+  await page.goto(base);
+  const error=page.waitForEvent('pageerror');
+  await startTitle(page).click();
+  assert.equal((await error).message,'Unexpected settings reader failure');
+  assert.doesNotMatch(await page.locator('.TitleNotice').textContent(),/もう一度お試しください/);
+ }finally{await unexpectedContext.close();}
  fs.writeFileSync('tmp_production_startup_runs.json',JSON.stringify(runs,null,2));
  if(!verifyDist){
  const page=await browser.newPage({viewport:{width:1200,height:900}}),errors=[];
@@ -151,5 +210,5 @@ const waitForRoll=page=>page.waitForFunction(()=>{
  }
  const report={conditions:{browser:browser.version(),deviceScaleFactor:1,cache:'fresh browser context per run',network:process.env.MYPALETTE_VERIFY_DIST==='1'?'dist assets routed in browser over existing localhost origin, no throttling':`${new URL(base).origin}, no throttling`,reducedMotion:true},runs,finalScreens};
  fs.writeFileSync('tmp_production_startup.json',JSON.stringify(report,null,2));console.log(JSON.stringify(report,null,2));
- console.log(`PASS: ${verifyDist?'dist game only (developer scope excluded)':'development game and developer scope'}; stable title while loading, settings retry, day progression and restart in layouts A/B`);
+ console.log(`PASS: ${verifyDist?'dist game only (developer scope excluded)':'development game and developer scope'}; stable title while loading, settings and image retry, localized collection retry, unexpected error propagation, day progression and restart in layouts A/B`);
 }finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1;});

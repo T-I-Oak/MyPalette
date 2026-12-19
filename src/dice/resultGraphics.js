@@ -4,17 +4,30 @@ import { colorizeGrayscale } from './colorizeGrayscale.js';
 import { containsResultPixel } from './resultHitTesting.js';
 
 function loadImage(url) {
-    return new Promise((resolve, reject) => {
+    return new Promise(resolve => {
         const image = new Image();
-        image.onload = () => resolve(image);
-        image.onerror = () => reject(new Error(`画材画像を読み込めません: ${url}`));
+        image.onload = () => resolve({ image });
+        image.onerror = () => resolve({ error: new Error(`画材画像を読み込めません: ${url}`) });
         image.src = url;
     });
 }
 export async function loadResultGraphics() {
+    const result = await loadResultGraphicsResult();
+    if (!result.ok) throw result.error;
+    return result.graphics;
+}
+
+export async function loadResultGraphicsResult() {
     const entries = await Promise.all(MATERIALS.map(async material => [material, await Promise.all(
         ['grayscale', 'fixed'].map(layer => loadImage(`${import.meta.env.BASE_URL}assets/dice/${material}_${layer}.png`)))]));
-    const assets = Object.fromEntries(entries), cache = new Map();
+    const failure = entries.flatMap(([, layers]) => layers).find(layer => layer.error);
+    if (failure) return { ok: false, error: failure.error };
+    const assets = Object.fromEntries(entries.map(([material, layers]) => [material, layers.map(layer => layer.image)]));
+    return { ok: true, graphics: createResultGraphics(assets) };
+}
+
+function createResultGraphics(assets) {
+    const cache = new Map();
     return {
         get(face) {
             const key = JSON.stringify(face);

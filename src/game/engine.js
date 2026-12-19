@@ -1,4 +1,4 @@
-import { validateDocument, draftIssues } from '../cardData.js';
+import { validateDocument } from '../cardData.js';
 import { describeEffect } from '../cardSummary.js';
 import { initialFaces, shuffle, roll, currentFace } from './dice.js';
 import { satisfiesSelection } from './goals.js';
@@ -7,15 +7,10 @@ import { createRunJournal, INITIAL_CREDIT } from './runJournal.js';
 
 export const FLYER_PROGRESS_PER_FLYER = 2;
 
-export function gameIssues(settings) {
-    const issues = validateDocument(settings).map(issue => `${issue.path}：${issue.reason}`);
-    if (issues.length) return issues;
-    return settings.cards.flatMap(card => draftIssues(card).map(issue => `${card.id}：${issue}`));
-}
 export class Game {
     constructor(settings, random = Math.random, { onCandidateAcquired, onEnding, manualStartRoll = false, manualRolls = manualStartRoll, manualDayStart = false, manualRecycle = false, manualDayEnd = false } = {}) {
-        const issues = gameIssues(settings);
-        if (issues.length) throw new Error(issues.join('\n'));
+        const issues = validateDocument(settings);
+        if (issues.length) throw new Error(issues.map(({ path, reason }) => `${path}：${reason}`).join('\n'));
         this.random = random;
         this.onCandidateAcquired = onCandidateAcquired;
         this.onEnding = onEnding;
