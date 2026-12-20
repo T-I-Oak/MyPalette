@@ -16,6 +16,10 @@ export function bindAttribute(node, attribute, read) {
     return bindLocalized(node, attribute, () => { node.setAttribute(attribute, read()); });
 }
 
+export function unbindLocalized(node, slot) {
+    bindings.get(node)?.delete(slot);
+}
+
 export function refreshLocalized(root) {
     for (const update of bindings.get(root)?.values() ?? []) update();
     for (const child of [...root.children]) refreshLocalized(child);
