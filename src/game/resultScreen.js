@@ -1,3 +1,4 @@
+import { makeInert } from '../ui/dom.js';
 import { hasGameModal } from '../ui/gameModal.js';
 import { imageTimeout, paintingReady } from './paintingImages.js';
 import { createResultJournal } from './resultJournal.js';
@@ -12,11 +13,10 @@ function prepareImages(host, signal) {
 
 export function createResultScreen(root, { onExit, onReady }) {
     const controller = new AbortController(), { signal } = controller;
-    let overlay, backdrop, message, journal, background, introduction, originalSource, previousVisibility, shown = false;
+    let overlay, backdrop, message, journal, restoreBackground, introduction, originalSource, previousVisibility, shown = false;
     function begin() {
         if (overlay || signal.aborted) return;
-        background = [...root.children].map(node => [node, node.inert]);
-        for (const [node] of background) node.inert = true;
+        restoreBackground = makeInert(root.children);
         overlay = document.createElement('div'); overlay.className = 'ResultScreen state-preparing';
         backdrop = document.createElement('div'); backdrop.className = 'ResultBackdrop texture-scrim';
         message = document.createElement('div'); message.className = 'ResultGameOver'; message.textContent = 'GAME OVER';
@@ -62,6 +62,7 @@ export function createResultScreen(root, { onExit, onReady }) {
     return { begin, show, get layout() { return journal?.cover.layout; }, dispose() {
         controller.abort(); journal?.dispose(); overlay?.remove();
         if (originalSource) originalSource.style.visibility = previousVisibility;
-        for (const [node, inert] of background ?? []) node.inert = inert;
+        restoreBackground?.();
+        restoreBackground = undefined;
     } };
 }

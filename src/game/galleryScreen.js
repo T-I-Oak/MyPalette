@@ -1,3 +1,5 @@
+import { translatedButton } from './translatedButton.js';
+import { createElement } from '../ui/dom.js';
 import { framedArtwork, galleryCertificate } from './galleryArtwork.js';
 import { createGalleryViewer } from './galleryViewer.js';
 import { bindText, bindAttribute } from '../ui/localization.js';
@@ -19,38 +21,31 @@ const EXHIBIT_SIZES = [
     { id: 'large', label: 'gallerySizeLarge', extraRows: 0, iconColumns: 1 },
 ];
 
-const element = (tag, className) => {
-    const node = document.createElement(tag); node.className = className; return node;
-};
-function button(key, action) {
-    const node = element('button', 'Button texture-raised'); node.type = 'button'; node.tabIndex = -1;
-    bindText(node, () => gameText(key)); node.addEventListener('click', action); return node;
-}
 export function createGalleryScreen(root, records, definitions, onExit) {
-    const screen = element('section', 'GalleryScreen');
-    const title = element('h1', 'GalleryTitle'); bindText(title, () => gameText('gallery'));
-    const viewport = element('div', 'GalleryViewport');
-    const content = element('div', 'GalleryContent'); viewport.append(content);
-    const room = element('div', 'GalleryRoom'); room.setAttribute('aria-hidden', 'true');
-    const roomTrack = element('div', 'GalleryRoomTrack'); room.append(roomTrack);
-    const footer = element('footer', 'GalleryFooter');
-    const sizeGroup = element('div', 'GallerySizeGroup');
+    const screen = createElement('section', 'GalleryScreen');
+    const title = createElement('h1', 'GalleryTitle'); bindText(title, () => gameText('gallery'));
+    const viewport = createElement('div', 'GalleryViewport');
+    const content = createElement('div', 'GalleryContent'); viewport.append(content);
+    const room = createElement('div', 'GalleryRoom'); room.setAttribute('aria-hidden', 'true');
+    const roomTrack = createElement('div', 'GalleryRoomTrack'); room.append(roomTrack);
+    const footer = createElement('footer', 'GalleryFooter');
+    const sizeGroup = createElement('div', 'GallerySizeGroup');
     sizeGroup.setAttribute('role', 'group');
     bindAttribute(sizeGroup, 'aria-label', () => gameText('gallerySize'));
     const savedSize = loadGallerySize();
     let selectedSize = EXHIBIT_SIZES.find(size => size.id === savedSize);
     const sizeButtons = EXHIBIT_SIZES.map(size => {
         const { label, iconColumns } = size;
-        const choice = element('button', 'Button texture-raised GallerySizeButton');
+        const choice = createElement('button', 'Button texture-raised GallerySizeButton');
         choice.type = 'button';
         choice.tabIndex = -1;
         bindAttribute(choice, 'aria-label', () => gameText(label));
         choice.setAttribute('aria-pressed', String(size === selectedSize));
         choice.classList.toggle('state-selected', size === selectedSize);
-        const icon = element('span', 'GallerySizeIcon');
+        const icon = createElement('span', 'GallerySizeIcon');
         icon.setAttribute('aria-hidden', 'true');
         icon.style.setProperty('--gallery-size-icon-columns', iconColumns);
-        for (let cell = 0; cell < iconColumns ** 2; cell++) icon.append(element('span', ''));
+        for (let cell = 0; cell < iconColumns ** 2; cell++) icon.append(createElement('span', ''));
         choice.append(icon);
         choice.addEventListener('click', () => {
             if (size === selectedSize) return;
@@ -66,7 +61,7 @@ export function createGalleryScreen(root, records, definitions, onExit) {
         return choice;
     });
     sizeGroup.append(...sizeButtons);
-    footer.append(sizeGroup, button('galleryReturn', onExit));
+    footer.append(sizeGroup, translatedButton('galleryReturn', onExit));
     screen.append(room, title, viewport, footer); root.append(screen);
     const controller = new AbortController();
     function syncBackground() { roomTrack.style.transform = `translateX(${-viewport.scrollLeft}px)`; }
@@ -74,8 +69,8 @@ export function createGalleryScreen(root, records, definitions, onExit) {
     const viewer = createGalleryViewer(screen, records, definitions);
     for (const id of Object.keys(records.cards).sort()) {
         const step = records.cards[id];
-        const card = element('article', 'GalleryCard'); card.dataset.cardId = id; card.dataset.grade = id[0];
-        const surface = element('button', 'GalleryExhibit'); surface.type = 'button'; surface.tabIndex = -1;
+        const card = createElement('article', 'GalleryCard'); card.dataset.cardId = id; card.dataset.grade = id[0];
+        const surface = createElement('button', 'GalleryExhibit'); surface.type = 'button'; surface.tabIndex = -1;
         surface.dataset.selectedStep = String(step); bindAttribute(surface, 'aria-label', () => cardName(id));
         const frame = framedArtwork(id, step);
         surface.append(frame, galleryCertificate(id, step)); surface.addEventListener('click', () => viewer.open(id, step, surface));
@@ -101,7 +96,7 @@ export function createGalleryScreen(root, records, definitions, onExit) {
         const count = Math.ceil((content.scrollWidth + screen.clientWidth) / tileWidth);
         if (Number.isFinite(count) && count !== roomTrack.children.length) {
             roomTrack.replaceChildren(...Array.from({ length: count }, () => {
-                const image = element('img', 'GalleryRoomTile'); image.alt = ''; image.draggable = false;
+                const image = createElement('img', 'GalleryRoomTile'); image.alt = ''; image.draggable = false;
                 image.src = `${import.meta.env.BASE_URL}assets/gallery/exhibition-room.png`; return image;
             }));
         }
