@@ -183,6 +183,7 @@ function rectangles(page) {
             await page.evaluate(() => finishSettingsGame());
             assert.equal(await page.locator('.ResultJournal').isVisible(),true);
             await language(page,'en'); assert.equal(await page.locator('.ResultJournal').getAttribute('aria-label'),'Work journal');
+            await language(page,'ja'); assert.equal(await page.locator('.ResultJournal').getAttribute('aria-label'),'作業日誌');
             await page.locator('.JournalActions button').nth(1).click();
             assert.equal(await page.locator('.TitleScreen').isVisible(),true);
             assert.equal(await page.locator('.SettingsButton').count(),1);
@@ -192,6 +193,41 @@ function rectangles(page) {
             report.cases.push(`${reducedMotion}: title dimensions, gear motion, live roll, dice selection, detail tab, effect continuation, shipped geometry, finish and restart`);
             console.log(`PASS ${reducedMotion}: settings, state preservation, dimensions, finish and restart`);
             await context.close();
+        }
+        for (const viewport of [sizes[0], sizes[2]]) {
+            const context = await browser.newContext({ viewport, reducedMotion: 'reduce' });
+            try {
+                const page = await context.newPage(), errors = [];
+                page.on('pageerror', error => errors.push(error.message));
+                page.on('console', message => {
+                    if (message.type() === 'error' && message.text().startsWith('i18n: listener error:')) errors.push(message.text());
+                });
+                await instrument(page); await page.goto(base);
+                const start = page.locator('.TitleMenuButton').first();
+                assert.equal(await start.innerText(), 'ゲーム開始');
+                await start.click(); await ready(page);
+                await page.evaluate(() => finishSettingsGame());
+                await page.locator('.ResultJournal').getByRole('button', { name: '終了', exact: true }).click();
+                await start.waitFor();
+                const menu = page.locator('.TitleMenu');
+                const japanese = await menu.locator('.TitlePlaque').allTextContents();
+                await page.evaluate(() => { window.settingsTitleDocument = document; });
+                await language(page, 'en');
+                const translated = { 'ゲーム開始': 'Start game', '記録': 'Records', 'ギャラリー': 'Gallery' };
+                assert.deepEqual(await menu.locator('.TitlePlaque').allTextContents(), japanese.map(label => translated[label]));
+                await language(page, 'ja');
+                assert.deepEqual(await menu.locator('.TitlePlaque').allTextContents(), japanese);
+                assert.equal(await page.evaluate(() => window.settingsTitleDocument === document), true);
+                await language(page, 'en');
+                await start.click(); await ready(page);
+                const fame = page.locator('.InfoDay [role="img"]');
+                const count = await page.evaluate(() => settingsGame.session.game.state.fame);
+                assert.equal(await fame.getAttribute('aria-label'), `Fame: ${count}`);
+                await language(page, 'ja');
+                assert.equal(await fame.getAttribute('aria-label'), `名声 ${count}`);
+                assert.deepEqual(errors, []);
+                report.cases.push(`MP87-01 ${viewport.width}x${viewport.height}: journal exit, title languages, no reload, restart fame`);
+            } finally { await context.close(); }
         }
         const touchContext = await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,reducedMotion:'reduce'});
         const touch = await touchContext.newPage(); await instrument(touch); await touch.goto(base);

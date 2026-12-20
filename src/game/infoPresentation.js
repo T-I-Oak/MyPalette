@@ -1,4 +1,4 @@
-import { bindAttribute } from '../ui/localization.js';
+import { bindAttribute, unbindLocalized } from '../ui/localization.js';
 import { gameText } from './gameMessages.js';
 import { drawFameIcon } from '../icons/laurel.js';
 import { compactCountCharacters, creditAtRisk, flyerCounts, flyerFiles, flyerIconWidth, flyerImageSize, flyerReserveCycles, flyerReserveDuration, iconRunWidth, infoDayWidth, infoFormats, logoSize } from './infoLayout.js';
@@ -103,6 +103,10 @@ function createCreditRow(reducedMotion) {
         },
         reset() {
             node.replaceChildren();
+            unbindLocalized(node, 'aria-label');
+            unbindLocalized(node, 'aria-description');
+            node.setAttribute('aria-label', '');
+            node.setAttribute('aria-description', '');
             count = undefined;
             impacts.clear();
         },
@@ -183,6 +187,8 @@ export function createInfoPresentation(area, host, screen) {
         impactCredit: creditRow.impact,
         clearCreditImpacts: creditRow.clearImpacts,
         reset() {
+            unbindLocalized(fameRow, 'aria-label');
+            fameRow.setAttribute('aria-label', '');
             state = undefined;
             heldFlyers = undefined;
             previousDay = previousFame = undefined;
