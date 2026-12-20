@@ -1,3 +1,4 @@
+import { makeInert } from '../ui/dom.js';
 import { bindText, bindAttribute } from '../ui/localization.js';
 import { gameText } from './gameMessages.js';
 
@@ -30,14 +31,13 @@ export function showGameConfirmation(root, messageKey, acceptKey, answer) {
     bindAttribute(dialog, 'aria-label', () => gameText(messageKey));
     const message = document.createElement('p'); bindText(message, () => gameText(messageKey));
     const actions = document.createElement('div'); actions.className = 'RerollConfirmationActions';
-    const background = [...root.children], inert = background.map(node => node.inert);
-    for (const node of background) node.inert = true;
+    const restoreBackground = makeInert(root.children);
     let closed = false;
     const close = () => {
         if (closed) return;
         closed = true;
         overlay.remove();
-        background.forEach((node, index) => { node.inert = inert[index]; });
+        restoreBackground();
     };
     for (const [label, accepted] of [['back', false], [acceptKey, true]]) {
         const button = document.createElement('button'); button.type = 'button'; button.tabIndex = -1;

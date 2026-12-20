@@ -1,3 +1,4 @@
+import { makeInert } from '../ui/dom.js';
 import { hasGameModal } from '../ui/gameModal.js';
 import { releasePaintings } from './paintingImages.js';
 import { bindText, bindAttribute } from '../ui/localization.js';
@@ -16,8 +17,7 @@ export function showCardDetail({ root, label, createDetail, source, actions, onC
     const actionSlot = detail.querySelector('.GameCardActions');
     const controller = new AbortController(), { signal } = controller;
     const host = root;
-    const background = [...host.children].map(node => [node, node.inert]);
-    for (const [node] of background) node.inert = true;
+    const restoreBackground = makeInert(host.children);
     host.append(overlay); overlay.append(detail);
     let isOpen = true;
     function close() {
@@ -27,7 +27,7 @@ export function showCardDetail({ root, label, createDetail, source, actions, onC
         const sourceTab = [...source.querySelectorAll('[role="tab"]')].find(tab => tab.textContent === selectedTab?.textContent);
         if (source.isConnected && sourceTab?.getAttribute('aria-selected') !== 'true') sourceTab?.click();
         releasePaintings(overlay); releasePaintingIcons(overlay); overlay.remove();
-        for (const [node, inert] of background) node.inert = inert;
+        restoreBackground();
         onClose();
     }
     function refresh() {
