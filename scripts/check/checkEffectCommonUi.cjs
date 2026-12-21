@@ -107,6 +107,6 @@ const base = process.argv[2] || 'http://127.0.0.1:3003/MyPalette/';
         assert.equal(await page.locator('.EffectNoticeTitle').count(), 0);
         assert.ok((await page.locator('.EffectNotice').innerText()).includes('Gain reroll tickets.'));
         assert.deepEqual(errors, []);
-        console.log('EUI-C01: hover dismissal, mouse/touch press supplement, release dismissal, passive inline icons, top-center toasts, narrow viewport and auto-dismiss passed');
+        console.log('effect common UI: hover dismissal, mouse/touch press supplement, release dismissal, passive inline icons, top-center toasts, narrow viewport and auto-dismiss passed');
     } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

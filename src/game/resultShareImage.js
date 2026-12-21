@@ -2,7 +2,7 @@ import { createResultCover } from './resultCover.js';
 import { paintingReady, prepareImage } from './paintingImages.js';
 import { APP_COPYRIGHT } from '../appMetadata.js';
 
-export const shareSize = Object.freeze({ width: 1584, height: 1640 });
+const shareSize = Object.freeze({ width: 1584, height: 1640 });
 
 function check(signal) { signal.throwIfAborted(); }
 function bounded(promise, signal) {

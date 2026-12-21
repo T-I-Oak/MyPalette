@@ -5,7 +5,7 @@ import { createResultJournal } from './resultJournal.js';
 import { animateProgress } from './playAnimation.js';
 import './resultScreen.css';
 
-export const resultTiming = Object.freeze({ darken: 300, gameOver: 1000, expand: 600, images: imageTimeout });
+const resultTiming = Object.freeze({ darken: 300, gameOver: 1000, expand: 600, images: imageTimeout });
 
 function prepareImages(host, signal) {
     return Promise.all([...host.querySelectorAll('img')].map(image => paintingReady(image, signal)));

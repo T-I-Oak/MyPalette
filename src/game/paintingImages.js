@@ -39,7 +39,7 @@ function drawablePainting(result) {
     return { status: 'success', image: missingPainting() };
 }
 
-export function missingPainting() {
+function missingPainting() {
     const canvas = document.createElement('canvas'); canvas.width = 1536; canvas.height = 1024;
     const context = canvas.getContext('2d');
     context.fillStyle = '#eee9df'; context.fillRect(0, 0, 1536, 1024);

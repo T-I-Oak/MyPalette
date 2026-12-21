@@ -80,7 +80,7 @@ const paintingObserver = typeof ResizeObserver === 'undefined' ? null : new Resi
 });
 function icon(value, description, render, edit, plan, withTooltip = true, shared = false) {
     const node = el(undefined, 'CardIcon');
-    if (edit || !plan) node.tabIndex = edit ? -1 : 0;
+    if (edit) node.tabIndex = -1;
     node.setAttribute('role', edit ? 'button' : 'img'); node.setAttribute('aria-label', description);
     if (edit) {
         node.classList.add('state-editable');
@@ -125,11 +125,8 @@ function icon(value, description, render, edit, plan, withTooltip = true, shared
     };
     if (!withTooltip) return node;
     node.addEventListener('mouseenter', show);
-    if (plan) node.addEventListener('click', show);
-    else node.addEventListener('focus', show);
-    node.addEventListener('mouseleave', () => { if (document.activeElement !== node) hide(); });
-    node.addEventListener('blur', hide);
-    node.addEventListener('keydown', event => { if (event.key === 'Escape') hide(); });
+    node.addEventListener('click', show);
+    node.addEventListener('mouseleave', hide);
     return node;
 }
 window.addEventListener('scroll', () => { if (tooltip) tooltip.hidden = true; iconPopovers.clearHover(); }, true);

@@ -17,16 +17,13 @@ function blockBackground() {
 function handleKey(event) {
     const modal = modals.at(-1);
     const allowed = event.target.closest?.(recoveryNotice) || (modal.allowPanelKeys && modal.panel.contains(event.target));
-    const escape = event.key === 'Escape';
     const tab = event.key === 'Tab';
-    if (allowed && !escape && !tab) return;
+    if (allowed && !tab) return;
     event.preventDefault();
     event.stopImmediatePropagation();
-    if (event.type !== 'keydown') return;
-    if (escape && !event.repeat) modal.onEscape?.();
 }
 
-export function openGameModal(panel, { initialFocus, returnFocus, onEscape, allowPanelKeys = true }) {
+export function openGameModal(panel, { allowPanelKeys = true } = {}) {
     const previous = modals.at(-1);
     if (!previous) {
         layer = document.createElement('div');
@@ -41,15 +38,13 @@ export function openGameModal(panel, { initialFocus, returnFocus, onEscape, allo
             document.addEventListener(type, handleKey, { capture: true, signal: keyboard.signal });
         }
     } else {
-        previous.lastFocus = document.activeElement;
         previous.panel.hidden = true;
     }
 
-    const modal = { panel, initialFocus, onEscape, allowPanelKeys };
+    const modal = { panel, allowPanelKeys };
     modals.push(modal);
     panel.setAttribute('role', 'dialog');
     layer.append(panel);
-    initialFocus?.focus();
 
     return () => {
         const index = modals.indexOf(modal);
@@ -62,7 +57,6 @@ export function openGameModal(panel, { initialFocus, returnFocus, onEscape, allo
         const next = modals.at(-1);
         if (next) {
             next.panel.hidden = false;
-            (next.panel.contains(next.lastFocus) ? next.lastFocus : next.initialFocus)?.focus();
             return;
         }
         keyboard.abort();
@@ -70,6 +64,5 @@ export function openGameModal(panel, { initialFocus, returnFocus, onEscape, allo
         layer.remove();
         for (const [node, inert] of background) node.inert = inert;
         background.clear();
-        if (returnFocus?.isConnected) returnFocus.focus({ preventScroll: true });
     };
 }

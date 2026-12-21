@@ -23,13 +23,14 @@
 
 #### MP80-09: クラス名と質感の責務を揃える
 
-- 改善（v0.80定期見直し S-7の改名分）: `RerollOverlay` 等のリロール専用の確認UIクラス名を汎用名へ改名し、定義を `view.css` から適切な場所へ移す。検証スクリプト・テストの参照も更新する。
+- 改善（v0.80定期見直し S-7の改名分）: `RerollOverlay` 等、共通確認UIが使うクラス名のリロール専用名を汎用名へ改名し、定義を `view.css` から適切な場所へ移す。検証スクリプト・テストの参照も更新する。
 - 改善（v0.80定期見直し S-6）: `texture-records`（実体はコルクボード質感）を意味名へ改名し、枠幅は機能側へ移行する。`.GalleryStatistics.texture-paper` の上書きも解消する。
 - 見た目に関わるため、オーナー確認が要る。
 
-#### MP80-10: 機能クラス内に残る質感指定の分離（style.css／view.css側）
+#### MP80-10: 機能クラス内に残る質感指定の分離（style.css／view.css／galleryScreen.css側）
 
 - 改善（v0.80定期見直し D-4）: CSSの責務分離として、機能クラス内に残る質感指定を分離する。判断基準はスタイルガイドの層分離であり、構造はlayout層、線の太さ・様式・色や質感は質感層に置く。
+- galleryScreen.css の `.GalleryTitle`（color/background/border/shadow）と `.GalleryStatistics`（枠幅）も対象に含める（v0.90定期見直し S-5）。
 - spec/11の責務分離が未完了である旨の宣言はv0.80定期見直しで除去した。残る分離はMP80-10〜MP80-12で扱う。
 
 #### MP80-11: 色リテラルのテーマ変数化（card.css、titleScreen.css等）
@@ -43,8 +44,8 @@
 #### MP80-13: 検証スクリプトの整理
 
 - 改善（v0.80定期見直し D-5／S-8）: `checkCardScene.cjs`／`checkCardSceneLimits.cjs` への単なるrequireである互換入口スクリプト8件の削除候補。対象は `scripts/check/checkAchievementMaterials.cjs`、`checkConsecutiveAchievements.cjs`、`checkDeckMotion.cjs`、`checkDiscardMotion.cjs`、`checkRecycleMotion.cjs`、`checkStockArea.cjs`、`checkStockDiscardMotion.cjs`、`checkStockMotion.cjs` である。
-- 選定表とspec引用は、v0.80定期見直しで実スクリプトへ向け直した。
-- 改善（v0.80定期見直し S-10）: 新規checkスクリプトで `msedge` 固定と環境変数方式が混在している。Edgeのない環境では半分が動かないため、ブラウザーチャンネル指定方式を統一する。
+- 選定表とspec引用は、v0.80定期見直しで実スクリプトへ向け直した。削除時は、互換入口を実行対象に含む集合入口 `checkGameConnection.cjs` と `scripts/verification.md` の互換入口表・集合入口の説明もあわせて更新する。
+- 改善（v0.80定期見直し S-10）: checkスクリプトでブラウザーチャンネル指定が混在している（`msedge` 固定31件、`chrome` 固定1件、環境変数方式でも既定値が他と違うもの1件）。Edgeのない環境では半分が動かないため、指定方式を統一する。
 
 #### MP80-14: テスト命名を対象ソース名へ寄せる（3件）
 
@@ -57,6 +58,11 @@
 #### MP80-16: translationsの束ねを分割する
 
 - 改善: `game/translations.test.js` をカード名・ゲーム文言・カード文言のリソースごとに分割する。
+
+#### MP90-01: 小ヘルパー共通化の取り残しを寄せる
+
+- 改善（v0.90定期見直し S-1）: v0.89で共通化された `src/ui/dom.js` の `createElement` は text を受け取らず、同一実装の `el(tag, text, className)` が `src/game/view.js`、`src/editor.js`、`src/evaluationEditor.js` に残る。`button(text, action)` も view.js と editor.js に同型で残り、`src/cardIcons.js` の span 専用 `el`、`src/game/diceList.js` の `button(label, className)` も別形で残る。editor.js の inert 一括設定・無条件復元も共通の `makeInert` へ寄せられていない。
+- `createElement` に text の任意引数を足すか別ヘルパーを用意し、上記を寄せる。`tabIndex=-1` の共通規約が片方だけ変わる事故を防ぐ。
 
 ### 4. アチーブメント（最後に対応）
 

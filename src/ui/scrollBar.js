@@ -1,11 +1,11 @@
 import { bindAttribute } from './localization.js';
 import { gameText } from '../game/gameMessages.js';
 const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
-export function scrollBarMetrics(viewport,content,track,scrollTop) {
+export function scrollBarMetrics(viewport,content,track,scrollOffset) {
     const maxScroll=Math.max(0,content-viewport);
-    const thumbHeight=maxScroll?Math.min(track,Math.max(32,track*viewport/content)):track;
-    const travel=track-thumbHeight;
-    return {maxScroll,thumbHeight,travel,thumbTop:maxScroll?clamp(scrollTop,0,maxScroll)/maxScroll*travel:0};
+    const thumbSize=maxScroll?Math.min(track,Math.max(32,track*viewport/content)):track;
+    const travel=track-thumbSize;
+    return {maxScroll,thumbSize,travel,thumbOffset:maxScroll?clamp(scrollOffset,0,maxScroll)/maxScroll*travel:0};
 }
 export function scrollForThumb(top,metrics) {
     return metrics.travel?clamp(top,0,metrics.travel)/metrics.travel*metrics.maxScroll:0;
@@ -41,8 +41,8 @@ export function createScrollBar(viewport, content, {
     function refresh() {
         const value = metrics();
         element.classList.toggle('state-inactive', !value.maxScroll || !viewport[axis.size]);
-        thumb.style[axis.rectSize] = `${value.thumbHeight}px`;
-        thumb.style[axis.start] = `${value.thumbTop}px`;
+        thumb.style[axis.rectSize] = `${value.thumbSize}px`;
+        thumb.style[axis.start] = `${value.thumbOffset}px`;
         element.setAttribute('aria-valuemin', '0');
         element.setAttribute('aria-valuemax', String(value.maxScroll));
         element.setAttribute('aria-valuenow', String(Math.round(viewport[axis.offset])));
@@ -63,10 +63,10 @@ export function createScrollBar(viewport, content, {
         if (!scale) return;
         const pointer = event[axis.pointer];
         if (event.target !== thumb) {
-            viewport[axis.offset] = scrollForThumb((pointer - rect[axis.start]) / scale - value.thumbHeight / 2, value);
+            viewport[axis.offset] = scrollForThumb((pointer - rect[axis.start]) / scale - value.thumbSize / 2, value);
             refresh();
         }
-        active = { id: event.pointerId, pointer, position: metrics().thumbTop, scale };
+        active = { id: event.pointerId, pointer, position: metrics().thumbOffset, scale };
         element.setPointerCapture(event.pointerId);
         thumb.classList.add('state-dragging');
         event.preventDefault();

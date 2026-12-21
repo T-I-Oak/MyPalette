@@ -91,10 +91,13 @@ async function placements(page) {
             await page.setViewportSize({width:1200,height:800});
             const before = await read(page);
             await open(page); await page.locator('.SettingsReset').click(); await page.keyboard.press('Escape');
+            assert.equal(await page.locator('.SettingsResetConfirmation').isVisible(),true);
+            assert.deepEqual(await read(page),before);
+            await page.locator('.SettingsResetCancel').click();
             assert.equal(await page.locator('.SettingsResetConfirmation').isVisible(),false);
-            assert.deepEqual(await read(page),before);
-            await page.locator('.SettingsReset').click(); await page.keyboard.press('Escape'); await page.keyboard.press('Escape');
-            assert.deepEqual(await read(page),before);
+            await page.keyboard.press('Escape');
+            assert.equal(await page.locator('.SettingsDialog').isVisible(),true);
+            await page.locator('.SettingsClose').click();
             await open(page);
             await page.evaluate(() => { window.originalSetItem=Storage.prototype.setItem; Storage.prototype.setItem=function(key,value){if(key==='MyPalette') throw new DOMException('quota','QuotaExceededError'); return originalSetItem.call(this,key,value);}; });
             await page.locator('.SettingsReset').click(); await page.locator('.SettingsResetAccept').click();

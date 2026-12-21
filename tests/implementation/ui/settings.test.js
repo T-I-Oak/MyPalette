@@ -54,7 +54,7 @@ test('初回は日本語、設定を開く前に対応言語を登録し、共�
     await settings.dialog.querySelector('.SettingsClose').click(); assert.equal(settings.button.getAttribute('aria-expanded'), 'false');
 });
 
-test('リセットは確認が必要で、キャンセル・Escape・閉じるでは呼び出さず', async t => {
+test('リセットは確認が必要で、キャンセル・閉じるでは呼び出さず、Escapeでは戻らない', async t => {
     let attempts = 0, updated = 0;
     const { settings } = await setup(t, null, {
         resetRecords() { attempts++; },
@@ -66,11 +66,9 @@ test('リセットは確認が必要で、キャンセル・Escape・閉じる�
     await find('SettingsResetCancel').click(); assert.equal(attempts, 0);
     await find('SettingsReset').click();
     await settings.dialog.emit('keydown', { key: 'Escape' }); assert.equal(attempts, 0);
+    assert.equal(find('SettingsResetConfirmation').hidden, false);
+    await find('SettingsResetCancel').click(); assert.equal(attempts, 0);
     assert.equal(find('SettingsResetConfirmation').hidden, true);
-    await find('SettingsReset').click();
-    await settings.dialog.emit('keydown', { key: 'Escape' });
-    await settings.dialog.emit('keydown', { key: 'Escape' });
-    assert.equal(attempts, 0);
     await settings.button.click(); assert.equal(find('SettingsResetConfirmation').hidden, true);
     await find('SettingsReset').click(); await find('SettingsResetAccept').click();
     assert.equal(attempts, 1); assert.equal(updated, 1);

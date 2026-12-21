@@ -106,6 +106,6 @@ const assert = require('node:assert/strict');
         for (const id of ['discard', 'deck']) await verify(id);
         await page.screenshot({ path: 'tmp_layout_layers.png' });
         assert.deepEqual(errors, []);
-        console.log('LAYOUT-R01: visible/clickable components, panel occlusion, moving layer, closing and resize passed');
+        console.log('layout layers: visible/clickable components, panel occlusion, moving layer, closing and resize passed');
     } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });
