@@ -80,7 +80,7 @@ const paintingObserver = typeof ResizeObserver === 'undefined' ? null : new Resi
 });
 function icon(value, description, render, edit, plan, withTooltip = true, shared = false) {
     const node = el(undefined, 'CardIcon');
-    if (edit || !plan) node.tabIndex = edit ? -1 : 0;
+    if (edit) node.tabIndex = -1;
     node.setAttribute('role', edit ? 'button' : 'img'); node.setAttribute('aria-label', description);
     if (edit) {
         node.classList.add('state-editable');
