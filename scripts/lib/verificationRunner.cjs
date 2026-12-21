@@ -15,6 +15,12 @@ async function stopTree(child) {
         });
     } else {
         try { process.kill(-child.pid, 'SIGKILL'); } catch (error) { if (error.code !== 'ESRCH') throw error; }
+        // SIGKILL delivery is asynchronous; wait until the whole group is gone
+        // so callers can rely on the tree being stopped when this resolves.
+        for (;;) {
+            try { process.kill(-child.pid, 0); } catch (error) { if (error.code === 'ESRCH') break; throw error; }
+            await new Promise(resolve => setTimeout(resolve, 10));
+        }
     }
 }
 

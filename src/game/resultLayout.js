@@ -1,4 +1,4 @@
-export const paintingLayoutOptions = Object.freeze({ maxAngle: 30, minOverlap: .1, maxOverlap: .3, candidates: 6, iterations: 18 });
+const paintingLayoutOptions = Object.freeze({ maxAngle: 30, minOverlap: .1, maxOverlap: .3, candidates: 6, iterations: 18 });
 const WIDTH = 1.5, HEIGHT = 1, EPSILON = 1e-9;
 const cross = (a, b) => a.x * b.y - a.y * b.x;
 const subtract = (a, b) => ({ x: a.x - b.x, y: a.y - b.y });

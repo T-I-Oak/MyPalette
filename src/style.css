@@ -17,7 +17,6 @@ header p, header > span { margin: 0; font-size: .75rem; color: var(--ui-text-mut
 header p { margin-left: auto; }
 .SettingsBack { order: 1; min-height: 24px; padding: 2px 6px; font-size: 12px; }
 header p { order: 2; }
-.Editor { display: flex; flex-direction: column; min-height: 0; flex: 1; }
 .Toolbar, .Row, .Choices { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .Toolbar { flex-shrink: 0; }
 input, select { font: inherit; padding: 8px; min-height: 40px; border: 1px solid var(--ui-control-border); border-radius: 5px; }
@@ -84,7 +83,6 @@ legend { padding: 0 6px; }
 .OverviewTable tbody tr:hover { background: var(--ui-table-hover); }
 .OverviewTable .step-start { border-left: 1px solid var(--ui-group-border); }
 .Toolbar [aria-pressed="true"] { background: var(--ui-selected-surface); border-color: var(--ui-selected-border); }
-.EffectParameters { padding: 8px 0; }
 .Probability { font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--ui-link); }
 .ProbabilityControls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: .75rem; }
 .ProbabilityControls label { display: flex; align-items: center; gap: 3px; }

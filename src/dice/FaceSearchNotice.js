@@ -2,8 +2,6 @@ import {onLanguageChange,getActiveLanguage} from '../../../GameWorksOAK/src/lib/
 import {searchNoticeParts} from './searchMessages.js';
 import {conditionCanvas} from './searchIcons.js';
 
-const FACE_SEARCH_NOTICE_ID='dice-search-notice';
-
 export class FaceSearchNotice {
     constructor(search,{target=null,emptyOnly=false,palette=false}={}){
         this.element=target;this.emptyOnly=emptyOnly;this.palette=palette;
@@ -11,7 +9,7 @@ export class FaceSearchNotice {
         this.unsubscribe=onLanguageChange(()=>this.render(this.search.active?this.search.result:null,true));
     }
     render(result,force=false,opacity=this.search.opacity){
-        const target=this.element??document.getElementById(FACE_SEARCH_NOTICE_ID);
+        const target=this.element;
         if(!target)return;
         target.style.opacity=String(opacity);
         if(target!==this.target){this.target=target;this.key='';target.setAttribute('role','status');target.setAttribute('aria-live','polite');target.setAttribute('aria-atomic','true');}

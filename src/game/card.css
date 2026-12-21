@@ -1,5 +1,5 @@
 .PaintingCard, .GameHandCards { --painting-width: 294px; }
-.PaintingCard, .GameStockPile { --painting-thickness: 1.5px; }
+.PaintingCard { --painting-thickness: 1.5px; }
 .PaintingCard {
     width: var(--painting-width);
     margin-inline: auto;
@@ -121,4 +121,3 @@
 .PaintingBlock .CardIconSequence > .CardIcon { min-width: 0; min-height: 0; flex: 0 1 auto; }
 .PaintingIconFrame { display: block; position: relative; max-width: 100%; }
 .PaintingEmpty { align-self: center; text-align: center; color: var(--ui-text-muted); }
-.PaintingCard.GameTransferPiece { margin: 0; height: auto; overflow: visible; }

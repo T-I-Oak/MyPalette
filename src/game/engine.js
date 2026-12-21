@@ -5,7 +5,7 @@ import { satisfiesSelection } from './goals.js';
 import { resolveEffects, stockCards, specialEffects } from './effects.js';
 import { createRunJournal, INITIAL_CREDIT } from './runJournal.js';
 
-export const FLYER_PROGRESS_PER_FLYER = 2;
+const FLYER_PROGRESS_PER_FLYER = 2;
 
 export class Game {
     constructor(settings, random = Math.random, { onCandidateAcquired, onEnding, manualStartRoll = false, manualRolls = manualStartRoll, manualDayStart = false, manualRecycle = false, manualDayEnd = false } = {}) {

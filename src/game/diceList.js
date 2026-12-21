@@ -24,6 +24,7 @@ function faceExplanation(face) {
 }
 export function createDiceList(host, toggleDie, onVisibilityChange = () => {}) {
     const state = new DiceListState(), acquisition = new DiceAcquisitionState(), rows = new Map();
+    let emptyNode = null;
     let acquireCandidate, canAcquire = false, renderedRequest = null;
     const panel = document.createElement('section');
     panel.className = 'DiceList texture-tinted texture-modal-shadow'; panel.hidden = true;
@@ -142,9 +143,9 @@ export function createDiceList(host, toggleDie, onVisibilityChange = () => {}) {
         if (!state.visible) return;
         const ids = new Set(dice.map(die => die.id));
         for (const [id,row] of rows) if (!ids.has(id)) { releasePaintingIcons(row.node); row.node.remove(); rows.delete(id); }
-        section.querySelector('.DiceListEmpty')?.remove();
+        emptyNode?.remove(); emptyNode = null;
         if (!dice.length) {
-            const empty = document.createElement('p'); empty.className = 'DiceListEmpty'; bindText(empty, () => gameText('noDice')); section.append(empty);
+            emptyNode = document.createElement('p'); bindText(emptyNode, () => gameText('noDice')); section.append(emptyNode);
         }
         for (const die of dice) {
             let row = rows.get(die.id);

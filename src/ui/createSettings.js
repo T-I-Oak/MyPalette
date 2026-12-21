@@ -20,7 +20,7 @@ export function createSettings(host, { resetRecords = resetGalleryRecords, onRec
     dialog.className = 'SettingsDialog texture-paper';
     dialog.setAttribute('aria-labelledby', 'settings-heading');
     const heading = document.createElement('h2'); heading.id = 'settings-heading';
-    const language = document.createElement('fieldset'); language.className = 'SettingsChoices SettingsLanguages';
+    const language = document.createElement('fieldset'); language.className = 'SettingsChoices';
     const legend = document.createElement('legend'); bindText(legend, () => gameText('language'));
     language.append(legend);
     // The common selector registers supported languages before any game screen is created.
@@ -41,7 +41,7 @@ export function createSettings(host, { resetRecords = resetGalleryRecords, onRec
         }
     }
     const unsubscribe = onLanguageChange(sync); sync();
-    const controls = document.createElement('div'); controls.className = 'SettingsControls';
+    const controls = document.createElement('div');
     const alignment = document.createElement('fieldset'); alignment.className = 'SettingsChoices SettingsAlignment';
     const alignmentLegend = document.createElement('legend'); bindText(alignmentLegend, () => gameText('cardAlignment'));
     alignment.append(alignmentLegend);
@@ -111,14 +111,7 @@ export function createSettings(host, { resetRecords = resetGalleryRecords, onRec
     button.addEventListener('click', () => {
         if (closeModal) return;
         button.setAttribute('aria-expanded', 'true');
-        closeModal = openGameModal(dialog, {
-            initialFocus: choices.find(choice => choice.dataset.language === getActiveLanguage()),
-            returnFocus: button,
-            onEscape() {
-                if (confirming) { confirmReset(false); notify(''); }
-                else close();
-            },
-        });
+        closeModal = openGameModal(dialog);
     }, { signal });
     function attachTo(fixedLayer) {
         button.classList.toggle('state-in-area', Boolean(fixedLayer));

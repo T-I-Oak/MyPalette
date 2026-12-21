@@ -1,4 +1,4 @@
-export const RANKING_LIMIT = 10;
+const RANKING_LIMIT = 10;
 const REPRESENTATIVE_LIMIT = 3;
 const COMPLETED_STEP = 3;
 export const rankingMetrics = ['fame', 'day', 'shipped', 'maxCredit'];
@@ -7,7 +7,7 @@ export function emptyRecords() {
     return { unlocked: false, cards: {}, totalGames: 0, counts: {}, results: [] };
 }
 
-export function gamePeaks(result) {
+function gamePeaks(result) {
     const cards = {};
     for (const { card } of [...result.journal.requests, ...result.journal.progress]) {
         cards[card.id] = Math.max(cards[card.id] ?? 0, card.step);

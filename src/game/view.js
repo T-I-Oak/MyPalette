@@ -140,7 +140,7 @@ export function mountGame(root, settings, presentation, onFinished = null, { onE
     function cardArea(section, key) {
         const area = el('div', undefined, 'GameCardArea');
         area.dataset.pane = key;
-        const content = el('div', undefined, 'GameGrid GameCardAreaContent');
+        const content = el('div', undefined, 'GameCardAreaContent');
         if (key === 'hand') content.classList.add('GameHandCards');
         area.append(content);
         section.append(area);
