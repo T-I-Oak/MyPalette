@@ -1,4 +1,4 @@
-import { bindPainting, releasePaintings } from './paintingImages.js';
+import { releasePaintings } from './paintingImages.js';
 import { bindText, bindAttribute, bindLocalized } from '../ui/localization.js';
 
 import { cardName } from '../cardNames.js';
@@ -9,7 +9,7 @@ import { goalGroups } from '../goalGroups.js';
 import { cardMessages } from './cardMessages.js';
 import { paintingBlock } from './paintingBlock.js';
 import { paintingCertificate } from './paintingCertificate.js';
-import { artworkLayers, artworkMask } from './paintingArtwork.js';
+import { paintingArtworkElement } from './paintingArtworkElement.js';
 import './card.css';
 import { applyCardFacePose } from './cardFacePose.js';
 
@@ -18,13 +18,6 @@ const make = (tag, className, text) => {
     node.className = className;
     if (text !== undefined) node.textContent = text;
     return node;
-};
-const artwork = (id, step, alt) => {
-    const image = make('img', 'PaintingImage');
-    bindPainting(image, id, step);
-    image.alt = alt;
-    image.draggable = false;
-    return image;
 };
 
 function makeBack() {
@@ -86,13 +79,8 @@ export class Card extends MoveObject {
                 title.style.fontSize = (size * (available - 1) / required) + 'px';
             }
         }
-        const art = make('div', 'PaintingArtwork');
-        art.style.setProperty('--painting-mask', artworkMask.css);
-        for (const layer of artworkLayers(currentStep)) {
-            const image = artwork(this.id, layer.step, '');
-            bindAttribute(image, 'alt', () => layer.step === currentStep || currentStep === 0 ? name() : '');
-            image.classList.toggle('state-masked', layer.masked); art.append(image);
-        }
+        const art = paintingArtworkElement(this.id, currentStep,
+            layerStep => currentStep === 0 || layerStep === currentStep ? name() : '');
 
         const tabs = make('div', 'PaintingTabs');
         tabs.setAttribute('role', 'tablist');
