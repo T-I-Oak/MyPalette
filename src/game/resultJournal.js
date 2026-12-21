@@ -1,5 +1,5 @@
 import { createElement } from '../ui/dom.js';
-import { bindPainting, releasePaintings } from './paintingImages.js';
+import { releasePaintings } from './paintingImages.js';
 import { bindText, bindAttribute } from '../ui/localization.js';
 import { gameText } from './gameMessages.js';
 import { cardName } from '../cardNames.js';
@@ -9,7 +9,7 @@ import { createScrollBar } from '../ui/scrollBar.js';
 import { showCardDetail } from './cardDetail.js';
 import { Card } from './Card.js';
 import { releasePaintingIcons } from '../cardIcons.js';
-import { artworkLayers, artworkMask } from './paintingArtwork.js';
+import { paintingArtworkElement } from './paintingArtworkElement.js';
 import { createResultShare } from './resultShare.js';
 
 export function createResultJournal(root, result, onExit) {
@@ -43,14 +43,7 @@ export function createResultJournal(root, result, onExit) {
                 thumbnail = createElement('button', 'JournalThumbnail'); thumbnail.type = 'button'; thumbnail.tabIndex = -1;
                 thumbnail.dataset.selectedStep = event.card.step;
                 bindAttribute(thumbnail, 'aria-label', () => cardName(event.card.id));
-                const artwork = createElement('div', 'PaintingArtwork');
-                artwork.style.setProperty('--painting-mask', artworkMask.css);
-                for (const layer of artworkLayers(event.card.step)) {
-                    const image = createElement('img', 'PaintingImage'); image.alt = ''; image.draggable = false;
-                    bindPainting(image, event.card.id, layer.step);
-                    image.classList.toggle('state-masked', layer.masked); artwork.append(image);
-                }
-                thumbnail.append(artwork);
+                thumbnail.append(paintingArtworkElement(event.card.id, event.card.step));
                 thumbnail.addEventListener('click', () => inspect(event.card, thumbnail));
             } else {
                 thumbnail = createElement('img', 'JournalEventIcon'); thumbnail.alt = ''; thumbnail.draggable = false;
