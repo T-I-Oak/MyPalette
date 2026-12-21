@@ -125,11 +125,8 @@ function icon(value, description, render, edit, plan, withTooltip = true, shared
     };
     if (!withTooltip) return node;
     node.addEventListener('mouseenter', show);
-    if (plan) node.addEventListener('click', show);
-    else node.addEventListener('focus', show);
-    node.addEventListener('mouseleave', () => { if (document.activeElement !== node) hide(); });
-    node.addEventListener('blur', hide);
-    node.addEventListener('keydown', event => { if (event.key === 'Escape') hide(); });
+    node.addEventListener('click', show);
+    node.addEventListener('mouseleave', hide);
     return node;
 }
 window.addEventListener('scroll', () => { if (tooltip) tooltip.hidden = true; iconPopovers.clearHover(); }, true);

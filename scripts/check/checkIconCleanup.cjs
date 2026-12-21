@@ -85,6 +85,6 @@ const base = process.argv[2] || 'http://127.0.0.1:3000/MyPalette/';
         }
         assert.ok(endings > 0, 'must cover game over with the panel closed');
         assert.deepEqual(errors, []);
-        console.log(JSON.stringify({ regression: 'GC-R01', counts, endings, stale: 0, redisplay: 'passed' }));
+        console.log(JSON.stringify({ check: 'icon cleanup', counts, endings, stale: 0, redisplay: 'passed' }));
     } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });
