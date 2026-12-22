@@ -260,7 +260,7 @@ test('日末の演出完了を待って確定結果を引き渡し、盤面はdi
     x.game.state.credit = 0; x.animate(true);
     await x.root.querySelector('[data-game-end-day]').click();
     assert.equal(x.game.state.phase, 'play');
-    await x.root.querySelector('.RerollConfirmationActions').children[1].click();
+    await x.root.querySelector('.GameConfirmationActions').children[1].click();
     const animation = x.animations[0]; assert.equal(finished, 0);
     while (x.game.state.dayEndRequest) {
         const request = x.game.state.dayEndRequest;
@@ -282,16 +282,16 @@ test('仕事終了確認の戻る・Escapeは状態と選択を維持し、破�
     const before = JSON.stringify(s);
     const end = x.root.querySelector('[data-game-end-day]');
     await end.click(); await end.click();
-    assert.equal(x.root.querySelectorAll('.RerollOverlay').length, 1);
+    assert.equal(x.root.querySelectorAll('.GameConfirmationOverlay').length, 1);
     assert.equal(x.retained.inert, true);
     await document.emit('keydown', { key: 'Escape' });
-    assert.ok(x.root.querySelector('.RerollOverlay'));
-    await x.root.querySelector('.RerollConfirmationActions').children[0].click();
+    assert.ok(x.root.querySelector('.GameConfirmationOverlay'));
+    await x.root.querySelector('.GameConfirmationActions').children[0].click();
     assert.equal(JSON.stringify(s), before);
     assert.deepEqual(x.handlers.toggleDie(die.id), []);
     assert.equal(x.retained.inert, false);
     await end.click(); x.mounted.dispose();
-    assert.equal(x.root.querySelector('.RerollOverlay'), null);
+    assert.equal(x.root.querySelector('.GameConfirmationOverlay'), null);
     assert.equal(x.retained.inert, false);
 });
 

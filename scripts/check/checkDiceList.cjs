@@ -60,7 +60,7 @@ const base = process.argv[2] || 'http://127.0.0.1:3000/MyPalette/';
                 die.current = die.faces.findIndex(face=>face.material==='brush'); reviewRefresh();
             });
             await page.getByRole('button',{name:'すべてリロール（リロール権1個消費）',exact:true}).click();
-            await page.locator('.RerollOverlay').waitFor();
+            await page.locator('.GameConfirmationOverlay').waitFor();
             assert(await panel.evaluate(node => node.inert));
             await page.getByRole('button',{name:'戻る',exact:true}).click();
             assert.equal(await panel.evaluate(node => node.inert),false);

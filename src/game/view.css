@@ -1,3 +1,5 @@
+@import './confirmation.css';
+
 .GameSection { min-width: 0; min-height: 0; }
 .GameSection h3 { font-size: .9rem; margin: 4px 0 8px; }
 .GameCardSlot { min-width: 0; padding: 4px; }
@@ -21,8 +23,5 @@
 .GameCardDetail .GameCardActions { justify-content: center; flex-wrap: wrap; width: auto; margin-top: 10px; }
 .GameCardDetail .GameCardActions > :last-child { margin-left: 0; }
 
-.RerollOverlay { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; pointer-events: auto; }
-.RerollConfirmation { box-sizing: border-box; max-width: calc(100vw - 24px); padding: 20px; border-radius: 8px; background: var(--ui-choice-surface); color: var(--ui-text); text-align: center; }
-.RerollConfirmationActions { display: flex; justify-content: center; gap: 16px; }
 .GameMenu { padding: 20px; }
 .GameMenu .Button { margin: 8px 12px 8px 0; }

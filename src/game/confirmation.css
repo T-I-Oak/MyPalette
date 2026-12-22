@@ -1,0 +1,4 @@
+/* The overlay is above the board within the normal game layer. */
+.GameConfirmationOverlay { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; pointer-events: auto; }
+.GameConfirmation { box-sizing: border-box; max-width: calc(100vw - 24px); padding: 20px; border-radius: 8px; text-align: center; }
+.GameConfirmationActions { display: flex; justify-content: center; gap: 16px; }

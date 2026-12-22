@@ -1,10 +1,9 @@
 .texture-paper { background: var(--ui-surface); border-color: var(--ui-border); }
 .texture-danger { color: var(--ui-inverse-text); background: var(--ui-invalid-strong-border); border-color: var(--ui-invalid-strong-border); }
 @media (hover: hover) { .texture-danger:hover:not(:disabled) { background: var(--ui-invalid-border); border-color: var(--ui-invalid-border); } }
-.texture-records { color: var(--ui-text); background: var(--ui-cork-surface) var(--cork-board-image) center / cover; border: 6px solid var(--ui-cork-frame); border-top-color: var(--ui-cork-frame-light); border-left-color: var(--ui-cork-frame-light); }
-.texture-records .RecordsTitle { text-shadow: 0 1px var(--ui-surface); }
-.texture-records .RecordsRow + .RecordsRow { border-top: 1px solid var(--ui-control-border); }
-.GalleryStatistics.texture-paper { color: var(--ui-text); background: var(--ui-message-surface); border-color: var(--ui-control-border); }
+.texture-cork-board { color: var(--ui-text); background: var(--ui-cork-surface) url("/assets/backgrounds/cork-board-background.webp") center / cover; border-color: var(--ui-cork-frame-light) var(--ui-cork-frame) var(--ui-cork-frame) var(--ui-cork-frame-light); }
+.texture-cork-title { text-shadow: 0 1px var(--ui-surface); }
+.texture-paper-message { color: var(--ui-text); background: var(--ui-message-surface); border-color: var(--ui-control-border); }
 .texture-scrim { background: var(--ui-scrim); }
 .texture-scrim-light { background: var(--ui-scrim-light); }
 .texture-beveled-frame { --frame-surface: linear-gradient(150deg, var(--frame-inner), color-mix(in srgb, var(--frame-inner) 65%, var(--frame-outer)) 49%, var(--frame-inner) 84%); background: var(--frame-surface); }

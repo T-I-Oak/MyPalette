@@ -24,13 +24,13 @@ export function createConfirmationControl({ canExecute, reason, confirm, execute
 }
 
 export function showGameConfirmation(root, messageKey, acceptKey, answer) {
-    const overlay = document.createElement('div'); overlay.className = 'RerollOverlay texture-scrim-light';
+    const overlay = document.createElement('div'); overlay.className = 'GameConfirmationOverlay texture-scrim-light';
     const dialog = document.createElement('section');
-    dialog.className = 'RerollConfirmation texture-floating';
+    dialog.className = 'GameConfirmation texture-floating';
     dialog.setAttribute('role', 'dialog'); dialog.setAttribute('aria-modal', 'true');
     bindAttribute(dialog, 'aria-label', () => gameText(messageKey));
     const message = document.createElement('p'); bindText(message, () => gameText(messageKey));
-    const actions = document.createElement('div'); actions.className = 'RerollConfirmationActions';
+    const actions = document.createElement('div'); actions.className = 'GameConfirmationActions';
     const restoreBackground = makeInert(root.children);
     let closed = false;
     const close = () => {

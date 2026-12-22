@@ -83,8 +83,8 @@ const base = process.argv[2] || 'http://127.0.0.1:3000/MyPalette/';
             await page.locator('.DiceListClose').click();
             const rights = await page.locator('.PaletteRerolls').textContent();
             await page.getByRole('button', { name: '1個リロール（リロール権1個消費）', exact: true }).click();
-            if (await page.locator('.RerollConfirmation').count()) {
-                await page.locator('.RerollConfirmation').getByRole('button', { name: 'リロールする', exact: true }).click();
+            if (await page.locator('.GameConfirmation').count()) {
+                await page.locator('.GameConfirmation').getByRole('button', { name: 'リロールする', exact: true }).click();
             }
             await page.setViewportSize({ width: 844, height: 390 });
             await page.waitForFunction(() => !scaleGame.session.game.state.rollRequest && !scaleGame.session.game.task, null, { timeout: 90000 });

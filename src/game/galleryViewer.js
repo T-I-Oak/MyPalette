@@ -50,7 +50,7 @@ export function createGalleryViewer(screen, records, definitions) {
         const frameSurface = framedArtwork(id, step);
         frameSurface.querySelector('.PaintingArtwork').classList.add('GalleryZoomArtwork');
         const plaques = createElement('div', 'GalleryZoomPlaques');
-        const statistics = createElement('div', 'GalleryStatistics texture-paper');
+        const statistics = createElement('div', 'GalleryStatistics texture-paper-message');
         achievementRates(records, id).forEach(([numerator, denominator], index) => {
             const row = createElement('div', 'GalleryStatistic');
             const label = createElement('span', '');

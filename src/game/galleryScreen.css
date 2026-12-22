@@ -64,7 +64,7 @@
 .GalleryZoomFrame .GalleryZoomArtwork { width: 100%; aspect-ratio: 3 / 2; margin: 0; box-sizing: border-box; }
 .GalleryZoomPlaques { display: flex; align-items: stretch; justify-content: center; gap: 4cqw; width: 100%; }
 .GalleryZoomPlaques .PaintingCertificate { width: 40cqw; }
-.GalleryStatistics { box-sizing: border-box; width: 54cqw; border: .25cqw solid; border-radius: 1cqw; padding: 1cqw; display: flex; flex-direction: column; justify-content: space-around; }
+.GalleryStatistics { box-sizing: border-box; width: 54cqw; border-width: .25cqw; border-style: solid; border-radius: 1cqw; padding: 1cqw; display: flex; flex-direction: column; justify-content: space-around; }
 .GalleryStatistic { display: flex; justify-content: space-between; gap: 1cqw; font-size: 3.2cqw; white-space: nowrap; }
 .GalleryStatisticValue { font-variant-numeric: tabular-nums; }
 @media (max-height: 420px) {
