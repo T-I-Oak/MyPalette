@@ -54,7 +54,7 @@ node scripts/check/checkBrowserInteraction.cjs <開発URL>
 | 達成描画・絵画 | checkCanvasSupportMotion.cjs、checkCardSceneLimits.cjs、checkPaintingSizes.cjs、checkPaintingSizeReview.cjs、checkPaintingArtwork.cjs、checkPaintingCompletion.cjs、checkPaintingCache.cjs | [プレイ](../docs/spec/15.play_area.md)、[画像](../docs/spec/23.painting_images.md) |
 | 画像取得・先読み | checkPaintingImages.cjs、checkPaintingPreload.cjs | [画像](../docs/spec/23.painting_images.md#検証) |
 | 日誌・共有 | checkResultJournal.cjs、checkResultJournalReview.cjs、checkResultPreparation.cjs、checkJournalHistory.cjs、checkResultShare.cjs、checkResultShareViewport.cjs、checkResultShareBuild.cjs | [日誌](../docs/spec/22.result_journal.md#検証) |
-| 設定・記録 | checkSettingsI18n.cjs、checkRecordResetAlignment.cjs、checkFixedCardNames.cjs、checkPersonalRecords.cjs、checkRecordsSafeArea.cjs、checkGallery.cjs | [設定](../docs/spec/21.settings_i18n.md)、[ランキング](../docs/spec/25.personal_ranking.md)、[ギャラリー](../docs/spec/24.gallery.md) |
+| 設定・記録 | checkSettingsI18n.cjs、checkRecordResetAlignment.cjs、checkFixedCardNames.cjs、checkPersonalRecords.cjs、checkRecordsSafeArea.cjs、checkGallery.cjs、checkGalleryZoomSafeArea.cjs | [設定](../docs/spec/21.settings_i18n.md)、[ランキング](../docs/spec/25.personal_ranking.md)、[ギャラリー](../docs/spec/24.gallery.md) |
 | エディター・素材 | checkUseDiceEditor.cjs、checkIconCleanup.cjs | [編集](../docs/spec/08.card_editor.md)、[アイコン](../docs/spec/12.shared_icons.md) |
 
 `checkBoardMotionReview.cjs`と`checkStockReview.cjs`には生成したHTMLの完全URLを渡す。互換入口は下表のとおり実体の検証を実行するため、選定では実体のスクリプトを選ぶ。`checkGameConnection.cjs`はcheckPaletteArea.cjs・checkAutomaticRolls.cjs・checkDiceSelection.cjs・checkAchievementMaterials.cjs（互換入口。実体はcheckCardScene.cjs）・checkCardDiceSearch.cjs・checkIconCleanup.cjsを順次実行する集合入口。個別実行との重複を避ける。Review付き・日誌／共有の配置検証は次節の生成を先に行う。独自HTMLをブラウザー内に作る検証には本番モードを設定しない。
@@ -92,6 +92,7 @@ node scripts/check/checkBrowserInteraction.cjs <開発URL>
 | createDiceEffectSelectionReview.cjs | tmp_dice_effect_selection_review.html | 時点・効果・ケース→着手／達成→リストまたはパレットで選択→確定 |
 | createPaintingSizeReview.cjs | tmp_painting_size_review.html | 作品・遷移→描き換え。カードへ戻すで復帰 |
 | createStockReview.cjs | tmp_stock_review.html | ストック配置。取得進行はcheckStockAcquisitionを併用 |
+| createGalleryZoomSafeAreaReview.cjs | tmp_gallery_zoom_safe_area_review.html | checkGalleryZoomSafeArea成功後に生成。入口・完成／未完成・9サイズを選び、赤い外周除外領域と緑の有効領域境界を検証画像へ重ねて確認。境界表示は切替可。画像内の操作は不可 |
 | createUseDiceReview.cjs | tmp_use_dice_review.html | 使用済み化選択。正式接続はcheckUseDiceを併用 |
 
 ## ダイス結果Canvasの変更前後比較
