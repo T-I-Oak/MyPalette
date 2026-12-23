@@ -36,12 +36,12 @@ import {createLayoutScreen} from './src/ui/screenLayout/createLayoutScreen.js';i
  await page.mouse.click(target.x,target.y);
  const unchanged=(await state()).dice.filter(d=>d.id!==target.id).map(d=>[d.id,d.current]);
  await page.getByRole('button',{name:'1個リロール（リロール権1個消費）',exact:true}).click();
- if(await page.locator('.RerollConfirmation').count())await page.getByRole('button',{name:'リロールする',exact:true}).click();
+ if(await page.locator('.GameConfirmation').count())await page.getByRole('button',{name:'リロールする',exact:true}).click();
  assert.deepEqual(await page.evaluate(()=>window.rollStarts.at(-1).ids),[target.id]);assert.equal((await state()).rerolls,1);
  await page.waitForFunction(()=>!window.check.session.game.state.rollRequest,{},{timeout:60000});
  assert.deepEqual((await state()).dice.filter(d=>d.id!==target.id).map(d=>[d.id,d.current]),unchanged);
  await page.getByRole('button',{name:'すべてリロール（リロール権1個消費）',exact:true}).click();
- if(await page.locator('.RerollConfirmation').count())await page.getByRole('button',{name:'リロールする',exact:true}).click();
+ if(await page.locator('.GameConfirmation').count())await page.getByRole('button',{name:'リロールする',exact:true}).click();
  assert.equal((await state()).rerolls,0);assert.equal(await page.evaluate(()=>window.rollStarts.at(-1).ids.length),3);
  await page.waitForFunction(()=>!window.check.session.game.state.rollRequest,{},{timeout:60000});
  // Immediate reroll keeps target selection, but starts rolling automatically after confirmation.

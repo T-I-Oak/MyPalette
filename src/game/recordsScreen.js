@@ -18,9 +18,8 @@ export function recordDate(timestamp) {
 }
 
 export function createRecordsScreen(root, records, definitions, onExit) {
-    const screen = createElement('section', 'RecordsScreen texture-records');
-    screen.style.setProperty('--cork-board-image', `url("${import.meta.env.BASE_URL}assets/backgrounds/cork-board-background.webp")`);
-    screen.append(text('h1', 'RecordsTitle', 'records'));
+    const screen = createElement('section', 'RecordsScreen texture-cork-board');
+    screen.append(text('h1', 'RecordsTitle texture-cork-title', 'records'));
     const kinds = createElement('nav', 'RecordsKinds');
     const ranking = translatedButton('ranking', () => {}); ranking.classList.add('state-selected'); ranking.setAttribute('aria-pressed', 'true');
     const achievements = translatedButton('achievementsSoon', () => {}); achievements.disabled = true;
@@ -31,7 +30,7 @@ export function createRecordsScreen(root, records, definitions, onExit) {
     for (const key of ['rank', 'recordDate', ...rankingMetrics.map(metric => metrics[metric]), 'representativePaintings']) {
         headings.append(text('span', '', key));
     }
-    const scroller = createElement('div', 'RecordsViewport'), content = createElement('div', 'RecordsContent'); scroller.append(content);
+    const scroller = createElement('div', 'RecordsViewport'), content = createElement('div', 'RecordsContent texture-divided'); scroller.append(content);
     const bar = createScrollBar(scroller, content, { trackTexture: 'texture-recessed', thumbTexture: 'texture-painted' });
     list.append(headings, scroller, bar.element); screen.append(list);
     const footer = createElement('footer', 'RecordsFooter'); footer.append(translatedButton('galleryReturn', onExit)); screen.append(footer);

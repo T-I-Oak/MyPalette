@@ -110,7 +110,7 @@ for (const card of settings.cards) for (const step of card.steps) {
         await page.waitForFunction(()=>!document.querySelector('[data-game-end-day]').disabled);
         await checkGlow('consumption');
         await page.getByRole('button',{name:'すべてリロール（リロール権1個消費）',exact:true}).click();
-        if (await page.locator('.RerollConfirmation').count()) await page.getByRole('button',{name:'リロールする',exact:true}).click();
+        if (await page.locator('.GameConfirmation').count()) await page.getByRole('button',{name:'リロールする',exact:true}).click();
         await page.waitForFunction(()=>!window.handCheck.session.game.state.rollRequest,null,{timeout:60000});
         await checkGlow('reroll');
         await page.evaluate(() => {
