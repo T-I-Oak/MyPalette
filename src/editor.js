@@ -1,10 +1,11 @@
+import { applyFormTextures } from './devtools/formTextures.js';
 import { japaneseCardName } from './cardNames.js';
 import { COLORS, MATERIALS, EFFECTS, displayLabel } from './effectCatalog.js';
 import { draftIssues } from './cardData.js';
 import { saveSettings, saveSettingsFile } from './settingsStorage.js';
 import { cardEvaluation, serializeEvaluation } from './effectEvaluation.js';
 import { mountEvaluationEditor } from './evaluationEditor.js';
-import { goalIcons, effectIcons } from './cardIcons.js';
+import { goalIcons, effectIcons } from './devtools/cardIcons.js';
 import { createProbabilityDisplay } from './probabilityDisplay.js';
 import { removeGoal } from './goalEditing.js';
 import { sortDocumentGoals } from './goalOrdering.js';
@@ -18,11 +19,7 @@ function el(tag, text, className) {
 
     const tones = { Draft: 'draft', Step: 'section-rule', EditorNotice: 'notice', CardDifficulty: 'link', CardScore: 'link', Probability: 'link', OverviewCardLink: 'link', OverviewTable: 'striped', 'step-start': 'group-start' };
     for (const token of item.className.split(' ')) if (tones[token]) item.classList.add('texture-' + tones[token]);
-    item.classList.add('texture-focus');
-    if (['input', 'select'].includes(tag)) item.classList.add('texture-control');
-    if (tag === 'input') item.classList.add('texture-check');
-    if (tag === 'fieldset') item.classList.add('texture-group');
-    if (tag === 'button') item.classList.add('texture-toggle', 'texture-current');
+    applyFormTextures(item);
     if (tag === 'h3') item.classList.add('texture-section-heading');
     if (['th', 'td'].includes(tag)) item.classList.add('texture-cell');
     if (tag === 'th') item.classList.add('texture-heading');

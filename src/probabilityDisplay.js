@@ -66,7 +66,7 @@ export function createProbabilityDisplay() {
         group.title = '各出目は18通りが等確率。1個／全個のリロール1回を最適選択。設定は保存しません。';
         for (const grade of ['A', 'B', 'C']) {
             const label = document.createElement('label'); label.textContent = `${grade}=`;
-            const input = Object.assign(document.createElement('input'), { className: 'texture-control texture-focus' }); input.type = 'number'; input.min = '1'; input.max = String(MAX_PROBABILITY_DICE); input.step = '1'; input.value = dice[grade];
+            const input = Object.assign(document.createElement('input'), { className: 'texture-outlined texture-focus' }); input.type = 'number'; input.min = '1'; input.max = String(MAX_PROBABILITY_DICE); input.step = '1'; input.value = dice[grade];
             input.setAttribute('aria-label', `グレード${grade}の通常ダイス数`);
             input.addEventListener('input', () => {
                 dice[grade] = input.valueAsNumber;
