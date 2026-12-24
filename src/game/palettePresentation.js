@@ -21,11 +21,11 @@ export function createPalettePresentation(area, host, relayout, resultGraphics) 
     controls.addEventListener('pointerdown', event => event.preventDefault(), { passive: false });
     area.fixedLayer.append(controls);
     const rerolls = document.createElement('div');
-    rerolls.className = 'PaletteRerolls texture-text-outline'; rerolls.setAttribute('role', 'img'); rerolls.hidden = true;
+    rerolls.className = 'PaletteRerolls texture-text-outline texture-text'; rerolls.setAttribute('role', 'img'); rerolls.hidden = true;
     const ticket = rerollTicketCanvas(); ticket.setAttribute('aria-hidden', 'true');
     const quantity = document.createElement('span');
     rerolls.append(ticket, quantity); controls.append(rerolls);
-    const searchNotice = document.createElement('output'); searchNotice.className = 'PaletteSearchNotice Surface texture-floating';
+    const searchNotice = document.createElement('output'); searchNotice.className = 'PaletteSearchNotice Surface texture-floating texture-bordered';
     searchNotice.hidden = true; area.fixedLayer.append(searchNotice);
     const name = area.fixedLayer.querySelector('.LayoutAreaName');
     name.hidden = true;
@@ -41,7 +41,7 @@ export function createPalettePresentation(area, host, relayout, resultGraphics) 
         bindAttribute(openList, 'aria-label', () => gameText(openList.getAttribute('aria-expanded') === 'true' ? 'closeDiceList' : 'openDiceList'));
     });
     const openList = document.createElement('button'); openList.type = 'button'; openList.tabIndex = -1;
-    openList.className = 'Button DiceListOpen texture-raised'; bindAttribute(openList, 'aria-label', () => gameText(openList.getAttribute('aria-expanded') === 'true' ? 'closeDiceList' : 'openDiceList'));
+    openList.className = 'Button DiceListOpen texture-raised texture-bordered'; bindAttribute(openList, 'aria-label', () => gameText(openList.getAttribute('aria-expanded') === 'true' ? 'closeDiceList' : 'openDiceList'));
     openList.setAttribute('aria-expanded','false');
     openList.setAttribute('aria-pressed','false');
     openList.append(controlIconElement('list'));
@@ -55,18 +55,18 @@ export function createPalettePresentation(area, host, relayout, resultGraphics) 
     let rollScheduled = false;
     const held = new Set();
     const creditMaterials = new Set();
-    const notice = document.createElement('div'); notice.className = 'PaletteNotice Surface texture-floating';
+    const notice = document.createElement('div'); notice.className = 'PaletteNotice Surface texture-floating texture-bordered texture-text';
     const noticeText = document.createElement('div');
     noticeText.setAttribute('role', 'status');
     notice.append(noticeText);
     const retry = document.createElement('button'); retry.tabIndex = -1; retry.type = 'button';
-    retry.className = 'Button texture-raised'; bindText(retry, () => gameText('reload'));
+    retry.className = 'Button texture-raised texture-bordered'; bindText(retry, () => gameText('reload'));
     retry.addEventListener('click', initialize);
     function updateActions() {
         controls.replaceChildren(rerolls);
         if (!request && actions.diceEffectSelection) {
             const button = document.createElement('button'); button.type = 'button'; button.tabIndex = -1;
-            button.className = 'Button PaletteEffectConfirm texture-raised state-attention';
+            button.className = 'Button PaletteEffectConfirm texture-raised state-attention texture-bordered';
             const selection = actions.diceEffectSelection;
             const count = () => selection.effectType === 'reroll' ? gameText('atLeastOne') : selection.min === 1 ? gameText('oneDie') : gameText('diceCount', { count: selection.min });
             if (selection.effectType === 'reroll' || selection.effectType === 'useDie') {
@@ -93,8 +93,8 @@ export function createPalettePresentation(area, host, relayout, resultGraphics) 
                 ['rerollOne', actions.canChangeOne(), actions.changeOne],
             ]) {
                 const button = document.createElement('button'); button.type = 'button'; button.tabIndex = -1;
-                button.className = 'Button texture-raised';
-                const cost = document.createElement('span'); cost.className = 'RerollCost'; cost.setAttribute('aria-hidden', 'true');
+                button.className = 'Button texture-raised texture-bordered';
+                const cost = document.createElement('span'); cost.className = 'RerollCost texture-struck'; cost.setAttribute('aria-hidden', 'true');
                 const label = document.createElement('span'); bindText(label, () => gameText(text));
                 cost.append(rerollTicketCanvas()); button.append(cost, label);
                 bindAttribute(button, 'aria-label', () => gameText('rerollCost', { label: gameText(text) }));

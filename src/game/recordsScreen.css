@@ -1,15 +1,14 @@
-.RecordsScreen { position: absolute; inset: 0; box-sizing: border-box; border-width: 6px; border-style: solid; padding: max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); display: grid; grid-template-rows: auto auto auto minmax(0, auto) auto; align-content: start; gap: 10px; }
+.RecordsScreen { position: absolute; inset: 0; box-sizing: border-box; padding: max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); display: grid; grid-template-rows: auto auto auto minmax(0, auto) auto; align-content: start; gap: 10px; }
 .RecordsScreen > :not(.GalleryZoom):not(.GameCardDetail) { box-sizing: border-box; width: 100%; max-width: 960px; justify-self: center; }
 .RecordsTitle { margin: 0; text-align: center; font-size: 24px; }
 .RecordsKinds, .RecordsMetrics { display: flex; justify-content: center; gap: 8px; }
 .RecordsKinds .Button, .RecordsMetrics .Button { font-size: 16px; }
 .RecordsMetrics .Button { min-width: 0; }
-.RecordsList { position: relative; min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); border: 1px solid; border-radius: 4px; }
+.RecordsList { position: relative; min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); border-radius: 4px; }
 .RecordsViewport { min-height: 0; margin-right: 22px; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; touch-action: pan-y; }
 .RecordsViewport::-webkit-scrollbar { display: none; }
 .RecordsList > .ScrollBar { position: absolute; right: 3px; top: 35px; bottom: 4px; width: 16px; }
 .RecordsRow { display: grid; grid-template-columns: 34px minmax(132px, 1.5fr) repeat(4, minmax(72px, 1fr)) minmax(170px, 2fr); align-items: center; gap: 8px; padding: 10px; min-height: 56px; box-sizing: border-box; }
-.RecordsRow + .RecordsRow { border-top-width: 1px; border-top-style: solid; }
 .RecordsHeadings { min-height: 32px; padding-block: 5px; padding-right: 32px; font-size: 12px; border-radius: 3px 3px 0 0; }
 .RecordsHeadings > *, .RecordsRow > * { text-align: center; }
 .RecordDate { font-size: 13px; font-variant-numeric: tabular-nums; }

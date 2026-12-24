@@ -51,7 +51,7 @@ test('Step 0〜3の画像順、マスク、ドラッグ抑止、空の代替テ�
     layersByStep.forEach((layers, step) => {
         const element = artwork('A01', step);
         assert.equal(element.tagName, 'div');
-        assert.equal(element.className, 'PaintingArtwork');
+        assert.equal(element.className, 'PaintingArtwork texture-paper texture-outlined');
         assert.equal(element.style.getPropertyValue('--painting-mask'), 'linear-gradient(135deg, transparent 21%, #000 80%)');
         assert.deepEqual(element.children.map(image => [
             image.tagName, image.className, image.src, image.classList.contains('state-masked'), image.draggable, image.alt,

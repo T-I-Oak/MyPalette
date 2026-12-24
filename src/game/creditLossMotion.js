@@ -11,7 +11,7 @@ function center(rect) {
 
 async function scatter(surface, id, readTarget, signal) {
     const burst = document.createElement('div');
-    burst.className = 'CreditFragments';
+    burst.className = 'CreditFragments texture-fragments';
     const pieces = Array.from({ length: fragmentCount }, () => document.createElement('span'));
     burst.append(...pieces);
     const object = new MoveObject(`credit-fragments:${id}`, burst);

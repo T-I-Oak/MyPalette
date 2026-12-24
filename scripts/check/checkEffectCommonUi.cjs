@@ -15,9 +15,9 @@ const base = process.argv[2] || 'http://127.0.0.1:3003/MyPalette/';
         await page.route(base, route => route.fulfill({ contentType: 'text/html', body: `
             <meta charset="utf-8"><body class="theme-atelier"><button id="notice">通知</button><div id="card"></div>
             <script type="module">
-            import './src/ui/theme.css'; import './src/ui/textures.css';
             import {Card} from './src/game/Card.js';
             import {createEffectNotices} from './src/game/effectNotices.js';
+            import './src/ui/theme.css'; import './src/ui/layout.css'; import './src/ui/textures.css';
             const card = new Card('A01');
             card.setFace({name:'確認',steps:Array.from({length:3},()=>({goals:[],playEffects:[{type:'changeSpecialFace',face:'fame1'}],achievementEffects:[]}))},0,0,()=>{});
             document.querySelector('#card').append(card.element);
@@ -39,6 +39,10 @@ const base = process.argv[2] || 'http://127.0.0.1:3003/MyPalette/';
         await assertNoKeyboardToggle(anchor, false);
         await anchor.hover();
         await page.locator('.EffectDetails').waitFor();
+        assert.deepEqual(await page.locator('.EffectDetails').evaluate(node => {
+            const css = getComputedStyle(node);
+            return [css.borderTopWidth, css.borderTopColor, css.color, css.backgroundColor];
+        }), ['1px', 'rgb(212, 201, 181)', 'rgb(48, 44, 40)', 'rgb(255, 253, 247)']);
         await page.mouse.move(1100, 850);
         await page.locator('.EffectDetails').first().waitFor({ state: 'detached' });
         await holdIcon(page, anchor, false, async () => {
@@ -55,6 +59,7 @@ const base = process.argv[2] || 'http://127.0.0.1:3003/MyPalette/';
             await page.locator('#notice').click();
             const notice = page.locator('.EffectNotice');
             await notice.waitFor();
+            assert.equal(await notice.evaluate(node => getComputedStyle(node).borderTopColor), 'rgb(212, 201, 181)');
             assert.equal(await page.locator('.EffectNoticeTitle').count(), 0);
             await notice.evaluate(node => Promise.all(node.parentElement.getAnimations().map(animation => animation.finished)));
             const size = await notice.evaluate(node => {

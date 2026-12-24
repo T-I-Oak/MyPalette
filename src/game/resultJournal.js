@@ -13,13 +13,13 @@ import { paintingArtworkElement } from './paintingArtworkElement.js';
 import { createResultShare } from './resultShare.js';
 
 export function createResultJournal(root, result, onExit) {
-    const panel = createElement('section', 'ResultJournal');
+    const panel = createElement('section', 'ResultJournal texture-text');
     panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-modal', 'true');
     bindAttribute(panel, 'aria-label', () => gameText('journal'));
-    const body = createElement('div', 'JournalBody'), viewport = createElement('div', 'JournalViewport texture-journal-page');
+    const body = createElement('div', 'JournalBody'), viewport = createElement('div', 'JournalViewport texture-journal-page texture-bound-paper JournalPage');
     const content = createElement('div', 'JournalContent'); viewport.append(content); body.append(viewport);
     const cover = createResultCover(result); content.append(cover.element);
-    const recap = createElement('div', 'JournalRecap'); content.append(recap);
+    const recap = createElement('div', 'JournalRecap texture-strong-rule'); content.append(recap);
     const representatives = new Set(result.representativePaintings.map(card => card.id));
     let inspection;
     function inspect(card, source) {
@@ -34,7 +34,7 @@ export function createResultJournal(root, result, onExit) {
         });
     }
     for (const day of journalDays(result.journal, result.day)) {
-        const section = createElement('section', 'JournalDay'), heading = createElement('h2', '');
+        const section = createElement('section', 'JournalDay texture-heading-rule'), heading = createElement('h2', '');
         bindText(heading, () => gameText('journalDay', { day: day.day })); section.append(heading);
         for (const event of day.events) {
             const row = createElement('div', 'JournalEvent'), label = createElement('p', '');
@@ -53,7 +53,7 @@ export function createResultJournal(root, result, onExit) {
             bindText(text, () => gameText(journalEventKey(event), { name: event.card ? cardName(event.card.id) : '', count: event.value }));
             label.append(text);
             if (event.card && representatives.has(event.card.id)) {
-                const badge = createElement('span', 'JournalRepresentative texture-journal-representative');
+                const badge = createElement('span', 'JournalRepresentative texture-journal-representative texture-bordered');
                 bindText(badge, () => gameText('representativePaintings'));
                 label.append(badge);
             }
@@ -72,7 +72,7 @@ export function createResultJournal(root, result, onExit) {
     up.addEventListener('click', () => { viewport.scrollTop -= viewport.clientHeight * .8; });
     down.addEventListener('click', () => { viewport.scrollTop += viewport.clientHeight * .8; });
     controls.append(up, bar.element, down); body.append(controls);
-    const footer = createElement('div', 'JournalActions'), share = createElement('button', 'Button texture-raised'), exit = createElement('button', 'Button texture-raised');
+    const footer = createElement('div', 'JournalActions'), share = createElement('button', 'Button texture-raised texture-bordered'), exit = createElement('button', 'Button texture-raised texture-bordered');
     share.type = exit.type = 'button'; share.tabIndex = exit.tabIndex = -1; share.disabled = true;
     bindText(share, () => gameText('journalShare')); bindText(exit, () => gameText('journalExit'));
     exit.addEventListener('click', onExit); footer.append(share, exit); panel.append(body, footer);

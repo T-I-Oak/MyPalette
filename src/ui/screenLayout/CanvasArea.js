@@ -17,7 +17,7 @@ export class CanvasArea extends MoveArea {
         this.fixedLayer = fixedLayer;
         if (fixedLayer) {
             const label = fixedLayer.ownerDocument.createElement('div');
-            label.className = 'LayoutAreaName texture-text-outline';
+            label.className = 'LayoutAreaName texture-text-outline texture-text';
             label.textContent = this.name;
             fixedLayer.append(label);
         }

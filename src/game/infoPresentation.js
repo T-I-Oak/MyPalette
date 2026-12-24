@@ -147,7 +147,7 @@ function createCreditRow(reducedMotion) {
             const danger = risk > 0 && risk === count;
             for (const [index, image] of icons.entries()) {
                 image.classList.toggle('InfoCreditAtRisk', compact ? danger : index >= count - risk);
-                image.classList.toggle('InfoCreditDanger', danger);
+                image.classList.toggle('texture-danger-outline', danger);
             }
             bindAttribute(node, 'aria-description', () => risk ? danger ? gameText('creditZero') : gameText('creditRisk', { count: risk }) : '');
         },
@@ -161,7 +161,7 @@ export function createInfoPresentation(area, host, screen) {
     logo.width = logoSize.width;
     logo.height = logoSize.height;
     logo.draggable = false;
-    const day = element('div', 'InfoDay texture-journal-page');
+    const day = element('div', 'InfoDay texture-journal-page JournalPage');
     day.style.width = `${infoDayWidth}px`;
     const dayLabel = element('div', 'InfoRow');
     const fameRow = row('');

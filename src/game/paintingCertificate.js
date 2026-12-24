@@ -7,10 +7,10 @@ export function paintingCertificate(id) {
         if (text !== undefined) node.textContent = text;
         return node;
     };
-    const certificate = make('div', 'PaintingCertificate');
-    const signature = make('span', 'PaintingAtelierSignature');
+    const certificate = make('div', 'PaintingCertificate texture-paper-message texture-bordered');
+    const signature = make('span', 'PaintingAtelierSignature texture-fine-rule');
     signature.append(make('span', 'PaintingAtelierLabel', 'Atelier'), ' My Palette');
-    certificate.append(make('span', 'PaintingCertificateNumber', id),
+    certificate.append(make('span', 'PaintingCertificateNumber texture-subdued', id),
         bindText(make('strong', 'PaintingCertificateTitle'), () => cardName(id)), signature);
     return certificate;
 }

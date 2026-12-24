@@ -10,7 +10,7 @@ export function createHandPresentation(area, host, scene) {
     const controls = document.createElement('div');
     controls.className = 'HandFixedActions';
     area.canvas.closest('.LayoutContent').append(controls);
-    const selectionNotice = document.createElement('div'); selectionNotice.className = 'HandSelectionNotice Surface texture-paper';
+    const selectionNotice = document.createElement('div'); selectionNotice.className = 'HandSelectionNotice Surface texture-paper texture-bordered';
     selectionNotice.setAttribute('role', 'status'); selectionNotice.hidden = true;
     area.canvas.closest('.LayoutContent').append(selectionNotice);
     let cards = [];

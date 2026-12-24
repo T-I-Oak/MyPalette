@@ -41,7 +41,7 @@ export function showGameConfirmation(root, messageKey, acceptKey, answer) {
     };
     for (const [label, accepted] of [['back', false], [acceptKey, true]]) {
         const button = document.createElement('button'); button.type = 'button'; button.tabIndex = -1;
-        button.className = 'Button texture-raised'; bindText(button, () => gameText(label));
+        button.className = 'Button texture-raised texture-bordered'; bindText(button, () => gameText(label));
         button.addEventListener('click', () => { if (!closed) { close(); answer(accepted); } });
         actions.append(button);
     }

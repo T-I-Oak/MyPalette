@@ -3,7 +3,7 @@ import { bindText } from '../ui/localization.js';
 import { gameText } from './gameMessages.js';
 
 export function translatedButton(key, action) {
-    const button = createElement('button', 'Button texture-raised');
+    const button = createElement('button', 'Button texture-raised texture-bordered');
     button.type = 'button';
     button.tabIndex = -1;
     bindText(button, () => gameText(key));

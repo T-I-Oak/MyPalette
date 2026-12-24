@@ -21,14 +21,14 @@ const make = (tag, className, text) => {
 };
 
 function makeBack() {
-    const back = make('div', 'PaintingBack');
+    const back = make('div', 'PaintingBack texture-foil');
     back.inert = true;
     back.innerHTML = '<svg viewBox="0 0 160 210" aria-hidden="true" fill="none" stroke="currentColor"><path d="M80 10 146 105 80 200 14 105Z M80 19 139 105 80 191 21 105Z"/><circle cx="80" cy="105" r="40"/><path stroke-width="2" d="M54 103c3-15 18-24 34-22 14 2 23 13 20 22-2 7-9 9-16 7-5-1-8 2-7 6 2 9-7 13-16 10-12-4-17-12-15-23Z"/><circle cx="93" cy="99" r="4"/><path d="M63 105h.1m4-10h.1m10-5h.1m10 1h.1" stroke-width="4" stroke-linecap="round"/></svg>';
     return back;
 }
 
 export class Card extends MoveObject {
-    constructor(id, element = make('article', 'PaintingCard')) {
+    constructor(id, element = make('article', 'PaintingCard texture-graded')) {
         super(id, element);
     }
 
@@ -58,10 +58,10 @@ export class Card extends MoveObject {
         root.dataset.cardId = this.id;
         root.dataset.grade = this.id[0];
         const faces = make('div', 'PaintingFaces');
-        const front = make('div', 'PaintingFront');
+        const front = make('div', 'PaintingFront texture-laminated');
         const back = makeBack();
 
-        const sheet = make('div', 'PaintingSheet');
+        const sheet = make('div', 'PaintingSheet texture-paper-message texture-bordered');
         const header = make('div', 'PaintingName');
         const title = make('strong', 'PaintingTitle');
         const name = () => cardName(this.id);
@@ -70,7 +70,7 @@ export class Card extends MoveObject {
             title.style.removeProperty('font-size');
             queueMicrotask(fitTitle);
         });
-        header.append(make('span', 'PaintingGrade', this.id[0]), title);
+        header.append(make('span', 'PaintingGrade texture-rimmed', this.id[0]), title);
         function fitTitle() {
             const available = title.clientWidth;
             const required = title.scrollWidth;
@@ -85,14 +85,14 @@ export class Card extends MoveObject {
         const tabs = make('div', 'PaintingTabs');
         tabs.setAttribute('role', 'tablist');
         bindAttribute(tabs, 'aria-label', () => cardMessages().steps);
-        const panel = make('div', 'PaintingPanel');
+        const panel = make('div', 'PaintingPanel texture-tab-panel');
         this.iconPanel = panel;
         panel.setAttribute('role', 'tabpanel');
         const labels = definition.steps.map((_, index) => 'Step ' + index);
         if (currentStep === 3) labels.push('Done');
         tabs.classList.toggle('state-has-completion', currentStep === 3);
         const buttons = labels.map((label, index) => {
-            const tab = make('button', 'PaintingTab', label);
+            const tab = make('button', 'PaintingTab texture-tabbed', label);
             tab.type = 'button';
             tab.setAttribute('role', 'tab');
             if (index === currentStep) tab.setAttribute('aria-current', 'step');
@@ -126,7 +126,7 @@ export class Card extends MoveObject {
             }
             const step = definition.steps[index];
             const empty = () => {
-                const node = make('span', 'PaintingEmpty', '—');
+                const node = make('span', 'PaintingEmpty texture-subdued', '—');
                 bindAttribute(node, 'aria-label', () => cardMessages().none);
                 return node;
             };
@@ -136,7 +136,7 @@ export class Card extends MoveObject {
             goals.style.setProperty('--goal-rows', groups.length || 1);
             groups.forEach((group, groupIndex) => {
                 if (groupIndex) {
-                    const separator = make('div', 'PaintingOr', 'or');
+                    const separator = make('div', 'PaintingOr texture-alternative-rule', 'or');
                     bindAttribute(separator, 'aria-label', () => cardMessages().or);
                     goals.append(separator);
                 }

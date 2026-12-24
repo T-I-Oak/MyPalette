@@ -27,7 +27,7 @@ export function createCardActions(provide) {
 export function cardActionButton(action) {
     const button = document.createElement('button');
     button.type = 'button'; button.tabIndex = -1;
-    button.className = 'Button texture-raised'; button.dataset.gameAction = '';
+    button.className = 'Button texture-raised texture-bordered'; button.dataset.gameAction = '';
     button.updateCardAction = next => {
         action = next;
         bindText(button, () => action.readLabel?.() ?? action.label);

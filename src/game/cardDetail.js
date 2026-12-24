@@ -39,7 +39,7 @@ export function showCardDetail({ root, label, createDetail, source, actions, onC
             actionSlot.append(button);
         }
         const button = document.createElement('button'); button.type = 'button'; button.tabIndex = -1;
-        button.className = 'Button texture-raised'; bindText(button, () => gameText('close'));
+        button.className = 'Button texture-raised texture-bordered'; bindText(button, () => gameText('close'));
         button.addEventListener('click', close); actionSlot.append(button);
     }
     overlay.addEventListener('pointerdown', event => event.preventDefault(), { signal });

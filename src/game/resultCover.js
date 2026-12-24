@@ -8,7 +8,7 @@ import { createPaintingLayout } from './resultLayout.js';
 export function createResultCover(result, initialLayout) {
     const element = document.createElement('section'); element.className = 'JournalCover';
     const title = document.createElement('h1'); title.className = 'JournalCoverTitle';
-    const titleText = document.createElement('span'); titleText.className = 'JournalCoverTitleText';
+    const titleText = document.createElement('span'); titleText.className = 'JournalCoverTitleText texture-pencil-heading';
     bindText(titleText, () => gameText('journalCoverTitle')); title.append(titleText);
     const stats = document.createElement('div'); stats.className = 'JournalStats';
     for (const [key, value] of [['journalDays', 'journalDayCount'], ['journalFame', null], ['journalShipped', 'journalPaintingCount']]) {
@@ -35,7 +35,7 @@ export function createResultCover(result, initialLayout) {
     if (result.shipped.length) {
         const gallery = document.createElement('div'); gallery.className = 'JournalPaintings'; body.append(gallery);
         const items = result.shipped.map(card => {
-            const image = document.createElement('img'); image.className = 'JournalPainting';
+            const image = document.createElement('img'); image.className = 'JournalPainting texture-paper-shadow';
             bindPainting(image, card.id, 3);
             bindAttribute(image, 'alt', () => cardName(card.id)); image.draggable = false;
             gallery.append(image); return image;

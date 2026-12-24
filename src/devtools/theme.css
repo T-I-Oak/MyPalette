@@ -1,4 +1,5 @@
 .theme-atelier {
+    --ui-focus: #266b78;
     --ui-control-hover: #e9e0ce;
     --ui-draft-text: #755013;
     --ui-table-heading: #e4ddcd;

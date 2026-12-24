@@ -6,7 +6,7 @@ const shapes = {
 };
 
 export function paintingBlockIcon(kind, description) {
-    const label = document.createElement('span'); label.className = 'PaintingBlockLabel';
+    const label = document.createElement('span'); label.className = 'PaintingBlockLabel texture-coded-label';
     label.innerHTML = `<svg viewBox="0 0 24 24" role="img" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${shapes[kind]}</svg>`;
     label.firstElementChild.setAttribute('aria-label', description);
     return label;

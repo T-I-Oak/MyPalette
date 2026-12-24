@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { preventBrowserZoom, preventBrowserContextMenu } from '../../../src/ui/browserInteraction.js';
+import { preventBrowserZoom, preventBrowserContextMenu, preventGameControlFocus } from '../../../src/ui/browserInteraction.js';
 
 test('game context menus and native drags are canceled except text operations; disposal restores defaults', () => {
     const surface = new EventTarget();
@@ -71,4 +71,27 @@ test('disposal and re-registration do not leave zoom handlers behind', () => {
     assert.equal(dispatch(surface, 'touchstart', 2), true);
     disposeAgain();
     assert.equal(dispatch(surface, 'gesturechange'), false);
+});
+
+test('game controls reject focus while editable input and click actions remain available', () => {
+    const surface = new EventTarget();
+    const dispose = preventGameControlFocus(surface);
+    let blurred = 0;
+    const button = { blur: () => blurred++ };
+    const target = { closest: selector => selector.startsWith('input') ? null : button };
+    const send = (type, element = target) => {
+        const event = new Event(type, { cancelable: true });
+        Object.defineProperty(event, 'target', { value: element });
+        surface.dispatchEvent(event);
+        return event.defaultPrevented;
+    };
+    assert.equal(send('mousedown'), true);
+    send('focusin'); assert.equal(blurred, 1);
+    for (const type of ['click', 'pointerdown', 'touchstart', 'touchmove', 'keydown', 'compositionstart']) assert.equal(send(type), false);
+    const input = { closest: () => ({}) };
+    assert.equal(send('mousedown', input), false);
+    send('focusin', input); assert.equal(blurred, 1);
+    dispose();
+    assert.equal(send('mousedown'), false);
+    send('focusin'); assert.equal(blurred, 1);
 });
