@@ -1,13 +1,13 @@
 # CSS責務分離の実装報告
 
-> 最新は0.95.2。フォーカス禁止の是正は末尾参照。以前の強制フォーカス比較は正常動作の網羅性の根拠から撤回。
+> 最新状態：CSS095-01、0.95.3の作業全体はオーナーが受け入れ済み。レビュー移行の引継ぎ草案も承認済み。以下の過去の判断待ち記録は各時点の経緯であり、現在の状態ではない。強制フォーカス比較は撤回済み。
 
 ## 対象と結果
 
 - ブランチ: `refactor/v0.95-css-responsibilities`
-- 確認バージョン: `0.95.2`。初回0.95.0、網羅性フィードバック対応0.95.1、フォーカス禁止の是正0.95.2。
+- 確認バージョン: `0.95.3`。初回0.95.0、網羅性フィードバック対応0.95.1、フォーカス禁止の是正0.95.2、レビュー指摘対応0.95.3。
 - 対象: MP80-11、MP80-12。要求仕様・配色・形状・配置・操作は変更しない。
-- 受け入れ依頼ID: `CSS095-01`。作業全体の受け入れは未了。変更箇所の網羅性不足を指摘され、追加検証と2件の修正を行った。画像一覧に記載した画素差について、オーナーから「問題ありません」との判断を得た。キャプチャーの状況について質問対応中。作業全体の受け入れとは区別し、引継ぎ書は未更新。
+- 受け入れ依頼ID: `CSS095-01`。対象ブランチ`refactor/v0.95-css-responsibilities`、0.95.3の作業全体をオーナーが受け入れ済み。直前の依頼で「作業全体を0.95.3として受け入れ、この引継ぎ草案も承認する」と承認対象を明記し、オーナーは「ok」と回答した。条件の指定なし。過去の画像差分への了承や実装開始の合意とは別の判断として記録する。承認された引継ぎ書を保存し、次フェーズを「レビュー」とする。
 
 ## 棚卸しと所有
 
@@ -18,11 +18,11 @@ src配下の全CSSを調べ、次の単位で移行した。
 | ui/layout.css、dice/layout.css、一覧・記録の枠 | ui/textures.cssのbordered、heavy-outline、bold-outline、wide-border、grip、row-divider、section-outline | 角丸、余白、線を描く疑似要素の位置、スクロールの入力と可視性 |
 | card.css、galleryScreen.css | theme.cssの額縁陰影と箔面配色、textures.cssのgraded、laminated、foil、tabbed、tab-panel、coded、coded-label | 厚み・傾き・倍率、表裏の可視性、達成光の位置と脈動、選択タブの太字 |
 | 紙面・説明・証明書・通知 | 既存のpaper-message + bordered、paper + outlined、paper + bordered + text等を再利用。通知の影はnotification | 部品の寸法、内容、配置、入力、表示条件 |
-| titleScreen.css | theme.cssの室内・木枠・文字・影・フォーカス、textures.cssのdark-room、room-image、wooden等 | 縦横の配置、画像比率、メニューの寸法計算、フォーカスの張出し |
+| titleScreen.css | theme.cssの室内・木枠・文字・影、textures.cssのdark-room、room-image、wooden等 | 縦横の配置、画像比率、メニューの寸法計算 |
 | cardScene.css、info.css | theme.cssの作品側面・下地・破片・危険輪郭、textures.cssのcanvas-edge、primed、fragments、danger-outline | 出荷時の厚み・変形・進捗、破片の移動、信用警告の点滅・低減動作 |
-| screenLayout/layout.css、layoutGame.css、settings.css、palette.css、play.css | ui/textures.cssのlayout、area-paper、scrollable-paper、struck、softened、success-focus等 | 背景トリミングの寸法、板の疑似要素、構造的な透明面、入力と操作 |
+| screenLayout/layout.css、layoutGame.css、settings.css、palette.css、play.css | ui/textures.cssのlayout、area-paper、scrollable-paper、struck、softened、text等 | 背景トリミングの寸法、板の疑似要素、構造的な透明面、入力と操作 |
 | resultScreen.css | ui/textures.cssのbound-paper、pencil-heading、paper-shadow、strong-rule、heading-rule等 | 日誌の倍率・形状・配置。小さな日誌の角丸はlayout.cssのJournalPage |
-| ui/states.css、dice/states.css | 面・文字・枠・輪郭影・注目の静止枠をui/textures.cssへ移した | 拡縮、太字、カーソル、可視性、入力抑止、フォーカス枠のoffset |
+| ui/states.css、dice/states.css | 面・文字・枠・輪郭影・注目の静止枠をui/textures.cssへ移した | 拡縮、太字、カーソル、可視性、入力抑止 |
 | devtools/cardIcons.css | devtools/textures.cssのeditable。ダイアログは共用のpaper・bordered・textを再利用 | 編集ダイアログと入力部品の寸法・配置 |
 | style.css、icons/layout.css、browserInteraction.css、その他の機能CSS | 既存のテーマ・質感指定を維持。色リテラルの残存なし | 構造・操作の指定を維持 |
 
@@ -34,7 +34,7 @@ src配下の全CSSを調べ、次の単位で移行した。
 
 - `transparent`、`background: none`: 透明な操作面、親背景を見せるエリア、グラデーションの透明域、ブラウザー標準の面の打消し。独立した固定色ではない。
 - `currentColor`、`inherit`: 親の配色への追従。SVG操作アイコンの輪郭と形状パラメーターも機能側で維持する。
-- `border: 0`、`outline: none`: 既存形状・ブラウザー標準枠の構造的な打消し。フォーカス表示は対応する質感で維持する。
+- `border: 0`、`outline: none`: 既存形状・ブラウザー標準枠の構造的な打消し。ゲーム操作のフォーカス表示は0.95.2で撤去済み。開発者画面の必要な入力フォーカスは開発用質感で維持する。
 - マスク、画像URL、位置・倍率・厚み・進捗等の動的変数: 配色定数ではなく、素材または描画・操作に必要なパラメーター。
 - style.cssのtheme-atelierの基本文字・背景: 最外周テーマの指定であり、値はテーマ変数を参照する。
 
@@ -87,7 +87,7 @@ src配下の全CSSを調べ、次の単位で移行した。
 | checkDiceListScrollbar | 溝・つまみ・グリップ線、スクロール入力。createDiceListReviewで生成した完全URLを使う | 成功 |
 | checkSettingsI18n | 設定の通常・選択・危険操作・画面寸法・状態保持・日英 | 成功 |
 | checkIconCleanup | 共用／編集専用アイコン、説明、編集画面の生成 | 成功 |
-| checkAttention | 注目の動き・静止枠、無効・選択・フォーカスとの共存 | 成功 |
+| checkAttention | 注目の動き・静止枠、無効・選択との共存（フォーカス期待は0.95.2で廃止） | 成功 |
 | checkAcceptanceInformation | 各エリア・カード工程・出荷詳細・情報表示、状態別の入力 | 成功 |
 | checkGallery | ギャラリーのグレード別表示・拡大・スクロール | 通常／低減設定で最終CSSの48ケース成功 |
 | checkResultJournal | 終了・日誌の紙面・留め具・投影・操作 | 成功 |
@@ -143,4 +143,31 @@ Safari／実端末での今回の実測は行っていない。Edgeの縦長・�
 
 checkAttention.cjsも成功。注目表示と選択・無効の共存、動作設定切替、取得・返却・適用・詳細・ダイス・日終了・解除、A/B・狭い画面を確認した。
 
-オーナーは0.95.2の是正・検証結果の提示に対して「ok」と回答した。画像差分への了承とフォーカス禁止の修正への了承を記録し、次フェーズをレビューとする引継ぎ草案を提示する。引継ぎ書の保存・終了コミットは草案承認後に実施する。
+当時、0.95.2の是正・検証結果への「ok」と、その後の引継ぎ草案への「ok」を受けて終了コミット4c66f88を保存した。これは過去のフェーズ終了経緯であり、CSS095-01の作業全体への受け入れを明示した記録ではない。最新状態は冒頭および0.95.3節に記載する。
+
+
+## 0.95.3：レビュー差し戻し対応（受け入れ前の経緯）
+
+- R1: 追加配色の表へ見出し・ヘッダー・区切り行を追加し、texture-tabbedの契約から撤去済みのフォーカス枠を除去した。
+- R2: 冒頭を最新状態の正本とし、0.95.2の実装終了・コミットと、その後のレビュー差し戻しを区別した。検証報告も同じ状態へ整合する。以前の画像差分への了承を作業全体の受け入れとは扱わない。今回の開始合意okについて、オーナーは「作業開始にokしただけ」と説明した。作業全体の受け入れは未確認であり、修正・検証結果の提示後に明示的に依頼する。
+- CSS整理: texture-textは最後の同一定義を残して3箇所から1箇所へ削減し、空の低減動作mediaブロックと未使用texture-editor-paperを削除した。最後の定義を残すことでカスケードの位置を維持する。ゲーム動作・配色の追加変更はない。
+- 保存済み引継ぎ書は実装中に更新しない。レビュー報告はレビュー担当の記録として保持する。
+
+0.95.3の追加確認: 修正前のCSSを保存して削除箇所を照合し、共有CSSは先行する同一定義2箇所と空ブロックだけ、開発用CSSは未使用規則だけの削除であることを確認した。src全体にtexture-editor-paperの利用なし。表ヘッダーとタブ契約も確認。証跡: `tmp_css0953_structure.json`。最初のNode照合はCRLF/LFの差で失敗し、改行を正規化した再照合で成功した。ゲーム側の有効な宣言と順序は保たれるため、追加の画像比較や専用画面検証は選定しない。必須検証は最終0.95.3で実施する。
+
+
+## 0.95.3の最終検証と受け入れ依頼（提示時点の記録）
+
+- 必須コマンド: npm.cmd run verify。Node v25.6.1、Windows、外部Playwright、Edge 159.0.4402.55、productionモード。実URL: http://127.0.0.1:56580/MyPalette/。
+- 結果: 全456テスト、本番ビルド、本番起動、本番入力制御がすべてpassed。cleanupもpassed、専用サーバーは停止済み。
+- 証跡: `tmp_verification/2026-12-24T14-03-44-858Z-47412/result.json`および同フォルダーの工程ログ。
+- 追加確認: `tmp_css0953_structure.json`で、CSSの変更が同一定義・空ブロック・未使用規則の削除だけであること、最終定義の適用順序、未使用確認、仕様表のヘッダーとフォーカス契約を確認した。git diff --checkと版の整合も成功。隣接共通リポジトリに変更なし。保存済みカード設定・評価データの変更なし。
+- 今回の修正は仕様書・記録整備と有効宣言を変えないCSS整理であり、追加の画面変更はない。既存の画像差分への判断は再依頼しない。WebGL静止復元の制約とSafari実機未検証は継続する。
+- CSS095-01、refactor/v0.95-css-responsibilities、0.95.3の作業全体（MP80-11・MP80-12、通知・説明枠修正、フォーカス禁止是正、今回のレビュー指摘対応）の受け入れを明示的に依頼する。現在はその判断待ち。R2の記録不整合は是正したが、作業全体の判断は未取得とする。引継ぎ草案の提示・保存・終了コミットは未実施。
+
+
+## 最終判断：CSS095-01、0.95.3の作業全体を受け入れ
+
+レビュー指摘R2への対応として、CSS095-01の作業全体（MP80-11・MP80-12、枠修正、フォーカス禁止是正、今回のレビュー指摘対応）を0.95.3として受け入れることと、提示したレビュー移行の引継ぎ草案を承認することを明示して依頼した。オーナーは直後に「ok」と回答した。作業全体の受け入れと引継ぎ草案の承認を取得済み。条件の指定はない。以前の開始合意等を拡張した判断ではない。
+
+承認された草案と同一内容をphase_handover.mdへ保存し、終了コミットを行う。未承認・判断待ち・未保存という過去の記録は最新状態を表さない。レビュー報告はレビュー担当の記録として変更しない。次担当は本節と実装報告冒頭の最新状態を参照する。

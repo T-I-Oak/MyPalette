@@ -20,4 +20,3 @@
 .texture-surface-cool { background: var(--ui-surface-cool); border-color: var(--ui-border); }
 .texture-editable.state-editable { border: 1px solid var(--ui-control-border); }
 .texture-editable.state-editable:hover { background: var(--ui-control-hover); }
-.texture-editor-paper { color: var(--ui-text); background: var(--ui-surface); border: 1px solid var(--ui-border); }
