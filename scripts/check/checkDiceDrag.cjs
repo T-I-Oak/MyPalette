@@ -4,7 +4,7 @@ const { chromium } = require(process.env.MYPALETTE_PLAYWRIGHT_MODULE || 'playwri
 const assert = require('node:assert/strict');
 const base = process.argv[2] || 'http://127.0.0.1:3000/MyPalette/';
 (async()=>{
- const browser=await chromium.launch({channel:'msedge',headless:true});
+ const browser=await chromium.launch({channel:process.env.MYPALETTE_BROWSER_CHANNEL || 'msedge',headless:true});
  try {
   const page=await browser.newPage({viewport:{width:1200,height:800}});
   const errors=[];page.on('pageerror',e=>errors.push(e.message));

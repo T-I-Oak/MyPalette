@@ -5,7 +5,7 @@ const fs=require('node:fs'),assert=require('node:assert/strict');
 const settings=JSON.parse(fs.readFileSync('public/data/cards.json','utf8'));
 for(const card of settings.cards)for(const step of card.steps){step.playEffects=[];step.achievementEffects=[];}
 const base=process.argv[2]||'http://127.0.0.1:3000/MyPalette/';
-(async()=>{const browser=await chromium.launch({channel:'msedge',headless:true});try{
+(async()=>{const browser=await chromium.launch({channel:process.env.MYPALETTE_BROWSER_CHANNEL || 'msedge',headless:true});try{
  const page=await browser.newPage({viewport:{width:1200,height:800},hasTouch:true,reducedMotion:'reduce'}),errors=[];
  page.on('pageerror',e=>errors.push(e.message));
  await page.route(base,route=>route.fulfill({contentType:'text/html',body:`

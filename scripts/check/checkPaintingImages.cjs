@@ -5,7 +5,7 @@ const base = process.argv[2] || 'http://127.0.0.1:3001/MyPalette/';
 const directory = 'tmp_painting_images';
 fs.mkdirSync(directory, { recursive: true });
 (async () => {
-    const browser = await chromium.launch({ channel: 'msedge', headless: true });
+    const browser = await chromium.launch({ channel: process.env.MYPALETTE_BROWSER_CHANNEL || 'msedge', headless: true });
     const report = [];
     try {
         for (const [mode, width, height, reducedMotion] of [

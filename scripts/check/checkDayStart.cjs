@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const base = process.argv[2] || 'http://127.0.0.1:3000/MyPalette/';
 (async () => {
-    const browser = await chromium.launch({ channel: 'msedge', headless: true });
+    const browser = await chromium.launch({ channel: process.env.MYPALETTE_BROWSER_CHANNEL || 'msedge', headless: true });
     try {
         // Use the real title/startup path: isolated InfoDay checks miss WebGL startup stalls.
         for (const viewport of [{width:1200,height:800}, {width:390,height:844}]) {
@@ -66,6 +66,7 @@ const base = process.argv[2] || 'http://127.0.0.1:3000/MyPalette/';
                 await page.evaluate(()=>{check.mounted.session.game.state.fame=17;window.dayNode=document.querySelector('.InfoDay');samples.length=0;});
                 if (await page.locator('#panel-toggle').isVisible() && await page.locator('#panel-toggle').getAttribute('aria-expanded')==='true') await page.locator('#panel-toggle').click();
                 await page.getByRole('button',{name:'今日の仕事を終える',exact:true}).click();
+                if (await page.locator('.GameConfirmation').count()) await page.getByRole('button',{name:'仕事を終える',exact:true}).click();
                 await page.waitForFunction(()=>document.querySelector('[data-day-start="next"]'),null,{timeout:60000});
                 await page.setViewportSize({width:viewport.width+40,height:viewport.height+30});
                 await page.evaluate(()=>{check.screen.openPanel();});
@@ -79,6 +80,7 @@ const base = process.argv[2] || 'http://127.0.0.1:3000/MyPalette/';
                 await page.evaluate(()=>{check.mounted.session.game.state.credit=0;samples.length=0;});
                 if (await page.locator('#panel-toggle').isVisible() && await page.locator('#panel-toggle').getAttribute('aria-expanded')==='true') await page.locator('#panel-toggle').click();
                 await page.getByRole('button',{name:'今日の仕事を終える',exact:true}).click();
+                if (await page.locator('.GameConfirmation').count()) await page.getByRole('button',{name:'仕事を終える',exact:true}).click();
                 await page.waitForFunction(()=>check.mounted.session.game.state.phase==='finished',null,{timeout:60000});
                 assert.equal(await page.locator('[data-day-start]').count(),0);
                 assert.equal(await page.evaluate(()=>check.mounted.session.game.state.day),2);

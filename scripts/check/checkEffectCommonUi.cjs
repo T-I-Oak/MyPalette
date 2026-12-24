@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const base = process.argv[2] || 'http://127.0.0.1:3003/MyPalette/';
 
 (async () => {
-    const browser = await chromium.launch({ channel: 'msedge', headless: true });
+    const browser = await chromium.launch({ channel: process.env.MYPALETTE_BROWSER_CHANNEL || 'msedge', headless: true });
     try {
         const page = await browser.newPage({ viewport: { width: 1200, height: 900 }, hasTouch: true });
         const errors = [];

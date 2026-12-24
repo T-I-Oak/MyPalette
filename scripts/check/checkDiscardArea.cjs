@@ -5,7 +5,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const base=process.argv[2]||'http://127.0.0.1:3000/MyPalette/';
 (async()=>{
- const browser=await chromium.launch({channel:'msedge',headless:true});
+ const browser=await chromium.launch({channel:process.env.MYPALETTE_BROWSER_CHANNEL || 'msedge',headless:true});
  try {
  const page=await browser.newPage({viewport:{width:1200,height:800},reducedMotion:process.env.MYPALETTE_STOCK_MOTION?'no-preference':'reduce'});
  const errors=[];page.on('pageerror',e=>{errors.push(e.message);console.error(e.message)});

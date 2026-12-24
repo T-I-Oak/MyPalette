@@ -4,7 +4,7 @@ const {diceHitTestingFixture}=require('../lib/diceHitTestingFixture.cjs');
 const {journalViewports}=require('../lib/viewportCases.cjs');
 const base=process.argv[2]||'http://127.0.0.1:3000/MyPalette/';
 (async()=>{
- const browser=await chromium.launch({channel:'msedge',headless:true});
+ const browser=await chromium.launch({channel:process.env.MYPALETTE_BROWSER_CHANNEL || 'msedge',headless:true});
  const results=[];fs.mkdirSync('tmp_dice_hit_testing',{recursive:true});
  try{
   for(const reducedMotion of ['reduce','no-preference']){

@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { Game } from '../../../src/game/engine.js';
+import { Game } from '../../src/game/engine.js';
 
 test('消費済みへの遷移と効果発動を分離し、描画待機中の他操作を拒否する', () => {
-    const settings = JSON.parse(readFileSync(new URL('../../../public/data/cards.json', import.meta.url), 'utf8'));
+    const settings = JSON.parse(readFileSync(new URL('../../public/data/cards.json', import.meta.url), 'utf8'));
     const game = new Game(settings, () => .4);
     const card = game.state.hand[0];
     game.definitions[card.id].steps[0].playEffects = [];

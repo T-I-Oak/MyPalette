@@ -6,7 +6,7 @@ const base = process.argv[2] || 'http://127.0.0.1:3000/MyPalette/';
 
 (async () => {
     fs.mkdirSync('tmp_icon_press', { recursive: true });
-    const browser = await chromium.launch({ channel: 'msedge', headless: true });
+    const browser = await chromium.launch({ channel: process.env.MYPALETTE_BROWSER_CHANNEL || 'msedge', headless: true });
     try {
         for (const reducedMotion of ['reduce', 'no-preference']) for (const language of ['ja', 'en']) {
             const page = await browser.newPage({ hasTouch: true, reducedMotion });

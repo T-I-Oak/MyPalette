@@ -4,10 +4,10 @@ import { mkdtemp, readFile, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createServer } from 'vite';
-import config from '../../vite.config.js';
-import { cardSettingsPlugin, settingsFilePlugin } from '../../scripts/cardSettingsPlugin.js';
-import { createEvaluation, readEvaluation, serializeEvaluation } from '../../src/effectEvaluation.js';
-import { revision } from '../../src/settingsStorage.js';
+import config from '../../../vite.config.js';
+import { cardSettingsPlugin, settingsFilePlugin } from '../../../scripts/cardSettingsPlugin.js';
+import { createEvaluation, readEvaluation, serializeEvaluation } from '../../../src/effectEvaluation.js';
+import { revision } from '../../../src/settingsStorage.js';
 
 test('ベースパス配下の入口・設定・画像と同一Originの保存を実サーバーで確認する', async () => {
     const directory = await mkdtemp(join(tmpdir(), 'palette-vite-'));

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { DiceGroup } from '../../../src/dice/DiceGroup.js';
-import { READY_HEIGHT } from '../../../src/dice/pose.js';
+import { DiceGroup } from '../../src/dice/DiceGroup.js';
+import { READY_HEIGHT } from '../../src/dice/pose.js';
 
 test('停止姿勢からアイコンの帰還を待ち、連続して上昇・回転し、完了前のロールを拒否する',async()=>{
  const group=new DiceGroup(),die=group.add({id:'a',faces:Array.from({length:6},()=>({color:'orange',material:'brush'}))});

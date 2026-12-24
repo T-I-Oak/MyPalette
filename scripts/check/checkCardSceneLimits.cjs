@@ -2,7 +2,7 @@ const { installDayStartGate, releaseDayStart } = require('../lib/dayStartGate.cj
 const {chromium}=require(process.env.MYPALETTE_PLAYWRIGHT_MODULE||'playwright');
 const assert=require('node:assert/strict'),fs=require('node:fs');
 const base=process.argv[2]||'http://127.0.0.1:3000/MyPalette/';
-(async()=>{const browser=await chromium.launch({channel:'msedge',headless:true,ignoreDefaultArgs:['--hide-scrollbars']});try{
+(async()=>{const browser=await chromium.launch({channel:process.env.MYPALETTE_BROWSER_CHANNEL || 'msedge',headless:true,ignoreDefaultArgs:['--hide-scrollbars']});try{
  const page=await browser.newPage({viewport:{width:1200,height:800},reducedMotion:'reduce'});
  const errors=[];page.on('pageerror',e=>{errors.push(e.message);console.error(e.stack)});
  page.on('console',m=>{if(m.type()==='error'&&/TypeError|Unknown physical card|Card scene|exactly one location/.test(m.text()))errors.push(m.text());});

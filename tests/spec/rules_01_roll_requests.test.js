@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { Game } from '../../../src/game/engine.js';
-const settings=JSON.parse(readFileSync(new URL('../../../public/data/cards.json',import.meta.url)));
+import { Game } from '../../src/game/engine.js';
+const settings=JSON.parse(readFileSync(new URL('../../public/data/cards.json',import.meta.url)));
 const settle=game=>{
     const request=game.state.rollRequest;
     game.beginRoll(request.id);
