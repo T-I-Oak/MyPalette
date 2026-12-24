@@ -6,7 +6,7 @@ import { createElement } from '../ui/dom.js';
 const el = (text, className) => { const node = createElement('span', className); if (text !== undefined) node.textContent = text; return node; };
 function editable(edit) {
     return node => {
-        node.tabIndex = -1; node.setAttribute('role', 'button'); node.classList.add('state-editable');
+        node.tabIndex = -1; node.setAttribute('role', 'button'); node.classList.add('state-editable', 'texture-editable');
         node.addEventListener('click', edit);
         node.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); edit(); } });
     };
@@ -15,7 +15,7 @@ export function goalIcons(goals, edit) {
     const row = el(undefined, 'CardIconSequence');
     if (!goals.length) row.textContent = '目標なし';
     goals.forEach((goal, i) => {
-        if (i && goal.join === 'or') row.append(el('|', 'IconConnector'));
+        if (i && goal.join === 'or') row.append(el('|', 'IconConnector texture-subdued'));
         const value = Object.fromEntries(Object.entries({material: goal.material, color: goal.color}).filter(([, value]) => value !== null));
         row.append(createCardIcon(value, describeGoals([goal]), goalIconCanvas, edit && editable(() => edit(i))));
     });

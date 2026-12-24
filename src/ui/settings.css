@@ -27,17 +27,14 @@
 @media (hover: hover) { .SettingsButton:hover svg { transform: rotate(20deg); } }
 @media (prefers-reduced-motion: reduce) { .SettingsButton svg { transition: none; } .SettingsButton:hover svg { transform: none; } }
 .SettingsDialog {
-    color: var(--ui-text);
     font: 16px/1.5 system-ui, sans-serif;
     box-sizing: border-box;
     width: min(360px, calc(100% - 32px));
     max-height: calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
     padding: clamp(12px, 3vh, 24px);
-    border: 2px solid var(--ui-primary);
     border-radius: 10px;
     overflow: auto;
     scrollbar-width: thin;
-    scrollbar-color: var(--ui-primary) var(--ui-message-surface);
 }
 .SettingsDialog h2 { margin: 0 0 16px; font-size: 22px; }
 .SettingsChoices { border: 0; margin: 0 0 24px; padding: 0; display: flex; gap: 10px; flex-wrap: wrap; }
@@ -45,15 +42,12 @@
 .SettingsChoices[hidden] { display: none; }
 .SettingsDialog .SettingsLanguage, .SettingsDialog .SettingsAlignmentChoice { min-height: 44px; flex: 1; font-size: 18px; }
 .SettingsDialog .SettingsClose { display: block; margin-left: auto; min-height: 44px; font-size: 18px; }
-.SettingsDialog :focus { outline: none; }
-.SettingsDialog :focus-visible { box-shadow: 0 0 0 2px var(--ui-focus); }
 .SettingsDialog::-webkit-scrollbar { width: 8px; }
-.SettingsDialog::-webkit-scrollbar-track { background: var(--ui-message-surface); }
-.SettingsDialog::-webkit-scrollbar-thumb { background: var(--ui-primary); border-radius: 4px; }
+.SettingsDialog::-webkit-scrollbar-thumb { border-radius: 4px; }
 .SettingsRecords { border: 0; margin: 0; padding: 0; }
 .SettingsResetConfirmation p { margin: 0 0 16px; }
 .SettingsDialog .SettingsReset { min-height: 44px; font-size: 16px; }
-.SettingsFooter { border-top: 1px solid var(--ui-separator); margin-top: 24px; padding-top: 16px; }
+.SettingsFooter { margin-top: 24px; padding-top: 16px; }
 .SettingsResetActions { display: flex; flex-wrap: wrap; gap: 10px; }
 .SettingsResetActions .Button { flex: 1; min-height: 44px; font-size: 16px; }
 .SettingsStatus { white-space: pre-line; }

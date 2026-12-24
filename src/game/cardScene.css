@@ -15,13 +15,11 @@
     transform-origin: left center; transform-style: preserve-3d;
 }
 .SceneShippedCanvas::before {
-    content: ''; position: absolute; inset: 0 auto 0 0; width: var(--shipped-thickness);
-    background: linear-gradient(90deg, #dcc4a0, #aa8762); transform-origin: left center; transform: rotateY(90deg);
+    content: ''; position: absolute; inset: 0 auto 0 0; width: var(--shipped-thickness); transform-origin: left center; transform: rotateY(90deg);
 }
-.SceneShippedArtwork { display: block; width: 100%; height: 100%; background: #fffef9; }
+.SceneShippedArtwork { display: block; width: 100%; height: 100%; }
 .CardSceneCard > .PaintingCard[data-card-area='field'].state-achievable .PaintingFront::after {
     content: ''; position: absolute; inset: 0; border-radius: inherit;
-    box-shadow: 0 0 0 3px var(--ui-success-border), 0 0 14px 5px var(--ui-success-border);
     pointer-events: none; animation: hand-achievable-glow 1.6s ease-in-out infinite alternate;
 }
 @media (prefers-reduced-motion: reduce) {

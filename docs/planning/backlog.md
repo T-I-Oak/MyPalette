@@ -16,14 +16,6 @@
 
 ### 3. 実装基盤の改善
 
-#### MP80-11: 色リテラルのテーマ変数化（card.css、titleScreen.css等）
-
-- 改善（v0.80定期見直し D-4）: CSSの責務分離として、色リテラルをテーマ変数へ寄せる。判断基準はスタイルガイドの層分離であり、構造はlayout層、線の太さ・様式・色や質感は質感層に置く。
-
-#### MP80-12: layout層に混ざった線・色の指定の質感層への移行
-
-- 改善（v0.80定期見直し D-4）: CSSの責務分離として、layout層に混ざった線・色の指定を質感層へ移す。判断基準はスタイルガイドの層分離であり、構造はlayout層、線の太さ・様式・色や質感は質感層に置く。
-
 #### MP80-13: 検証スクリプトの整理
 
 - 改善（v0.80定期見直し D-5／S-8）: `checkCardScene.cjs`／`checkCardSceneLimits.cjs` への単なるrequireである互換入口スクリプト8件の削除候補。対象は `scripts/check/checkAchievementMaterials.cjs`、`checkConsecutiveAchievements.cjs`、`checkDeckMotion.cjs`、`checkDiscardMotion.cjs`、`checkRecycleMotion.cjs`、`checkStockArea.cjs`、`checkStockDiscardMotion.cjs`、`checkStockMotion.cjs` である。

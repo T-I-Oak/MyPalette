@@ -5,8 +5,8 @@ import './layout.css';
 function element(tag,className,text){const node=document.createElement(tag);if(tag==='button')node.tabIndex=-1;node.className=className;if(['input','select'].includes(tag))node.classList.add('texture-outlined');node.classList.add('texture-focus');if(text!==undefined)node.textContent=text;return node;}
 export function mountIconLab(root,home){
  const lab=element('section','IconLab');const toolbar=element('nav','Toolbar');
- const back=element('button','Button texture-raised','入口へ戻る');back.addEventListener('click',home);
- const previous=element('button','Button texture-raised','前のアイコン');const next=element('button','Button texture-raised','次のアイコン');
+ const back=element('button','Button texture-raised texture-bordered','入口へ戻る');back.addEventListener('click',home);
+ const previous=element('button','Button texture-raised texture-bordered','前のアイコン');const next=element('button','Button texture-raised texture-bordered','次のアイコン');
  const choices=[];const byKey=new Map();
  const choiceKey=item=>{const effect=item.effect&&{...item.effect};if(effect){delete effect.count;delete effect.amount;}return JSON.stringify(effect??item.condition??{control:item.control});};
  for(const item of ICON_REVIEW_CASES){
@@ -40,7 +40,7 @@ export function mountIconLab(root,home){
   }
   const effect=item.effect?{...item.effect,...(item.parameter?{[item.parameter]:value}:{})}:null;
   for(const [texture,label] of [['texture-surface-warm','明るい暖色の背景'],['texture-surface-cool','明るい寒色の背景']]){
-   const panel=element('section',`IconPreview Surface ${texture}`);panel.append(element('h3','',label));
+   const panel=element('section',`IconPreview Surface texture-bordered ${texture}`);panel.append(element('h3','',label));
    for(const size of [128,48,32]){
     const figure=element('figure','IconSample');const icon=item.control?controlIconCanvas(item.control,size*2):effect?effectIconCanvas(effect,size*2):goalIconCanvas(item.condition,size*2);
     // CSS dimensions follow the requested preview size, not a second icon renderer.

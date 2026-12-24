@@ -80,8 +80,8 @@ export function createPlayPresentation(area, host, relayout) {
     }
     function createEntry() {
         const pair = document.createElement('article'); pair.className = 'PlayPainting texture-easel-shadow';
-        const info = document.createElement('div'); info.className = 'PlayCard';
-        const viewport = document.createElement('button'); viewport.type = 'button'; viewport.tabIndex = -1; viewport.className = 'PlayPaintingViewport';
+        const info = document.createElement('div'); info.className = 'PlayCard texture-softened';
+        const viewport = document.createElement('button'); viewport.type = 'button'; viewport.tabIndex = -1; viewport.className = 'PlayPaintingViewport texture-text';
         pair.append(viewport, info);
         return { easel: createEasel(), pair, info, viewport };
     }

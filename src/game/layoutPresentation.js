@@ -16,7 +16,7 @@ import './layoutGame.css';
 export function createLayoutPresentation(screen, resultGraphics) {
     const hosts = new Map();
     for (const [id, area] of screen.areas) {
-        const host = document.createElement('div'); host.className = 'GameAreaHost'; host.dataset.gameArea = id;
+        const host = document.createElement('div'); host.className = 'GameAreaHost texture-area-paper'; host.dataset.gameArea = id;
         bindAttribute(host, 'aria-label', () => gameText(({ info: 'infoArea', play: 'playArea', palette: 'paletteArea', stock: 'stockArea', discard: 'discard', deck: 'deck', hand: 'hand' })[id]));
         const object = new MoveObject(`game:${id}`, host);
         area.setSlot(object.id, { x: 0, y: 0, width: area.logicalWidth, height: area.logicalHeight }); area.place(object, object.id);

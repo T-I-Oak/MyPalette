@@ -2,7 +2,7 @@
 .DiceList {
     position: fixed; z-index: 80; box-sizing: border-box;
     transform: scale(var(--dice-list-scale)); transform-origin: top left;
-    display: flex; flex-direction: column; padding: 8px 8px 20px; gap: 8px; border: 2px solid; border-radius: 8px;
+    display: flex; flex-direction: column; padding: 8px 8px 20px; gap: 8px; border-radius: 8px;
     pointer-events: auto; font: 18px/1.4 system-ui,sans-serif;
     user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
 }
@@ -26,19 +26,17 @@
 .DiceListScroll { flex: 1; min-width: 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; scrollbar-width: none; }
 .DiceListScroll::-webkit-scrollbar { display: none; }
 .DiceListRow { display: flex; align-items: center; gap: 6px; padding: 8px 2px; }
-.DiceListRow + .DiceListRow { border-top-width: 1px; border-top-style: solid; }
-.DiceListVisual { flex: 0 0 66px; width: 66px; height: 66px; padding: 0; border: 3px solid; border-radius: 8px; font: inherit; }
+.DiceListVisual { flex: 0 0 66px; width: 66px; height: 66px; padding: 0; border-radius: 8px; font: inherit; }
 .DiceListVisual canvas { display: block; width: 100%; height: 100%; }
 .DiceListUnresolved { font-size: 14px; }
 .DiceListContents { flex: 1; min-width: 0; }
 .DiceListFaces { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 3px; }
-.DiceListFace { padding: 1px; min-width: 0; border: 2px solid; border-radius: 5px; position: relative; }
+.DiceListFace { padding: 1px; min-width: 0; border-radius: 5px; position: relative; }
 .DiceListFace canvas { display: block; width: 100%; height: auto; }
 .DiceListFace.state-match { z-index: 1; }
 .DiceListFace.state-match::before { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; }
-.DiceList button:focus { outline: none; }
 .DiceListSections { box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; padding: 4px; }
-.DiceListSections > section { box-sizing: border-box; border-width: 2px; border-style: solid; border-radius: 6px; padding: 6px; }
+.DiceListSections > section { box-sizing: border-box; border-radius: 6px; padding: 6px; }
 .DiceListCandidates[hidden] { display: none; }
 .DiceListCandidates h2 { font: inherit; margin: 0; }
 .DiceListCandidates .DiceListFaces { flex: 1; min-width: 0; }

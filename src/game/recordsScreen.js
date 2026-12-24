@@ -18,15 +18,15 @@ export function recordDate(timestamp) {
 }
 
 export function createRecordsScreen(root, records, definitions, onExit) {
-    const screen = createElement('section', 'RecordsScreen texture-cork-board');
+    const screen = createElement('section', 'RecordsScreen texture-cork-board texture-wide-border');
     screen.append(text('h1', 'RecordsTitle texture-cork-title', 'records'));
     const kinds = createElement('nav', 'RecordsKinds');
     const ranking = translatedButton('ranking', () => {}); ranking.classList.add('state-selected'); ranking.setAttribute('aria-pressed', 'true');
     const achievements = translatedButton('achievementsSoon', () => {}); achievements.disabled = true;
     kinds.append(ranking, achievements); screen.append(kinds);
     const tabs = createElement('nav', 'RecordsMetrics'); screen.append(tabs);
-    const list = createElement('div', 'RecordsList texture-tinted');
-    const headings = createElement('div', 'RecordsRow RecordsHeadings texture-label-inverse');
+    const list = createElement('div', 'RecordsList texture-tinted texture-bordered');
+    const headings = createElement('div', 'RecordsRow RecordsHeadings texture-label-inverse texture-row-divider');
     for (const key of ['rank', 'recordDate', ...rankingMetrics.map(metric => metrics[metric]), 'representativePaintings']) {
         headings.append(text('span', '', key));
     }
@@ -37,7 +37,7 @@ export function createRecordsScreen(root, records, definitions, onExit) {
     const metricButtons = new Map();
     const viewer = createGalleryViewer(screen, records, definitions);
     function row(entry, rank, metric) {
-        const node = createElement('article', 'RecordsRow'); node.dataset.order = entry.order;
+        const node = createElement('article', 'RecordsRow texture-row-divider'); node.dataset.order = entry.order;
         const place = createElement('strong', 'RecordRank'); place.textContent = String(rank);
         const date = createElement('div', 'RecordDate'); date.append(document.createTextNode(recordDate(entry.endedAt)));
         node.append(place, date);
@@ -49,7 +49,7 @@ export function createRecordsScreen(root, records, definitions, onExit) {
         }
         const paintings = createElement('div', 'RecordPaintings');
         for (const painting of entry.paintings) {
-            const canvas = createElement('button', 'RecordPainting GalleryCard');
+            const canvas = createElement('button', 'RecordPainting GalleryCard texture-graded');
             canvas.type = 'button'; canvas.tabIndex = -1; canvas.dataset.grade = painting.id[0];
             canvas.dataset.selectedStep = String(painting.step);
             bindAttribute(canvas, 'aria-label', () => `${cardName(painting.id)} · Step${painting.step}`);

@@ -3,21 +3,19 @@
 .PlayPaintings { position: absolute; inset: 0; background: transparent; }
 .PlayPainting { position: absolute; top: 0; }
 .PlayCard { position: absolute; z-index: 1; top: 0; left: 0; width: 294px; transform-origin: 0 0; }
-.PlayCard > .GameCardSlot { padding: 0; filter: blur(.25px); }
+.PlayCard > .GameCardSlot { padding: 0; }
 .PlayCard .PaintingCard { margin: 0; perspective: none; transform: none; }
 .PlayCard .PaintingFaces { transform-style: flat; }
 .PlayCard .PaintingFront { transform: none; backface-visibility: visible; }
 .PlayCard .PaintingBack { display: none; }
 .PlayCard .PaintingCard.state-achievable .PaintingFront::after {
     content: ''; position: absolute; inset: 0; border-radius: inherit;
-    box-shadow: 0 0 0 3px var(--ui-success-border), 0 0 14px 5px var(--ui-success-border);
     pointer-events: none; animation: hand-achievable-glow 1.6s ease-in-out infinite alternate;
 }
 @media (prefers-reduced-motion: reduce) {
     .PlayCard .PaintingCard.state-achievable .PaintingFront::after { animation: none; }
 }
-.PlayPaintingViewport { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; padding: 0; background: transparent; color: var(--ui-text); cursor: pointer; }
-.PlayPaintingViewport:focus-visible { outline: 2px solid var(--ui-success-border); outline-offset: -2px; }
+.PlayPaintingViewport { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; padding: 0; background: transparent; cursor: pointer; }
 .PlayFixedActions { position: absolute; left: 0; right: 0; height: 36px; }
 .PlayFixedActions > .GameCardActions { position: absolute; margin: 0; width: max-content; height: 36px; transform: translateX(-50%); pointer-events: auto; }
 .PlayFixedActions .Button { box-sizing: border-box; width: auto; max-width: 100%; min-width: 0; height: 36px; min-height: 0; padding: 0 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 24px/32px system-ui, sans-serif; }

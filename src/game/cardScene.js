@@ -19,7 +19,7 @@ function createShippedArtwork(id, wrapper, image) {
     wrapper.style.setProperty('--shipped-width', `${projectedWidth}px`);
     wrapper.style.setProperty('--shipped-height', `${faceHeight}px`);
     const canvas = document.createElement('div');
-    canvas.className = 'SceneShippedCanvas';
+    canvas.className = 'SceneShippedCanvas texture-canvas-edge';
     canvas.setAttribute('aria-hidden', 'true');
     canvas.style.width = `${faceWidth}px`;
     canvas.style.setProperty('--shipped-edge', `${edgeWidth}px`);
@@ -32,7 +32,7 @@ function createShippedArtwork(id, wrapper, image) {
         image.draggable = false;
         bindPainting(image, id, 3);
     }
-    image.className = 'SceneShippedArtwork';
+    image.className = 'SceneShippedArtwork texture-primed';
     canvas.append(image);
     return canvas;
 }

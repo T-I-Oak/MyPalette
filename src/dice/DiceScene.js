@@ -104,9 +104,9 @@ export class DiceScene {
         frame.setAttribute('viewBox','0 0 100 100');
         const image = document.createElement('img'); image.className = 'texture-artwork';
         image.draggable = false;
-        const motion = document.createElement('div'); motion.className = 'DiceResultMotion';
+        const motion = document.createElement('div'); motion.className = 'DiceResultMotion texture-selected-outline';
         motion.append(frame,image); result.append(motion);
-        const searchBadge=document.createElement('div');searchBadge.className='DiceSearchBadge texture-floating';searchBadge.hidden=true;searchBadge.setAttribute('role','img');
+        const searchBadge=document.createElement('div');searchBadge.className='DiceSearchBadge texture-floating texture-bordered';searchBadge.hidden=true;searchBadge.setAttribute('role','img');
         label.append(result, searchBadge); this.overlay.append(label);
         const visual = { mesh, outline, label, result, image, motion, frame, framePath, searchBadge, searchKey:'', revision: die.revision, resultKey: '' };
         this.visuals.set(die.id, visual); return visual;

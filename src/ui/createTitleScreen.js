@@ -14,12 +14,12 @@ const size = (style, property) => parseFloat(style[property]);
 const paintingRatio = 3 / 2;
 
 export function createTitleScreen(version) {
-    const screen = element('section', 'TitleScreen');
-    const room = element('div', 'TitleRoom');
+    const screen = element('section', 'TitleScreen texture-dark-room');
+    const room = element('div', 'TitleRoom texture-room-image');
     room.style.setProperty('--title-room-image', `url("${import.meta.env.BASE_URL}assets/title/room-wide.webp")`);
     room.style.setProperty('--title-room-image-tall', `url("${import.meta.env.BASE_URL}assets/title/room-tall.webp")`);
     const header = element('header', 'TitleHeader');
-    const heading = element('h1', 'TitleSign');
+    const heading = element('h1', 'TitleSign texture-sign-shadow');
     const logo = element('img');
     logo.src = `${import.meta.env.BASE_URL}assets/my-palette-logo.png`;
     logo.alt = 'My Palette';
@@ -35,12 +35,12 @@ export function createTitleScreen(version) {
     const list = element('ul');
     menu.append(list);
     menuSpace.append(menu);
-    const notice = element('p', 'TitleNotice GameBrowserText');
+    const notice = element('p', 'TitleNotice GameBrowserText texture-dark-paper');
     notice.setAttribute('role', 'status');
     content.append(menuSpace, notice);
     room.append(header, content);
 
-    const footer = element('footer', 'TitleMetadata');
+    const footer = element('footer', 'TitleMetadata texture-inherited-link');
     const copyright = element('p');
     const portal = element('a', null, APP_COPYRIGHT.portal);
     portal.href = APP_COPYRIGHT.portalUrl;
@@ -84,17 +84,17 @@ export function createTitleScreen(version) {
 
     function setMenuItems(items) {
         const buttons = items.map(({ id, label, artwork, onSelect }) => {
-            const button = element('button', 'TitleMenuButton');
+            const button = element('button', 'TitleMenuButton texture-bare-control');
             button.type = 'button';
             button.tabIndex = -1;
-            const frame = element('span', 'TitleFrame');
+            const frame = element('span', 'TitleFrame texture-wooden');
             const picture = element('img');
             picture.src = artwork;
             picture.alt = '';
             picture.width = 3;
             picture.height = 2;
             frame.append(picture);
-            const plaque = element('span', 'TitlePlaque Button texture-raised', label);
+            const plaque = element('span', 'TitlePlaque Button texture-raised texture-bordered', label);
             if (id) bindText(plaque, () => gameText(id));
             button.append(frame, plaque);
             button.addEventListener('click', onSelect);

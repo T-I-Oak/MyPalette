@@ -26,7 +26,7 @@ function el(tag, text, className) {
     return item;
 }
 function button(text, action) {
-    const item = el('button', text, 'Button texture-raised'); item.type = 'button';
+    const item = el('button', text, 'Button texture-raised texture-bordered'); item.type = 'button';
     item.addEventListener('click', action); return item;
 }
 function select(label, options, value, update, numeric = false) {
@@ -51,9 +51,9 @@ export function mountEditor(root, savedDocument, savedRevision, savedEvaluation)
     dismissNotice.setAttribute('aria-label', '通知を閉じる');
     notice.append(message, dismissNotice);
     const layout = el('div', undefined, 'EditorLayout');
-    const overview = el('section', undefined, 'Overview Surface texture-paper');
+    const overview = el('section', undefined, 'Overview Surface texture-paper texture-bordered');
     overview.setAttribute('aria-label', '45枚の設定一覧');
-    const evaluationScreen = el('section', undefined, 'EvaluationScreen Surface texture-paper');
+    const evaluationScreen = el('section', undefined, 'EvaluationScreen Surface texture-paper texture-bordered');
     const views = el('div', undefined, 'Toolbar');
     const showView = mode => {
         overview.hidden = mode !== 'overview'; layout.hidden = mode !== 'editor';
@@ -70,8 +70,8 @@ export function mountEditor(root, savedDocument, savedRevision, savedEvaluation)
     const wrapLabel = el('label', undefined, 'WrapControl'); const wrap = el('input'); wrap.type = 'checkbox';
     wrap.addEventListener('change', () => overview.classList.toggle('state-wrap', wrap.checked));
     wrapLabel.append(wrap, document.createTextNode('詳細を折り返す')); views.append(wrapLabel);
-    const sidebar = el('nav', undefined, 'CardList Surface texture-paper'); sidebar.setAttribute('aria-label', 'カード一覧');
-    const detail = el('section', undefined, 'CardDetail Surface texture-paper');
+    const sidebar = el('nav', undefined, 'CardList Surface texture-paper texture-bordered'); sidebar.setAttribute('aria-label', 'カード一覧');
+    const detail = el('section', undefined, 'CardDetail Surface texture-paper texture-bordered');
     const summary = el('p', undefined, 'texture-muted'); const saveState = el('span', 'ゲーム設定を読込済み');
     const draft = el('p', undefined, 'Draft');
     const current = () => state.document.cards.find(card => card.id === state.selected);
@@ -211,7 +211,7 @@ export function mountEditor(root, savedDocument, savedRevision, savedEvaluation)
         setAvailableOptions(input, goalChoices(current(), field), goal[field]); return control;
     }
     function editDialog(title, content) {
-        const dialog = el('dialog', undefined, 'EditorDialog Surface texture-paper texture-scrim-backdrop');
+        const dialog = el('dialog', undefined, 'EditorDialog Surface texture-paper texture-scrim-backdrop texture-text texture-bordered');
         const heading = el('h2', title); heading.id = 'editor-dialog-heading';
         dialog.setAttribute('aria-labelledby', heading.id);
         const body = el('form', undefined, 'DialogFields');

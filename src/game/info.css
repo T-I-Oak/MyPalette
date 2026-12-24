@@ -30,13 +30,8 @@
 .InfoCreditRow { position: relative; }
 .InfoCreditHit { visibility: hidden; }
 .CreditFragments { position: relative; width: 100%; height: 100%; }
-.CreditFragments span { position: absolute; left: 50%; top: 50%; background: #c17744; }
-.CreditFragments span:nth-child(even) { background: #e2b468; }
+.CreditFragments span { position: absolute; left: 50%; top: 50%; }
 .InfoCreditAtRisk { animation: info-credit-warning 1s ease-in-out infinite alternate; }
-.InfoCreditDanger {
-    filter: drop-shadow(1px 0 #bd263d) drop-shadow(-1px 0 #bd263d)
-        drop-shadow(0 1px #bd263d) drop-shadow(0 -1px #bd263d);
-}
 .InfoCreditFade { position: absolute; left: 0; top: 0; pointer-events: none; }
 @keyframes info-credit-warning { to { opacity: .25; } }
 @media (prefers-reduced-motion: reduce) {

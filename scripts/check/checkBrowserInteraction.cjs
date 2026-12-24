@@ -65,7 +65,20 @@ const verifyDist = process.env.MYPALETTE_VERIFY_DIST === '1';
         await page.touchscreen.tap(40, 25);
         assert.equal(await page.evaluate(() => window.tapCount), 2);
         assert.equal(await page.evaluate(() => visualViewport.scale), 1);
+        assert.equal(await page.locator('#tap-check').evaluate(node => node === document.activeElement), false);
+        await page.locator('#tap-check').focus();
+        assert.equal(await page.locator('#tap-check').evaluate(node => node === document.activeElement), false);
+        await page.keyboard.press('Tab');
+        assert.equal(await page.locator('#tap-check').evaluate(node => node === document.activeElement), false);
         await page.locator('#tap-check').evaluate(node => node.remove());
+        await page.evaluate(() => {
+            const input = document.createElement('input');
+            input.id = 'focus-input-check'; document.body.append(input); input.focus();
+        });
+        assert.equal(await page.locator('#focus-input-check').evaluate(node => node === document.activeElement), true);
+        await page.keyboard.insertText('input');
+        assert.equal(await page.locator('#focus-input-check').inputValue(), 'input');
+        await page.locator('#focus-input-check').evaluate(node => node.remove());
         await page.evaluate(() => {
             const scroll = document.createElement('div');
             scroll.id = 'scroll-check';
@@ -104,7 +117,7 @@ const verifyDist = process.env.MYPALETTE_VERIFY_DIST === '1';
         }
         assert.deepEqual(errors, []);
         if (verifyDist) assert.deepEqual(developerRequests, [], 'production input check must never request dev.html');
-        console.log(`PASS: ${verifyDist ? 'dist game only (developer scope excluded)' : 'development game and developer scope'}; zoom event cancellation, normal touch events, double tap clicks, dice CSS, rotation/A-B; Safari real-device zoom unverified`);
+        console.log(`PASS: ${verifyDist ? 'dist game only (developer scope excluded)' : 'development game and developer scope'}; zoom event cancellation, normal touch events, double tap clicks, prohibited game focus / editable input exception, dice CSS, rotation/A-B; Safari real-device zoom unverified`);
     } finally {
         await browser.close();
     }

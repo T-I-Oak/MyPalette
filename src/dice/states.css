@@ -1,10 +1,5 @@
 .state-special .DiceSpecialFrame path { display: block; }
 .DiceResult.state-returning, .state-returning .DiceResultMotion { animation: none; }
 .DiceDraggable.state-dragging, .DiceDraggable.state-dragging .DiceResult { cursor: grabbing; }
-.DiceAnchor.state-selected .DiceResultMotion {
-    filter: drop-shadow(2px 0 0 var(--ui-selected-border)) drop-shadow(-2px 0 0 var(--ui-selected-border))
-        drop-shadow(0 2px 0 var(--ui-selected-border)) drop-shadow(0 -2px 0 var(--ui-selected-border));
-}
 .state-special .DiceResultMotion > img { position: absolute; left: 25%; top: 25%; width: 50%; height: 50%; }
-.state-special .texture-artwork { filter: none; }
 .DiceResult[hidden], .DiceSearchBadge[hidden] { display: none; }

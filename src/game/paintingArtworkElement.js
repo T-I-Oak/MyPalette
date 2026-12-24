@@ -4,7 +4,7 @@ import { bindAttribute } from '../ui/localization.js';
 
 export function paintingArtworkElement(id, step, readAlt) {
     const art = document.createElement('div');
-    art.className = 'PaintingArtwork';
+    art.className = 'PaintingArtwork texture-paper texture-outlined';
     art.style.setProperty('--painting-mask', artworkMask.css);
     for (const layer of artworkLayers(step)) {
         const image = document.createElement('img');

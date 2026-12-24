@@ -19,7 +19,7 @@ let active;
 const iconPopovers = createIconPopovers({
     createPopup(value, pressed) {
         const tip = document.createElement('div');
-        tip.className = `IconTooltip ${value.kind ? 'PaintingIconDetails' : 'EffectDetails'} texture-paper`;
+        tip.className = `IconTooltip ${value.kind ? 'PaintingIconDetails' : 'EffectDetails'} texture-paper texture-bordered texture-text`;
         tip.setAttribute('role', 'tooltip');
         const effects = value.kind ? [] : [value];
         if (pressed && !value.kind) {
@@ -106,7 +106,7 @@ export function createCardIcon(value, description, render, decorate, plan, withT
     const hide = () => { if (active === node) { tooltip.hidden = true; active = undefined; } };
     const show = () => {
         if (!tooltip) {
-            tooltip = document.createElement('div'); tooltip.className = 'IconTooltip texture-paper';
+            tooltip = document.createElement('div'); tooltip.className = 'IconTooltip texture-paper texture-bordered texture-text';
             tooltip.setAttribute('role', 'tooltip'); document.body.append(tooltip);
         }
         (node.closest('dialog') || document.body).append(tooltip);

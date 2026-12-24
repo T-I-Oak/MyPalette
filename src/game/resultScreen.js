@@ -19,7 +19,7 @@ export function createResultScreen(root, { onExit, onReady }) {
         restoreBackground = makeInert(root.children);
         overlay = document.createElement('div'); overlay.className = 'ResultScreen state-preparing';
         backdrop = document.createElement('div'); backdrop.className = 'ResultBackdrop texture-scrim';
-        message = document.createElement('div'); message.className = 'ResultGameOver'; message.textContent = 'GAME OVER';
+        message = document.createElement('div'); message.className = 'ResultGameOver texture-inverse'; message.textContent = 'GAME OVER';
         message.setAttribute('role', 'status'); overlay.append(backdrop, message); root.append(overlay);
         for (const type of ['keydown', 'keypress', 'keyup']) document.addEventListener(type, event => {
             if (hasGameModal() || event.target.closest?.('gameworks-save-recovery') || root.querySelector('.GameCardDetail')) return;

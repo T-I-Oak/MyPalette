@@ -5,7 +5,7 @@
     --ui-text-muted: #635b50;
     --ui-canvas: #eee8dc;
     --ui-surface: #fffdf7;
-    --ui-control-border: #b9aa92;    --ui-focus: #266b78;
+    --ui-control-border: #b9aa92;
     --ui-attention-surface: #ffda45;
     --ui-attention-border: #49310d;
     --ui-border: #d4c9b5;
@@ -69,10 +69,34 @@
     --ui-journal-title-pencil: #826a4899;
     --ui-journal-ring-light: #d5b885;
     --ui-easel-shadow: #39200e66;
-}
 
-
-.theme-atelier {
     --ui-highlight-surface: #f4df94;
     --ui-highlight-border: #846735;
+
+    --ui-frame-a-shade: #e7decf;
+    --ui-frame-b-shade: #a8aeb7;
+    --ui-frame-b-sheen: #e7e9eb;
+    --ui-frame-c-shade: #c59b56;
+    --ui-frame-c-sheen: #efcf88;
+    --ui-foil-text: #e7d1a1;
+    --ui-foil-light: #355e54;
+    --ui-foil-dark: #193a37;
+    --ui-canvas-edge-light: #dcc4a0;
+    --ui-canvas-edge-dark: #aa8762;
+    --ui-primed-surface: var(--ui-frame-a-inner);
+    --ui-fragment-surface: #c17744;
+    --ui-fragment-light: #e2b468;
+    --ui-danger-outline: #bd263d;
+    --ui-room-dark: #302013;
+    --ui-room-text: #fff2d5;
+    --ui-room-surface: #b98652;
+    --ui-sign-shadow: #65482c66;
+    --ui-bare-control-text: #34271d;
+    --ui-wood-border: #69432a;
+    --ui-wood-light: #a36c43;
+    --ui-wood-dark: #67442b;
+    --ui-wood-midtone: #885a36;
+    --ui-wood-rim: #ba8a60;
+    --ui-wood-shadow: #61462955;
+    --ui-wood-inset: #4a301f;
 }

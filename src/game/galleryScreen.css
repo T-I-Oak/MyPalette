@@ -26,9 +26,7 @@
 .GalleryRoomTrack { height: 100%; width: max-content; display: flex; }
 .GalleryRoomTile { height: 100%; width: var(--gallery-tile-width); flex: none; }
 .GalleryRoomTile:nth-child(even) { transform: scaleX(-1); }
-.GalleryCard { min-height: 0; width: var(--gallery-card-width); aspect-ratio: var(--gallery-card-aspect-ratio); align-self: center; position: relative; container-type: inline-size; --frame-outer: var(--ui-frame-a-outer); --frame-inner: var(--ui-frame-a-inner); }
-.GalleryCard[data-grade="B"] { --frame-outer: var(--ui-frame-b-outer); --frame-inner: var(--ui-frame-b-inner); }
-.GalleryCard[data-grade="C"] { --frame-outer: var(--ui-frame-c-outer); --frame-inner: var(--ui-frame-c-inner); }
+.GalleryCard { min-height: 0; width: var(--gallery-card-width); aspect-ratio: var(--gallery-card-aspect-ratio); align-self: center; position: relative; container-type: inline-size; }
 .GalleryExhibit { box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 2cqw; height: 100%; width: 100%; padding: 1cqw; border: 0; }
 .GalleryFrame { --frame-band: 1.5cqw; position: relative; flex: none; box-sizing: border-box; width: 100%; padding: calc(var(--frame-band) + 1cqw); }
 .GalleryFrame .PaintingArtwork { width: 100%; aspect-ratio: 3 / 2; margin: 0; box-sizing: border-box; }
@@ -46,7 +44,7 @@
 .GallerySizeButton + .GallerySizeButton { margin-left: -1px; }
 .GallerySizeGroup .GallerySizeButton:first-child { border-radius: 4px 0 0 4px; }
 .GallerySizeGroup .GallerySizeButton:last-child { border-radius: 0 4px 4px 0; }
-.GallerySizeButton.state-selected, .GallerySizeButton:focus-visible { z-index: 1; }
+.GallerySizeButton.state-selected { z-index: 1; }
 .GallerySizeIcon {
     display: grid; grid-template-columns: repeat(var(--gallery-size-icon-columns), 1fr);
     grid-template-rows: repeat(var(--gallery-size-icon-columns), 1fr);

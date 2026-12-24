@@ -64,7 +64,7 @@ export async function createResultShareImage(result, layout, signal) {
     const stage = document.createElement('div'); stage.className = 'ResultShareStage'; stage.inert = true; stage.setAttribute('aria-hidden', 'true');
     const image = document.createElement('div'); image.className = 'ResultShareImage texture-share-backdrop';
     const logo = document.createElement('img'); logo.className = 'ResultShareLogo'; logo.src = `${import.meta.env.BASE_URL}assets/my-palette-logo.png`;
-    const paper = document.createElement('div'); paper.className = 'JournalViewport texture-journal-page ResultSharePaper';
+    const paper = document.createElement('div'); paper.className = 'JournalViewport texture-journal-page ResultSharePaper texture-bound-paper JournalPage';
     const cover = createResultCover(result, layout); paper.append(cover.element);
     const copyright = document.createElement('div'); copyright.className = 'ResultShareCopyright texture-share-paper';
     copyright.textContent = `© ${APP_COPYRIGHT.holder} ${APP_COPYRIGHT.year} | ${APP_COPYRIGHT.portal}`;

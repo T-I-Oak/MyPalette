@@ -16,6 +16,7 @@
 .texture-group-start { border-left: 1px solid var(--ui-group-border); }
 .texture-toggle[aria-pressed="true"] { background: var(--ui-selected-surface); border-color: var(--ui-selected-border); }
 .texture-section-heading { background: var(--ui-section-heading); }
-
 .texture-surface-warm { background: var(--ui-surface-warm); border-color: var(--ui-border); }
 .texture-surface-cool { background: var(--ui-surface-cool); border-color: var(--ui-border); }
+.texture-editable.state-editable { border: 1px solid var(--ui-control-border); }
+.texture-editable.state-editable:hover { background: var(--ui-control-hover); }

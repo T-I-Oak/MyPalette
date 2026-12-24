@@ -12,12 +12,12 @@ export function createSettings(host, { resetRecords = resetGalleryRecords, onRec
     const controller = new AbortController(), { signal } = controller;
     const button = document.createElement('button');
     button.type = 'button'; button.tabIndex = -1;
-    button.className = 'Button SettingsButton texture-raised';
+    button.className = 'Button SettingsButton texture-raised texture-bordered';
     button.setAttribute('aria-haspopup', 'dialog'); button.setAttribute('aria-expanded', 'false');
     bindAttribute(button, 'aria-label', () => gameText('settings'));
     button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="m9 2-.7 3-2 .9-2.7-.9-2 3.5L3.8 11v2l-2.2 2.5 2 3.5 2.7-.9 2 .9.7 3h4l.7-3 2-.9 2.7.9 2-3.5L19.2 13v-2l2.2-2.5-2-3.5-2.7.9-2-.9-.7-3Z"/><circle cx="11" cy="12" r="3.3"/></svg>';
     const dialog = document.createElement('section');
-    dialog.className = 'SettingsDialog texture-paper';
+    dialog.className = 'SettingsDialog texture-paper texture-scrollable-paper';
     dialog.setAttribute('aria-labelledby', 'settings-heading');
     const heading = document.createElement('h2'); heading.id = 'settings-heading';
     const language = document.createElement('fieldset'); language.className = 'SettingsChoices';
@@ -29,7 +29,7 @@ export function createSettings(host, { resetRecords = resetGalleryRecords, onRec
     setupLanguageSelector(selector, ['ja', 'en']);
     const choices = [...selector.children].map(option => {
         const choice = document.createElement('button'); choice.type = 'button'; choice.tabIndex = -1;
-        choice.className = 'Button SettingsLanguage texture-raised';
+        choice.className = 'Button SettingsLanguage texture-raised texture-bordered';
         choice.dataset.language = option.value; choice.textContent = option.textContent;
         choice.addEventListener('click', () => setLanguage(option.value), { signal });
         language.append(choice); return choice;
@@ -48,7 +48,7 @@ export function createSettings(host, { resetRecords = resetGalleryRecords, onRec
     let aligned = loadCardAlignment(), statusKey = '';
     const alignmentChoices = [false, true].map(value => {
         const choice = document.createElement('button'); choice.type = 'button'; choice.tabIndex = -1;
-        choice.className = 'Button SettingsAlignmentChoice texture-raised'; choice.dataset.alignment = String(value);
+        choice.className = 'Button SettingsAlignmentChoice texture-raised texture-bordered'; choice.dataset.alignment = String(value);
         bindText(choice, () => gameText(value ? 'settingOn' : 'settingOff'));
         choice.addEventListener('click', () => {
             if (aligned === value) return;
@@ -70,7 +70,7 @@ export function createSettings(host, { resetRecords = resetGalleryRecords, onRec
     const records = document.createElement('fieldset'); records.className = 'SettingsRecords';
     const recordsLegend = document.createElement('legend'); bindText(recordsLegend, () => gameText('records'));
     const reset = document.createElement('button'); reset.type = 'button'; reset.tabIndex = -1;
-    reset.className = 'Button SettingsReset texture-danger'; bindText(reset, () => gameText('resetRecords'));
+    reset.className = 'Button SettingsReset texture-danger texture-bordered'; bindText(reset, () => gameText('resetRecords'));
     records.append(recordsLegend, reset); controls.append(alignment, records);
     const confirmation = document.createElement('section'); confirmation.className = 'SettingsResetConfirmation'; confirmation.hidden = true;
     const warning = document.createElement('p'); bindText(warning, () => gameText('resetRecordsWarning'));
@@ -82,11 +82,10 @@ export function createSettings(host, { resetRecords = resetGalleryRecords, onRec
         confirming = show; confirmation.hidden = !show; controls.hidden = show; language.hidden = show;
         footer.hidden = show; ongoing.hidden = !isGameInProgress();
         heading.textContent = gameText(show ? 'resetRecordsTitle' : 'settings');
-        (show ? actions.firstElementChild : reset).focus({ preventScroll: true });
     }
     for (const [className, label, accept] of [['SettingsResetCancel', 'settingsCancel', false], ['SettingsResetAccept', 'resetRecords', true]]) {
         const action = document.createElement('button'); action.type = 'button'; action.tabIndex = -1;
-        action.className = `Button ${className} ${accept ? 'texture-danger' : 'texture-raised'}`; bindText(action, () => gameText(label));
+        action.className = `Button texture-bordered ${className} ${accept ? 'texture-danger' : 'texture-raised'}`; bindText(action, () => gameText(label));
         action.addEventListener('click', () => {
             if (!accept) { confirmReset(false); notify(''); return; }
             resetRecords();
@@ -96,9 +95,9 @@ export function createSettings(host, { resetRecords = resetGalleryRecords, onRec
     confirmation.append(warning, ongoing, actions);
     reset.addEventListener('click', () => { notify(''); confirmReset(true); }, { signal });
     const closeButton = document.createElement('button'); closeButton.type = 'button'; closeButton.tabIndex = -1;
-    closeButton.className = 'Button SettingsClose texture-raised'; bindText(closeButton, () => gameText('close'));
+    closeButton.className = 'Button SettingsClose texture-raised texture-bordered'; bindText(closeButton, () => gameText('close'));
     closeButton.addEventListener('click', close, { signal });
-    const footer = document.createElement('div'); footer.className = 'SettingsFooter'; footer.append(closeButton);
+    const footer = document.createElement('div'); footer.className = 'SettingsFooter texture-fine-rule'; footer.append(closeButton);
     dialog.append(heading, language, controls, confirmation, status, footer); host.append(button);
     function close() {
         if (!closeModal) return;

@@ -4,7 +4,7 @@ import { gameText } from './game/gameMessages.js';
 import { getActiveLanguage, onLanguageChange } from '../../GameWorksOAK/src/lib/core/i18n.js';
 import { initializeAppVersion } from './version.js';
 import { createTitleScreen } from './ui/createTitleScreen.js';
-import { preventBrowserZoom, preventBrowserContextMenu } from './ui/browserInteraction.js';
+import { preventBrowserZoom, preventBrowserContextMenu, preventGameControlFocus } from './ui/browserInteraction.js';
 import './ui/browserInteraction.css';
 import { titleMenuEntries } from './ui/title/menuEntries.js';
 import { createLayoutScreen } from './ui/screenLayout/createLayoutScreen.js';
@@ -37,6 +37,7 @@ const unsubscribeLanguage = onLanguageChange(() => {
     refreshLocalized(document.body);
 });
 document.documentElement.lang = getActiveLanguage();
+const disposeGameControlFocus = preventGameControlFocus(document.body);
 const disposeBrowserZoom = preventBrowserZoom(document.body);
 const disposeBrowserContextMenu = preventBrowserContextMenu(document.body);
 if (import.meta.hot) import.meta.hot.dispose(() => {
@@ -45,6 +46,7 @@ if (import.meta.hot) import.meta.hot.dispose(() => {
     activePresentation?.dispose(); activePresentation = null;
     unsubscribeLanguage();
     settingsUI.dispose();
+    disposeGameControlFocus();
     disposeBrowserZoom();
     disposeBrowserContextMenu();
 });

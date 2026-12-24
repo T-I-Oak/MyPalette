@@ -45,7 +45,7 @@ export function createGalleryViewer(screen, records, definitions) {
         restoreBackground = makeInert(screen.children);
         zoom = createElement('div', 'GalleryZoom texture-scrim'); zoom.setAttribute('role', 'dialog'); zoom.setAttribute('aria-modal', 'true');
         bindAttribute(zoom, 'aria-label', () => cardName(id));
-        const frame = createElement('div', 'GalleryCard GalleryZoomFrame'); frame.dataset.grade = id[0];
+        const frame = createElement('div', 'GalleryCard GalleryZoomFrame texture-graded'); frame.dataset.grade = id[0];
         const exhibit = createElement('div', 'GalleryExhibit texture-unpainted');
         const frameSurface = framedArtwork(id, step);
         frameSurface.querySelector('.PaintingArtwork').classList.add('GalleryZoomArtwork');

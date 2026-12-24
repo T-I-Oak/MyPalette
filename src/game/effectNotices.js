@@ -25,7 +25,7 @@ export function createEffectNotices(root) {
     function block(event, text) {
         const effects = event.timing === 'special' ? specialNoticeEffects(event.effects) : event.effects;
         const node = paintingBlock(event.timing, effectBody(effects), event.timing === 'special' ? '★' : text[event.timing]);
-        node.classList.add('EffectNotice', 'texture-paper'); node.dataset.noticeId = event.id;
+        node.classList.add('EffectNotice', 'texture-notification', 'texture-paper'); node.dataset.noticeId = event.id;
         return node;
     }
     const queue = createEffectNoticeQueue({

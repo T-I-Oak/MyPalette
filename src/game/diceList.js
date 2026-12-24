@@ -27,20 +27,20 @@ export function createDiceList(host, toggleDie, onVisibilityChange = () => {}) {
     let emptyNode = null;
     let acquireCandidate, canAcquire = false, renderedRequest = null;
     const panel = document.createElement('section');
-    panel.className = 'DiceList texture-tinted texture-modal-shadow'; panel.hidden = true;
+    panel.className = 'DiceList texture-tinted texture-modal-shadow texture-heavy-outline'; panel.hidden = true;
     panel.setAttribute('role','dialog'); bindAttribute(panel, 'aria-label', () => gameText('diceList'));
     const heading = document.createElement('header'); heading.className = 'DiceListHeading texture-label-inverse';
     const title = document.createElement('span'); bindText(title, () => gameText('diceList'));
-    const close = button('', 'Button DiceListClose texture-raised');
+    const close = button('', 'Button DiceListClose texture-raised texture-bordered');
     bindAttribute(close, 'aria-label', () => gameText('closeDiceList'));
     close.append(controlIconElement('close'));
     heading.append(title,close);
     const scroll = document.createElement('div'); scroll.className = 'DiceListScroll';
-    const section = document.createElement('section'); section.className = 'DiceListSection FramedSection texture-frame texture-divided state-framed';
+    const section = document.createElement('section'); section.className = 'DiceListSection FramedSection texture-frame texture-divided state-framed texture-bordered';
     bindAttribute(section, 'aria-label', () => gameText('ownedDice'));
-    const content = document.createElement('div'); content.className = 'DiceListSections';
+    const content = document.createElement('div'); content.className = 'DiceListSections texture-section-outline';
     const candidates = document.createElement('section');
-    candidates.className = 'DiceListCandidates FramedSection texture-frame texture-divided state-framed'; candidates.hidden = true;
+    candidates.className = 'DiceListCandidates FramedSection texture-frame texture-divided state-framed texture-bordered'; candidates.hidden = true;
     content.append(candidates,section); scroll.append(content);
     const scrollArea=document.createElement('div');scrollArea.className='DiceListScrollArea';
     scrollArea.append(scroll);panel.append(heading,scrollArea);host.append(panel);
@@ -94,7 +94,7 @@ export function createDiceList(host, toggleDie, onVisibilityChange = () => {}) {
     function faceElements(die) {
         const faces = document.createElement('div'); faces.className = 'DiceListFaces';
         die.faces.forEach((face,index) => {
-            const target = button('', 'DiceListFace texture-paper-muted texture-glow');
+            const target = button('', 'DiceListFace texture-paper-muted texture-glow texture-heavy-outline');
             bindAttribute(target, 'aria-label', () => gameText('face', { index: index + 1, description: faceExplanation(face) }));
             target.dataset.faceIndex = index;
             target.classList.toggle('state-current',die.current === index);
@@ -119,9 +119,9 @@ export function createDiceList(host, toggleDie, onVisibilityChange = () => {}) {
                 bindText(title, () => gameText('acquireDice', { lifetime: gameText(request.options[0].lifetime), index: request.acquisitionIndex, count: request.acquisitionCount }));
                 candidates.append(title);
                 for (const option of request.options) {
-                    const row = document.createElement('div'); row.className = 'DiceListRow'; row.dataset.candidateId = option.id;
+                    const row = document.createElement('div'); row.className = 'DiceListRow texture-row-divider'; row.dataset.candidateId = option.id;
                     const faces = faceElements(option);
-                    const choose = button('', 'Button DiceListAcquire texture-raised');
+                    const choose = button('', 'Button DiceListAcquire texture-raised texture-bordered');
                     bindAttribute(choose, 'aria-label', () => gameText('candidate', { index: Number(option.id) + 1 }));
                     bindText(choose, () => gameText('gain'));
                     choose.addEventListener('click',() => {
@@ -151,8 +151,8 @@ export function createDiceList(host, toggleDie, onVisibilityChange = () => {}) {
             let row = rows.get(die.id);
             const signature = JSON.stringify([die.faces,die.current,die.used,die.lifetime]);
             if (!row || row.signature !== signature) {
-                const node = document.createElement('div'); node.className = 'DiceListRow'; node.dataset.dieId = die.id;
-                const visual = button('', 'DiceListVisual texture-clear');
+                const node = document.createElement('div'); node.className = 'DiceListRow texture-row-divider'; node.dataset.dieId = die.id;
+                const visual = button('', 'DiceListVisual texture-clear texture-bold-outline');
                 bindAttribute(visual, 'aria-label', () => gameText('toggleDie'));
                 const canvas = document.createElement('canvas'); canvas.setAttribute('aria-hidden','true');
                 // An unresolved die has no preview top face that could be mistaken for its result.

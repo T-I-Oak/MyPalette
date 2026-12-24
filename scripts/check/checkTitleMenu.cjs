@@ -52,16 +52,19 @@ async function checkLayout(page, count, [width, height]) {
         await page.route(fixture, route => route.fulfill({
             contentType: 'text/html; charset=utf-8',
             body: `<!doctype html><html lang="ja" style="height:100%"><meta name="viewport" content="width=device-width">
-                <body style="margin:0;height:100%"><script type="module">
+                <body class="theme-atelier" style="margin:0;height:100%"><script type="module">
                 import { createTitleScreen } from './src/ui/createTitleScreen.js';
+                import { createSettings } from './src/ui/createSettings.js';
+                import { initializeAppVersion } from './src/version.js';
                 import { titleMenuEntries } from './src/ui/title/menuEntries.js';
                 import './src/ui/theme.css';
                 import './src/ui/layout.css';
                 import './src/ui/textures.css';
                 import './src/ui/states.css';
                 const select = label => () => { document.body.dataset.selection = label; };
-                const title = createTitleScreen('0.26.0', { onSettings: select('設定') });
+                const title = createTitleScreen(initializeAppVersion());
                 document.body.append(title.screen);
+                createSettings(document.body);
                 window.showItems = count => title.setMenuItems(titleMenuEntries.slice(0, count).map(entry => ({
                     ...entry, onSelect: select(entry.label),
                 })));
@@ -82,10 +85,14 @@ async function checkLayout(page, count, [width, height]) {
             assert.deepEqual(await checkLayout(page, count, sizes[0]), initial);
         }
         await page.evaluate(() => window.showItems(3));
-        for (const label of ['ゲーム開始', '記録', 'ギャラリー', '設定']) {
+        for (const label of ['ゲーム開始', '記録', 'ギャラリー']) {
             await page.getByRole('button', { name: label, exact: true }).click();
             assert.equal(await page.locator('body').getAttribute('data-selection'), label);
         }
+        await page.getByRole('button', { name: '設定', exact: true }).click();
+        assert.equal(await page.locator('.SettingsDialog').isVisible(), true);
+        await page.getByRole('button', { name: '閉じる', exact: true }).click();
+        assert.equal(await page.locator('.SettingsDialog').count(), 0);
         assert.deepEqual(errors, []);
         console.log('PASS: 1–3 title menu items, live resize in both directions, 3:2 art, no scrolling, menu actions');
     } finally {

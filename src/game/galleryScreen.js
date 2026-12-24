@@ -36,7 +36,7 @@ export function createGalleryScreen(root, records, definitions, onExit) {
     let selectedSize = EXHIBIT_SIZES.find(size => size.id === savedSize);
     const sizeButtons = EXHIBIT_SIZES.map(size => {
         const { label, iconColumns } = size;
-        const choice = createElement('button', 'Button texture-raised GallerySizeButton');
+        const choice = createElement('button', 'Button texture-raised GallerySizeButton texture-bordered');
         choice.type = 'button';
         choice.tabIndex = -1;
         bindAttribute(choice, 'aria-label', () => gameText(label));
@@ -69,7 +69,7 @@ export function createGalleryScreen(root, records, definitions, onExit) {
     const viewer = createGalleryViewer(screen, records, definitions);
     for (const id of Object.keys(records.cards).sort()) {
         const step = records.cards[id];
-        const card = createElement('article', 'GalleryCard'); card.dataset.cardId = id; card.dataset.grade = id[0];
+        const card = createElement('article', 'GalleryCard texture-graded'); card.dataset.cardId = id; card.dataset.grade = id[0];
         const surface = createElement('button', 'GalleryExhibit texture-unpainted'); surface.type = 'button'; surface.tabIndex = -1;
         surface.dataset.selectedStep = String(step); bindAttribute(surface, 'aria-label', () => cardName(id));
         const frame = framedArtwork(id, step);

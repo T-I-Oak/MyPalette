@@ -1,9 +1,9 @@
 .CardIconSequence { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; max-width: 100%; }
 .CardIcon { display: inline-flex; align-items: center; flex: 0 0 auto; min-width: 24px; min-height: 32px; border-radius: 4px; }
 .CardIcon canvas { display: block; height: 40px; width: auto; }
-.IconConnector { flex: 0 0 auto; font-size: 16px; color: var(--ui-text-muted); }
+.IconConnector { flex: 0 0 auto; font-size: 16px; }
 .GameBrowserSurface > .IconTooltip { z-index: var(--oak-layer-game); }
-.IconTooltip { position: fixed; z-index: 10000; max-width: min(360px, calc(100vw - 16px)); padding: 8px 12px; border: 1px solid var(--ui-border); border-radius: 5px; color: var(--ui-text); background: var(--ui-surface); font-size: 13px; pointer-events: none; overflow-wrap: anywhere; }
+.IconTooltip { position: fixed; z-index: 10000; max-width: min(360px, calc(100vw - 16px)); padding: 8px 12px; border-radius: 5px; font-size: 13px; pointer-events: none; overflow-wrap: anywhere; }
 .CardIcon[data-goal-condition] { cursor: pointer; }
 .EffectBody { display: grid; gap: 8px; min-width: 0; }
 .EffectBodyRow { display: flex; align-items: center; gap: 10px; min-width: 0; }

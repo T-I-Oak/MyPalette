@@ -29,7 +29,7 @@ export function createScrollBar(viewport, content, {
     element.setAttribute('aria-orientation', orientation);
     element.tabIndex = -1;
     const thumb = document.createElement('div');
-    thumb.className = `ScrollThumb ${thumbTexture}`;
+    thumb.className = `ScrollThumb texture-grip ${thumbTexture}`;
     element.append(thumb);
 
     const controller = new AbortController();
