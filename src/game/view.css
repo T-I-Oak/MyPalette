@@ -6,12 +6,11 @@
 .GameCardActions { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-top: 5px; width: min(100%, 260px); margin-inline: auto; }
 .GameCardActions > :last-child { margin-left: auto; }
 .GameCardActions:empty { display: none; }
-.state-achievable { color: var(--ui-success-text); font-weight: 700; }
 .GameCardDetail {
     position: fixed; inset: 0; z-index: 9500;
     display: grid; place-items: center; overflow: auto;
     padding: 10px; box-sizing: border-box; overscroll-behavior: contain;
-    color: var(--ui-text); pointer-events: auto;
+    pointer-events: auto;
 }
 .GameCardDetail > .GameCardSlot { max-width: 100%; margin: auto; }
 .GameCardDetail .Button { min-height: 30px; padding: 4px 12px; font-size: 24px; }

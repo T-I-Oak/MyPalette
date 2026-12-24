@@ -2,9 +2,8 @@ import { bindLocalized, bindText, bindAttribute } from './ui/localization.js';
 import { effectIconCanvas, goalIconCanvas, iconAspect } from './icons/render.js';
 import { effectIconPlan, goalIconPlan } from './icons/iconPlan.js';
 import { faceCanvas } from './dice/icons.js';
-import { describeEffect, describeGoals } from './cardSummary.js';
 import './cardIcons.css';
-import { EFFECTS, SPECIAL_FACE_EFFECTS } from './effectCatalog.js';
+import { SPECIAL_FACE_EFFECTS } from './effectCatalog.js';
 import { cardMessages } from './game/cardMessages.js';
 import { paintingBlockIcon } from './game/paintingBlockIcon.js';
 import { createIconPopovers } from './iconPopovers.js';
@@ -32,7 +31,7 @@ const iconPopovers = createIconPopovers({
     releasePopup: releasePaintingIcons,
 });
 function effectGraphic(effect, interactive = true, shared = false) {
-    const node = icon(effect, cardMessages().describeEffect(effect), effectIconCanvas, null, effectIconPlan(effect), false, shared);
+    const node = createCardIcon(effect, cardMessages().describeEffect(effect), effectIconCanvas, null, effectIconPlan(effect), false, shared);
     bindAttribute(node, 'aria-label', () => cardMessages().describeEffect(effect));
     if (interactive) iconPopovers.bind(node, effect);
     return node;
@@ -54,7 +53,7 @@ function descriptionBody(value) {
     const text = cardMessages();
     const description = value.kind === 'face' ? text.describeGoal(value.face) : text.iconDescriptions[value.kind];
     const graphic = value.kind === 'face'
-        ? icon(value.face, description, goalIconCanvas, null, goalIconPlan(value.face), false)
+        ? createCardIcon(value.face, description, goalIconCanvas, null, goalIconPlan(value.face), false)
         : paintingBlockIcon(value.kind, description);
     const body = el(undefined, 'EffectBody');
     const row = el(undefined, 'EffectBodyRow');
@@ -78,17 +77,10 @@ const paintingObserver = typeof ResizeObserver === 'undefined' ? null : new Resi
         iconPopovers.refresh();
     }
 });
-function icon(value, description, render, edit, plan, withTooltip = true, shared = false) {
+export function createCardIcon(value, description, render, decorate, plan, withTooltip = true, shared = false) {
     const node = el(undefined, 'CardIcon');
-    if (edit) node.tabIndex = -1;
-    node.setAttribute('role', edit ? 'button' : 'img'); node.setAttribute('aria-label', description);
-    if (edit) {
-        node.classList.add('state-editable');
-        node.addEventListener('click', edit);
-        node.addEventListener('keydown', event => {
-            if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); edit(); }
-        });
-    }
+    node.setAttribute('role', 'img'); node.setAttribute('aria-label', description);
+    decorate?.(node);
     // 描画失敗が設定フォームの生成・修正操作を中断しないよう、描画は別タスクで行う。
     if (plan) {
         const frame = el(undefined, 'PaintingIconFrame');
@@ -149,7 +141,7 @@ export function paintingIcons(values, kind, describe, shared = false) {
         if (kind === 'goal') {
             const condition = Object.fromEntries(Object.entries({ material: value.material, color: value.color })
                 .filter(([, entry]) => entry !== null));
-            const goal = icon(condition, describe(value), goalIconCanvas, null, goalIconPlan(condition), false, shared);
+            const goal = createCardIcon(condition, describe(value), goalIconCanvas, null, goalIconPlan(condition), false, shared);
             bindAttribute(goal, 'aria-label', () => cardMessages().describeGoal(value));
             goal.dataset.goalCondition = JSON.stringify(condition);
             iconPopovers.bind(goal, { kind: 'face', face: condition });
@@ -160,28 +152,6 @@ export function paintingIcons(values, kind, describe, shared = false) {
     }
     return row;
 }
-export function goalIcons(goals, edit) {
-    const row = el(undefined, 'CardIconSequence');
-    if (!goals.length) row.textContent = '目標なし';
-    goals.forEach((goal, i) => {
-        if (i && goal.join === 'or') row.append(el('|', 'IconConnector'));
-        const value = Object.fromEntries(Object.entries({material: goal.material, color: goal.color}).filter(([, value]) => value !== null));
-        row.append(icon(value, describeGoals([goal]), goalIconCanvas, edit && (() => edit(i))));
-    });
-    return row;
-}
-export function effectIcons(effects, edit) {
-    const row = el(undefined, 'CardIconSequence');
-    if (!effects.length) row.textContent = '効果なし';
-    effects.forEach((effect, i) => row.append(icon(effect, describeEffect(effect), effectIconCanvas, edit && (() => edit(i)))));
-    return row;
-}
 export function dieFaceIcon(face, lifetime, description) {
-    return icon(face, description, (value, height) => faceCanvas(value, lifetime, height));
-}
-export function effectTypeIcon(type, variant, description) {
-    const definition = EFFECTS.find(effect => effect.type === type);
-    const example = Object.fromEntries([['type', type], ...definition.fields.map(field =>
-        [field.name, ['face', 'lifetime'].includes(field.name) ? variant : field.options ? field.options[0] : 1])]);
-    return icon(example, description, effectIconCanvas);
+    return createCardIcon(face, description, (value, height) => faceCanvas(value, lifetime, height));
 }

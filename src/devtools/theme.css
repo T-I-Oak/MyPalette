@@ -1,0 +1,13 @@
+.theme-atelier {
+    --ui-control-hover: #e9e0ce;
+    --ui-draft-text: #755013;
+    --ui-table-heading: #e4ddcd;
+    --ui-table-border: #ddd5c5;
+    --ui-link: #235e68;
+    --ui-table-stripe: #f5f2ea;
+    --ui-table-hover: #e8f1ed;
+    --ui-group-border: #c3b89f;
+    --ui-section-heading: #e8e1d2;
+    --ui-surface-warm: var(--ui-on-primary);
+    --ui-surface-cool: #98d5ed;
+}

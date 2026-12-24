@@ -13,6 +13,8 @@ export function framedArtwork(id, step) {
 
 export function galleryCertificate(id, step) {
     const certificate = paintingCertificate(id);
+    certificate.classList.add('texture-inset-outline');
+    certificate.querySelector('.PaintingAtelierSignature').classList.add('texture-inset-divider');
     if (step === 3) {
         const ribbon = createElement('img', 'GalleryCompletionRibbon');
         ribbon.src = `${import.meta.env.BASE_URL}assets/gallery/completion-ribbon.png`;

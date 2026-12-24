@@ -46,11 +46,11 @@ export function createGalleryViewer(screen, records, definitions) {
         zoom = createElement('div', 'GalleryZoom texture-scrim'); zoom.setAttribute('role', 'dialog'); zoom.setAttribute('aria-modal', 'true');
         bindAttribute(zoom, 'aria-label', () => cardName(id));
         const frame = createElement('div', 'GalleryCard GalleryZoomFrame'); frame.dataset.grade = id[0];
-        const exhibit = createElement('div', 'GalleryExhibit');
+        const exhibit = createElement('div', 'GalleryExhibit texture-unpainted');
         const frameSurface = framedArtwork(id, step);
         frameSurface.querySelector('.PaintingArtwork').classList.add('GalleryZoomArtwork');
         const plaques = createElement('div', 'GalleryZoomPlaques');
-        const statistics = createElement('div', 'GalleryStatistics texture-paper-message');
+        const statistics = createElement('div', 'GalleryStatistics texture-paper-message texture-fine-outline');
         achievementRates(records, id).forEach(([numerator, denominator], index) => {
             const row = createElement('div', 'GalleryStatistic');
             const label = createElement('span', '');

@@ -12,10 +12,10 @@ async function setup(t, { language = 'ja' } = {}) {
     settings.cards[0].steps[0].goals = [{ material: 'pastel', color: 'red' }, { material: 'brush', color: 'blue' }];
     const icon = value => { const node = document.createElement('span'); node.textContent = JSON.stringify(value); return node; };
     const { mountEvaluationEditor } = await loadOrchestrator(t, new URL('../../src/evaluationEditor.js', import.meta.url), {
-        './cardIcons.js': { effectTypeIcon: icon },
+        './devtools/cardIcons.js': { effectTypeIcon: icon },
     });
     const { mountEditor } = await loadOrchestrator(t, new URL('../../src/editor.js', import.meta.url), {
-        './cardIcons.js': { goalIcons: icon, effectIcons: icon },
+        './devtools/cardIcons.js': { goalIcons: icon, effectIcons: icon },
         './evaluationEditor.js': { mountEvaluationEditor },
         './probabilityDisplay.js': { createProbabilityDisplay: () => ({ output: icon, difficultyOutput: icon, controls: () => icon('controls') }) },
     });

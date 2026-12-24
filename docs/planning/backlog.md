@@ -16,12 +16,6 @@
 
 ### 3. 実装基盤の改善
 
-#### MP80-10: 機能クラス内に残る質感指定の分離（style.css／view.css／galleryScreen.css側）
-
-- 改善（v0.80定期見直し D-4）: CSSの責務分離として、機能クラス内に残る質感指定を分離する。判断基準はスタイルガイドの層分離であり、構造はlayout層、線の太さ・様式・色や質感は質感層に置く。
-- galleryScreen.css の `.GalleryTitle`（color/background/border/shadow）と `.GalleryStatistics`（枠幅）も対象に含める（v0.90定期見直し S-5）。
-- spec/11の責務分離が未完了である旨の宣言はv0.80定期見直しで除去した。残る分離はMP80-10〜MP80-12で扱う。
-
 #### MP80-11: 色リテラルのテーマ変数化（card.css、titleScreen.css等）
 
 - 改善（v0.80定期見直し D-4）: CSSの責務分離として、色リテラルをテーマ変数へ寄せる。判断基準はスタイルガイドの層分離であり、構造はlayout層、線の太さ・様式・色や質感は質感層に置く。

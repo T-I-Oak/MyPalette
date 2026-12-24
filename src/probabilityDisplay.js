@@ -41,12 +41,12 @@ export function createProbabilityDisplay() {
         if (!requested) worker.postMessage({ key, goals, diceCount: n });
     }
     function output(goals, grade) {
-        const element = document.createElement('output'); element.className = 'Probability';
+        const element = document.createElement('output'); element.className = 'Probability texture-link';
         element.dataset.goals = JSON.stringify(goals); element.dataset.grade = grade;
         element.setAttribute('aria-label', `${grade}の目標達成確率`); refresh(element); return element;
     }
     function difficultyOutput(steps, grade) {
-        const wrapper = document.createElement('span'); wrapper.className = 'CardDifficulty';
+        const wrapper = document.createElement('span'); wrapper.className = 'CardDifficulty texture-link';
         const value = document.createElement('output'); value.setAttribute('aria-label', 'カードの難易度');
         const sources = document.createElement('span'); sources.hidden = true;
         const probabilities = steps.map(step => output(step.goals, grade));
@@ -66,7 +66,7 @@ export function createProbabilityDisplay() {
         group.title = '各出目は18通りが等確率。1個／全個のリロール1回を最適選択。設定は保存しません。';
         for (const grade of ['A', 'B', 'C']) {
             const label = document.createElement('label'); label.textContent = `${grade}=`;
-            const input = document.createElement('input'); input.type = 'number'; input.min = '1'; input.max = String(MAX_PROBABILITY_DICE); input.step = '1'; input.value = dice[grade];
+            const input = Object.assign(document.createElement('input'), { className: 'texture-outlined texture-focus' }); input.type = 'number'; input.min = '1'; input.max = String(MAX_PROBABILITY_DICE); input.step = '1'; input.value = dice[grade];
             input.setAttribute('aria-label', `グレード${grade}の通常ダイス数`);
             input.addEventListener('input', () => {
                 dice[grade] = input.valueAsNumber;

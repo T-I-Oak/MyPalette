@@ -23,7 +23,7 @@ const EXHIBIT_SIZES = [
 
 export function createGalleryScreen(root, records, definitions, onExit) {
     const screen = createElement('section', 'GalleryScreen');
-    const title = createElement('h1', 'GalleryTitle'); bindText(title, () => gameText('gallery'));
+    const title = createElement('h1', 'GalleryTitle texture-paper-message texture-outlined texture-soft-shadow'); bindText(title, () => gameText('gallery'));
     const viewport = createElement('div', 'GalleryViewport');
     const content = createElement('div', 'GalleryContent'); viewport.append(content);
     const room = createElement('div', 'GalleryRoom'); room.setAttribute('aria-hidden', 'true');
@@ -42,7 +42,7 @@ export function createGalleryScreen(root, records, definitions, onExit) {
         bindAttribute(choice, 'aria-label', () => gameText(label));
         choice.setAttribute('aria-pressed', String(size === selectedSize));
         choice.classList.toggle('state-selected', size === selectedSize);
-        const icon = createElement('span', 'GallerySizeIcon');
+        const icon = createElement('span', 'GallerySizeIcon texture-grid');
         icon.setAttribute('aria-hidden', 'true');
         icon.style.setProperty('--gallery-size-icon-columns', iconColumns);
         for (let cell = 0; cell < iconColumns ** 2; cell++) icon.append(createElement('span', ''));
@@ -70,7 +70,7 @@ export function createGalleryScreen(root, records, definitions, onExit) {
     for (const id of Object.keys(records.cards).sort()) {
         const step = records.cards[id];
         const card = createElement('article', 'GalleryCard'); card.dataset.cardId = id; card.dataset.grade = id[0];
-        const surface = createElement('button', 'GalleryExhibit'); surface.type = 'button'; surface.tabIndex = -1;
+        const surface = createElement('button', 'GalleryExhibit texture-unpainted'); surface.type = 'button'; surface.tabIndex = -1;
         surface.dataset.selectedStep = String(step); bindAttribute(surface, 'aria-label', () => cardName(id));
         const frame = framedArtwork(id, step);
         surface.append(frame, galleryCertificate(id, step)); surface.addEventListener('click', () => viewer.open(id, step, surface));
