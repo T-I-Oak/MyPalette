@@ -5,6 +5,16 @@ const el = (tag, text, className) => {
     const node = document.createElement(tag); if (tag === 'button') node.tabIndex = -1;
     if (text !== undefined) node.textContent = text;
     if (className) node.className = className;
+
+    const tones = { Draft: 'draft', Step: 'section-rule', EditorNotice: 'notice', CardDifficulty: 'link', CardScore: 'link', Probability: 'link', OverviewCardLink: 'link', OverviewTable: 'striped', 'step-start': 'group-start' };
+    for (const token of node.className.split(' ')) if (tones[token]) node.classList.add('texture-' + tones[token]);
+    node.classList.add('texture-focus');
+    if (['input', 'select'].includes(tag)) node.classList.add('texture-control');
+    if (tag === 'input') node.classList.add('texture-check');
+    if (tag === 'fieldset') node.classList.add('texture-group');
+    if (tag === 'button') node.classList.add('texture-toggle', 'texture-current');
+    if (['th', 'td'].includes(tag)) node.classList.add('texture-row-rule');
+    if (tag === 'thead') node.classList.add('texture-heading');
     return node;
 };
 export function mountEvaluationEditor(root, settings, changed) {

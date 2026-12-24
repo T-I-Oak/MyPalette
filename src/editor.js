@@ -15,6 +15,17 @@ function el(tag, text, className) {
     const item = document.createElement(tag); if (tag === 'button') item.tabIndex = -1;
     if (text !== undefined) item.textContent = text;
     if (className) item.className = className;
+
+    const tones = { Draft: 'draft', Step: 'section-rule', EditorNotice: 'notice', CardDifficulty: 'link', CardScore: 'link', Probability: 'link', OverviewCardLink: 'link', OverviewTable: 'striped', 'step-start': 'group-start' };
+    for (const token of item.className.split(' ')) if (tones[token]) item.classList.add('texture-' + tones[token]);
+    item.classList.add('texture-focus');
+    if (['input', 'select'].includes(tag)) item.classList.add('texture-control');
+    if (tag === 'input') item.classList.add('texture-check');
+    if (tag === 'fieldset') item.classList.add('texture-group');
+    if (tag === 'button') item.classList.add('texture-toggle', 'texture-current');
+    if (tag === 'h3') item.classList.add('texture-section-heading');
+    if (['th', 'td'].includes(tag)) item.classList.add('texture-cell');
+    if (tag === 'th') item.classList.add('texture-heading');
     return item;
 }
 function button(text, action) {
@@ -64,7 +75,7 @@ export function mountEditor(root, savedDocument, savedRevision, savedEvaluation)
     wrapLabel.append(wrap, document.createTextNode('詳細を折り返す')); views.append(wrapLabel);
     const sidebar = el('nav', undefined, 'CardList Surface texture-paper'); sidebar.setAttribute('aria-label', 'カード一覧');
     const detail = el('section', undefined, 'CardDetail Surface texture-paper');
-    const summary = el('p'); const saveState = el('span', 'ゲーム設定を読込済み');
+    const summary = el('p', undefined, 'texture-muted'); const saveState = el('span', 'ゲーム設定を読込済み');
     const draft = el('p', undefined, 'Draft');
     const current = () => state.document.cards.find(card => card.id === state.selected);
     function renderDraft() {

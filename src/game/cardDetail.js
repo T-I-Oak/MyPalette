@@ -7,7 +7,7 @@ import { releasePaintingIcons } from '../cardIcons.js';
 import { cardActionButton } from './cardActions.js';
 
 export function showCardDetail({ root, label, createDetail, source, actions, onClose }) {
-    const overlay = document.createElement('div'); overlay.className = 'GameCardDetail texture-scrim';
+    const overlay = document.createElement('div'); overlay.className = 'GameCardDetail texture-scrim texture-text';
     overlay.dataset.open = 'true'; overlay.setAttribute('role', 'dialog');
     overlay.setAttribute('aria-modal', 'true'); bindAttribute(overlay, 'aria-label', () => typeof label === 'function' ? label() : label);
     const detail = createDetail(Number(source.dataset.selectedStep)), face = detail.querySelector('.PaintingCard');
