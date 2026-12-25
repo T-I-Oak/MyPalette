@@ -2,6 +2,8 @@
 
 実施順序と合否判断は[作業フロー](../docs/02.verification_workflow.md)、期待結果は各仕様の検証節を参照する。この文書は実行方法を扱う。必須検証の入口は`scripts/verify.cjs`で、工程の実行と結果の記録は`scripts/lib/verificationRunner.cjs`が担う。
 
+将来のテスト方針・変更選定・コマンド契約は[設計正本](../docs/testing/01.strategy.md)を参照する。設計中の`--plan`・`--full`等は未実装であり、現在のコマンドへ渡さない。
+
 ## 実行環境
 
 Node.js 22.12以上、npm 10以上、復元済み依存と隣接する`../GameWorksOAK/src/lib/`が必要。Playwrightは必須依存へ追加しない。利用可能な既存のPlaywright（playwright-coreも可）のモジュール名または絶対パスを指定する。
