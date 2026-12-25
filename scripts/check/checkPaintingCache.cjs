@@ -17,7 +17,7 @@ if (baseline) {
         .replace("'./playCanvasEffects.js'", "'./tmp_cache_before_playCanvasEffects.js'"));
 }
 (async () => {
-    const browser = await (engine === 'webkit' ? webkit.launch({ headless: true }) : chromium.launch({ channel: 'msedge', headless: true }));
+    const browser = await (engine === 'webkit' ? webkit.launch({ headless: true }) : chromium.launch({ channel: process.env.MYPALETTE_BROWSER_CHANNEL || 'msedge', headless: true }));
     try {
         const page = await browser.newPage();
         await page.goto(new URL('dev.html', base).href);

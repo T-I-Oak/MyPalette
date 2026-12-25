@@ -4,7 +4,7 @@ const fs=require('node:fs'),assert=require('node:assert/strict');
 const settings=JSON.parse(fs.readFileSync('public/data/cards.json','utf8'));
 for(const c of settings.cards)for(const s of c.steps){s.playEffects=[];s.achievementEffects=[];}
 const base=process.argv[2]||'http://127.0.0.1:3000/MyPalette/';
-(async()=>{const browser=await chromium.launch({channel:'msedge',headless:true});try{
+(async()=>{const browser=await chromium.launch({channel:process.env.MYPALETTE_BROWSER_CHANNEL || 'msedge',headless:true});try{
  const page=await browser.newPage({viewport:{width:1200,height:900},reducedMotion:'reduce'}),errors=[];
  page.on('pageerror',e=>errors.push(e.message));
  await page.route(base,r=>r.fulfill({contentType:'text/html',body:`
@@ -61,7 +61,9 @@ import {createLayoutScreen} from './src/ui/screenLayout/createLayoutScreen.js';i
  await page.evaluate(()=>{const g=window.check.session.game,c=g.state.hand[0];g.step(c).playEffects=[{type:'gainColorDice',count:1,lifetime:'temporary',colors:'orange_blue'}];});
  await page.locator('.HandFixedActions .Button').first().click();
  await page.waitForFunction(()=>window.check.session.game.state.dice.length===4&&!window.check.session.game.state.rollRequest,{},{timeout:60000});
- await end.click();await waitDayStart(page);assert.equal((await state()).hand.length,0);assert.equal((await state()).day,1);
+ await end.click();
+ if(await page.locator('.GameConfirmation').count())await page.getByRole('button',{name:'仕事を終える',exact:true}).click();
+ await waitDayStart(page);assert.equal((await state()).hand.length,0);assert.equal((await state()).day,1);
  await releaseDayStart(page);await page.waitForFunction(()=>window.check.session.game.state.phase==='play',{},{timeout:60000});
  assert.equal((await state()).day,2);assert.equal((await state()).hand.length,4);
  assert.deepEqual(errors,[]);console.log('PASS: observation gate, no early draw, disabled attention pulse, automatic start/single/all/effect/acquire rolls, non-target preservation, next day gate');

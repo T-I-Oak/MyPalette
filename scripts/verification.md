@@ -12,7 +12,7 @@ $env:MYPALETTE_BROWSER_CHANNEL = 'msedge'
 npm.cmd run verify
 ```
 
-未指定時は`playwright`と`msedge`。モジュールやブラウザーがなければ前提不足として非ゼロ終了する。環境を整えて再実行し、成功扱いで省略しない。追加検証にはブラウザーチャンネルを固定した既存スクリプトもあり、対象のlaunch設定を確認する。
+未指定時は`playwright`と`msedge`。モジュールやブラウザーがなければ前提不足として非ゼロ終了する。環境を整えて再実行し、成功扱いで省略しない。追加検証のChromium起動も同じ環境変数と既定値を使用する。WebKitを選ぶ分岐はこの指定の対象外。
 
 ## 必須の一括実行
 
@@ -57,14 +57,7 @@ node scripts/check/checkBrowserInteraction.cjs <開発URL>
 | 設定・記録 | checkSettingsI18n.cjs、checkRecordResetAlignment.cjs、checkFixedCardNames.cjs、checkPersonalRecords.cjs、checkRecordsSafeArea.cjs、checkGallery.cjs、checkGalleryZoomSafeArea.cjs | [設定](../docs/spec/21.settings_i18n.md)、[ランキング](../docs/spec/25.personal_ranking.md)、[ギャラリー](../docs/spec/24.gallery.md) |
 | エディター・素材 | checkUseDiceEditor.cjs、checkIconCleanup.cjs | [編集](../docs/spec/08.card_editor.md)、[アイコン](../docs/spec/12.shared_icons.md) |
 
-`checkBoardMotionReview.cjs`と`checkStockReview.cjs`には生成したHTMLの完全URLを渡す。互換入口は下表のとおり実体の検証を実行するため、選定では実体のスクリプトを選ぶ。`checkGameConnection.cjs`はcheckPaletteArea.cjs・checkAutomaticRolls.cjs・checkDiceSelection.cjs・checkAchievementMaterials.cjs（互換入口。実体はcheckCardScene.cjs）・checkCardDiceSearch.cjs・checkIconCleanup.cjsを順次実行する集合入口。個別実行との重複を避ける。Review付き・日誌／共有の配置検証は次節の生成を先に行う。独自HTMLをブラウザー内に作る検証には本番モードを設定しない。
-
-| 互換入口 | 実行される検証 |
-| --- | --- |
-| checkAchievementMaterials.cjs、checkDeckMotion.cjs、checkDiscardMotion.cjs、checkRecycleMotion.cjs、checkStockDiscardMotion.cjs、checkStockMotion.cjs | checkCardScene.cjs |
-| checkConsecutiveAchievements.cjs、checkStockArea.cjs | checkCardSceneLimits.cjs |
-
-互換入口の実行結果は、実体であるカード個体の通し検証／限界検証の結果として記録する。
+`checkBoardMotionReview.cjs`と`checkStockReview.cjs`には生成したHTMLの完全URLを渡す。`checkGameConnection.cjs`はcheckPaletteArea.cjs・checkAutomaticRolls.cjs・checkDiceSelection.cjs・checkCardScene.cjs・checkCardDiceSearch.cjs・checkIconCleanup.cjsを順次実行する集合入口。個別実行との重複を避ける。Review付き・日誌／共有の配置検証は次節の生成を先に行う。独自HTMLをブラウザー内に作る検証には本番モードを設定しない。
 
 ## 確認ページの生成と操作
 
@@ -130,12 +123,10 @@ node scripts/check/checkBrowserInteraction.cjs <開発URL>
 
 ## テスト補助の保守
 
-`tests/implementation/`は対象ソースと同じディレクトリ・ファイル名とする。同名のソースがないテストは次の14件で、整理が完了するまでの例外とする。例外は対象ソースへの対応付け（分割・改名・対象ソースの新設）で解消し、新規テストは同名ソースに対応させる。
-
-例外14件: `devServer.test.js`、`dice/readyMotion.test.js`、`dice/scaledField.test.js`、`game/achievementStaging.test.js`、`game/dayStart.test.js`、`game/deckEvents.test.js`、`game/journalEngine.test.js`、`game/largePalette.test.js`、`game/rollRequests.test.js`、`game/startRoll.test.js`、`game/translations.test.js`、`paintingImageSizes.test.js`、`ui/settings.test.js`、`verificationRunner.test.js`（対象は`scripts/lib/verificationRunner.cjs`）。
+`tests/implementation/`は対象ソースと同じディレクトリ・ファイル名とする。`src/`配下のソースは同階層へ、`scripts/`配下のソースは`tests/implementation/scripts/`へ対応づける。要求仕様に沿った進行・演出・素材の結合検証は`tests/spec/`に章と責務が分かる名前で配置する。
 
 `tests/helpers/loadOrchestrator.js`は相対import・CSS・Vite環境値・指定依存の置換だけを行い、製品の分岐や状態管理を変更しない。最小DOM・カード代替を使うテストはロジックと状態遷移を確認し、Canvas・Worker・実配置・入力・フォーカス・アクセシビリティは実ブラウザー検証で確認する。
 
-結合検証は日次開始、開始ロール、リロール／獲得、達成時の消費と効果、日次配分・ドロー・再構成、多ダイス、停止後の準備演出、拡大ダイス場、Vite保存API、素材寸法、終了結果から記録への集計（実ゲーム）を扱う。`tests/implementation/verificationRunner.test.js`は子プロセス・ログ・結果・所有サーバーの後片付けを検証する。結合検証の目的と境界は各仕様の検証節に記載する。
+結合検証は日次開始、開始ロール、リロール／獲得、達成時の消費と効果、日次配分・ドロー・再構成、多ダイス、停止後の準備演出、拡大ダイス場、Vite保存API、素材寸法、終了結果から記録への集計（実ゲーム）を扱う。`tests/implementation/scripts/lib/verificationRunner.test.js`は子プロセス・ログ・結果・所有サーバーの後片付けを検証する。結合検証の目的と境界は各仕様の検証節に記載する。
 
-要求の入口は`tests/spec/rules_01_*.test.js`、`effects_06_*.test.js`・`effects_07_game_other.test.js`、`tests/implementation/icons/`と各仕様のブラウザー検証。要求02〜05の条件単位の結果は実装報告へ記録する。要求全体の適合は、章別テストと各仕様のブラウザー検証の結果を合わせて判断する。
+要求の入口は`tests/spec/`の`rules_01_*.test.js`、`visual_02_*.test.js`、`information_03_*.test.js`、`effects_06_*.test.js`・`effects_07_game_other.test.js`、`tests/implementation/icons/`と各仕様のブラウザー検証。要求02〜05の条件単位の結果は実装報告へ記録する。要求全体の適合は、章別テストと各仕様のブラウザー検証の結果を合わせて判断する。

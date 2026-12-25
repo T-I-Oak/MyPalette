@@ -6,7 +6,7 @@ const base = process.argv[2] || 'http://127.0.0.1:3000/MyPalette/';
 const output = 'tmp_end_day_confirmation';
 fs.mkdirSync(output, { recursive: true });
 (async () => {
-    const browser = await chromium.launch({ channel: 'msedge', headless: true });
+    const browser = await chromium.launch({ channel: process.env.MYPALETTE_BROWSER_CHANNEL || 'msedge', headless: true });
     try {
         const page = await browser.newPage({ viewport: { width: 1200, height: 800 }, reducedMotion: 'reduce' });
         const errors = []; page.on('pageerror', error => { errors.push(error.message); console.error(error.message); });

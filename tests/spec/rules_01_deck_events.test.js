@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createGameSession } from '../../../src/game/session.js';
-import { deckTiming } from '../../../src/game/deckMotion.js';
+import { createGameSession } from '../../src/game/session.js';
+import { deckTiming } from '../../src/game/deckMotion.js';
 
-const settings = JSON.parse(readFileSync(new URL('../../../public/data/cards.json', import.meta.url)));
+const settings = JSON.parse(readFileSync(new URL('../../public/data/cards.json', import.meta.url)));
 test('初日の7枚受け入れと4枚ドローを実際の順序・stepで記録する', () => {
     const session = createGameSession(settings, { random: () => .4, manualDayStart: true, manualRolls: true });
     const original = structuredClone(session.game.state.stocks.A.slice(0, 7));

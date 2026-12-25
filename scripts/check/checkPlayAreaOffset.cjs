@@ -4,7 +4,7 @@ const {chromium} = require(process.env.MYPALETTE_PLAYWRIGHT_MODULE || 'playwrigh
 // 検証用の目標と効果はブラウザー内だけで変更し、保存済み設定は変更しない。
 const base = process.argv[2] || 'http://127.0.0.1:3000/MyPalette/';
 (async()=>{
- const browser=await chromium.launch({channel:'msedge'});
+ const browser=await chromium.launch({channel:process.env.MYPALETTE_BROWSER_CHANNEL || 'msedge'});
  try { for (const reducedMotion of ['reduce','no-preference']) {
   const page=await browser.newPage({viewport:{width:1200,height:800},reducedMotion});
   const errors=[];page.on('pageerror',e=>errors.push(e.message));

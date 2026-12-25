@@ -6,7 +6,7 @@ const settings=JSON.parse(fs.readFileSync('public/data/cards.json','utf8'));
 for(const c of settings.cards)for(const s of c.steps){s.playEffects=[];s.achievementEffects=[];s.goals=[
  {material:'brush',color:null},{material:null,color:'orange'},{material:'brush',color:'orange'},{material:'airbrush',color:'purple'}];}
 const base=process.argv[2]||'http://127.0.0.1:3000/MyPalette/';
-(async()=>{const browser=await chromium.launch({channel:'msedge',headless:true});try{
+(async()=>{const browser=await chromium.launch({channel:process.env.MYPALETTE_BROWSER_CHANNEL || 'msedge',headless:true});try{
  const page=await browser.newPage({viewport:{width:1200,height:900},hasTouch:true,reducedMotion:'reduce'}),errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.route(base,route=>route.fulfill({contentType:'text/html; charset=utf-8',body:`
  <body class="theme-atelier texture-layout"><main class="LayoutScreen"><button tabindex="-1" id="panel-toggle" class="PanelToggle"></button></main>

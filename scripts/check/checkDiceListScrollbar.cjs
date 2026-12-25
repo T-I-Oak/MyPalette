@@ -2,7 +2,7 @@ const {chromium}=require(process.env.MYPALETTE_PLAYWRIGHT_MODULE||'playwright');
 const assert=require('node:assert/strict');
 const base=process.argv[2]||'http://127.0.0.1:3000/MyPalette/tmp_dice_list_review.html?review=scroll';
 (async()=>{
- const browser=await chromium.launch({channel:process.env.MYPALETTE_BROWSER_CHANNEL||'chrome',headless:true});
+ const browser=await chromium.launch({channel:process.env.MYPALETTE_BROWSER_CHANNEL||'msedge',headless:true});
  try {
   for(const width of [1200,390]) {
    const page=await browser.newPage({viewport:{width,height:844},hasTouch:true,isMobile:true,reducedMotion:'reduce'});

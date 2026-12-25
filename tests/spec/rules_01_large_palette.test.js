@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {Game} from '../../../src/game/engine.js';
-import {DiceGroup} from '../../../src/dice/DiceGroup.js';
-import {syncPaletteSnapshot} from '../../../src/game/paletteSnapshot.js';
-const settings=JSON.parse(readFileSync(new URL('../../../public/data/cards.json',import.meta.url)));
+import {Game} from '../../src/game/engine.js';
+import {DiceGroup} from '../../src/dice/DiceGroup.js';
+import {syncPaletteSnapshot} from '../../src/game/paletteSnapshot.js';
+const settings=JSON.parse(readFileSync(new URL('../../public/data/cards.json',import.meta.url)));
 
 // cannon-es の world.step は1サブステップの実処理時間が上限を超えると残りを打ち切るため、
 // 負荷状況で物理の進行量が変わり、シードを固定しても結果が決定的にならない。

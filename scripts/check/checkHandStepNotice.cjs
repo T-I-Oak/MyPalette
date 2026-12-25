@@ -2,7 +2,7 @@ const { holdIcon } = require('../lib/holdIcon.cjs');
 const {chromium}=require(process.env.MYPALETTE_PLAYWRIGHT_MODULE || 'playwright');
 const assert=require('node:assert/strict');const fs=require('node:fs');const base=process.argv[2]||'http://127.0.0.1:3000/MyPalette/';fs.mkdirSync('tmp_hand_step',{recursive:true});
 (async()=>{
- const browser=await chromium.launch({channel:'msedge',headless:true});
+ const browser=await chromium.launch({channel:process.env.MYPALETTE_BROWSER_CHANNEL || 'msedge',headless:true});
  try{
  for(const touch of [false,true]){
  const page=await browser.newPage({viewport:{width:touch?390:1200,height:900},reducedMotion:'reduce',hasTouch:touch});

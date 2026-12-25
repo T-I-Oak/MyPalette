@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {DiceGroup} from '../../../src/dice/DiceGroup.js';
-import {FIELD_WIDTH,FIELD_DEPTH,FIELD_MARGIN,fieldSpawn,fieldContains,fieldEdges,fieldCenterVertices} from '../../../src/dice/field.js';
-import {paletteSizeForScale,paletteCameraBounds,paletteMetrics} from '../../../src/dice/paletteLayout.js';
-import {dragPosition} from '../../../src/dice/dragPosition.js';
+import {DiceGroup} from '../../src/dice/DiceGroup.js';
+import {FIELD_WIDTH,FIELD_DEPTH,FIELD_MARGIN,fieldSpawn,fieldContains,fieldEdges,fieldCenterVertices} from '../../src/dice/field.js';
+import {paletteSizeForScale,paletteCameraBounds,paletteMetrics} from '../../src/dice/paletteLayout.js';
+import {dragPosition} from '../../src/dice/dragPosition.js';
 
 test('拡大しても画像比率とダイスの余白を保つ',()=>{
  let previous=0;

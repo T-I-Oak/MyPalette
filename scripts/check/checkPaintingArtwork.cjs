@@ -8,7 +8,7 @@ const ids = process.env.MYPALETTE_ARTWORK_IDS?.split(',');
 const definitions = JSON.parse(fs.readFileSync('public/data/cards.json', 'utf8')).cards.filter(c => !ids || ids.includes(c.id));
 fs.mkdirSync(directory, { recursive: true });
 (async () => {
-    const browser = await (engine === 'webkit' ? webkit.launch({ headless: true }) : chromium.launch({ channel: 'msedge', headless: true }));
+    const browser = await (engine === 'webkit' ? webkit.launch({ headless: true }) : chromium.launch({ channel: process.env.MYPALETTE_BROWSER_CHANNEL || 'msedge', headless: true }));
     const results = [];
     try {
         const page = await browser.newPage({ viewport: { width: 1600, height: 1100 }, deviceScaleFactor: 1 });

@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import http from 'node:http';
 const require = createRequire(import.meta.url);
-const { runVerification } = require('../../scripts/lib/verificationRunner.cjs');
+const { runVerification } = require('../../../../scripts/lib/verificationRunner.cjs');
 
 const command = (name, source) => ({ name, command: process.execPath, args: ['-e', source] });
 async function fixture(run) {

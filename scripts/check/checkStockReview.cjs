@@ -2,7 +2,7 @@ const { installDayStartGate, releaseDayStart } = require('../lib/dayStartGate.cj
 const {chromium}=require(process.env.MYPALETTE_PLAYWRIGHT_MODULE || 'playwright');
 const assert=require('node:assert/strict');
 (async()=>{
-    const browser=await chromium.launch({channel:'msedge',headless:true});
+    const browser=await chromium.launch({channel:process.env.MYPALETTE_BROWSER_CHANNEL || 'msedge',headless:true});
     try {
         const page=await browser.newPage({viewport:{width:1200,height:800},reducedMotion:'reduce'});
         const errors=[];page.on('pageerror',error=>errors.push(error.message));

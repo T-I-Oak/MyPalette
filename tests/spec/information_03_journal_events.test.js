@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { Game } from '../../../src/game/engine.js';
-const settings = JSON.parse(readFileSync(new URL('../../../public/data/cards.json', import.meta.url), 'utf8'));
+import { Game } from '../../src/game/engine.js';
+const settings = JSON.parse(readFileSync(new URL('../../public/data/cards.json', import.meta.url), 'utf8'));
 
 test('effect steps are tracked across retreat and re-arrival inside generators', () => {
     const game = new Game(settings, () => .4), card = game.state.hand[0];

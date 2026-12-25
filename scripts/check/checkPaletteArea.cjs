@@ -133,6 +133,7 @@ const base = process.argv[2] || 'http://127.0.0.1:3000/MyPalette/';
         assert.equal(await firstTab.getAttribute('aria-selected'), 'true');
         await page.setViewportSize({ width:1200,height:800 });
         await page.getByRole('button', { name:'今日の仕事を終える',exact:true }).click();
+        await page.locator('.GameConfirmation').getByRole('button', { name:'仕事を終える',exact:true }).click();
         await page.waitForTimeout(300);
         assert.equal(await rerolls.innerText(),'×0');
         assert(await palette.locator('canvas').evaluate(node => node === window.paletteCanvas));

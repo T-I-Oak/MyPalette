@@ -16,28 +16,21 @@
 
 ### 3. 実装基盤の改善
 
-#### MP80-13: 検証スクリプトの整理
-
-- 改善（v0.80定期見直し D-5／S-8）: `checkCardScene.cjs`／`checkCardSceneLimits.cjs` への単なるrequireである互換入口スクリプト8件の削除候補。対象は `scripts/check/checkAchievementMaterials.cjs`、`checkConsecutiveAchievements.cjs`、`checkDeckMotion.cjs`、`checkDiscardMotion.cjs`、`checkRecycleMotion.cjs`、`checkStockArea.cjs`、`checkStockDiscardMotion.cjs`、`checkStockMotion.cjs` である。
-- 選定表とspec引用は、v0.80定期見直しで実スクリプトへ向け直した。削除時は、互換入口を実行対象に含む集合入口 `checkGameConnection.cjs` と `scripts/verification.md` の互換入口表・集合入口の説明もあわせて更新する。
-- 改善（v0.80定期見直し S-10）: checkスクリプトでブラウザーチャンネル指定が混在している（`msedge` 固定31件、`chrome` 固定1件、環境変数方式でも既定値が他と違うもの1件）。Edgeのない環境では半分が動かないため、指定方式を統一する。
-
-#### MP80-14: テスト命名を対象ソース名へ寄せる（3件）
-
-- 改善: `tests/implementation` 配下で同名のsrcがないテストのうち、対象ソース名へ寄せるもの（3件）を整理する。対象は `devServer.test.js`（`cardSettingsPlugin` へ）、`verificationRunner.test.js`（`scripts/lib/verificationRunner.cjs` に対応する名前・置き場所へ）、`ui/settings.test.js`（`createSettings` へ）である。
-
-#### MP80-15: テスト命名を要求テストへ移す（10件）
-
-- 改善: `tests/implementation` 配下で同名のsrcがないテストのうち、流れの確認として要求テスト（`tests/spec`）へ移すもの（10件）を整理する。対象は `dice/readyMotion.test.js`、`dice/scaledField.test.js`、`game/achievementStaging.test.js`、`game/dayStart.test.js`、`game/deckEvents.test.js`、`game/journalEngine.test.js`、`game/largePalette.test.js`、`game/rollRequests.test.js`、`game/startRoll.test.js`、`paintingImageSizes.test.js` である。
-
-#### MP80-16: translationsの束ねを分割する
-
-- 改善: `game/translations.test.js` をカード名・ゲーム文言・カード文言のリソースごとに分割する。
-
 #### MP90-01: 小ヘルパー共通化の取り残しを寄せる
 
 - 改善（v0.90定期見直し S-1）: v0.89で共通化された `src/ui/dom.js` の `createElement` は text を受け取らず、同一実装の `el(tag, text, className)` が `src/game/view.js`、`src/editor.js`、`src/evaluationEditor.js` に残る。`button(text, action)` も view.js と editor.js に同型で残り、`src/cardIcons.js` の span 専用 `el`、`src/game/diceList.js` の `button(label, className)` も別形で残る。editor.js の inert 一括設定・無条件復元も共通の `makeInert` へ寄せられていない。
 - `createElement` に text の任意引数を足すか別ヘルパーを用意し、上記を寄せる。`tabIndex=-1` の共通規約が片方だけ変わる事故を防ぐ。
+
+#### MP96-01: ソースごとの保証を基準に検証を毎回実行へ集約する
+
+- 背景・問題: `npm run verify`で毎回実行されるブラウザー検証は本番起動・入力制御の2本で、ほかは担当者が変更内容から選ぶ運用になっている。実行周期・期限・実行漏れの検出がなく、既存の`checkPaletteArea`・`checkAutomaticRolls`・`checkDayStart`には日末確認ダイアログ導入への追従漏れが残っていた。これら3件の操作漏れは補完済みだが、実行体系の問題は残る。未実行の検証は、失敗しても製品障害と検証側の陳腐化を切り分ける調査負担が生じ、必要な保証として信頼できない。
+- 判断基準: ソースと毎回実行テストの名前・階層の対応から保証の空白を探し、実際のassertionと代替依存まで照合する。同名テスト・importの存在だけで十分とは判定しない。例えば`recordsScreen.test.js`は日付整形だけ、`resultShare.test.js`は主に分割先のcontroller/serviceを確認しており、画面・PNG生成等は別途照合が必要である。
+- 修正方針案: ソースごとに必要な保証を定め、毎回のテストで不足し、追加検証に条件が残っている対象を毎回化の有力候補とする。既存スクリプトを一律に実行・修復することを出発点にしない。純粋なロジックは対象ソースと同名の実装テスト、ゲーム規則・進行は要求テスト、実描画・入力・画面接続は対象ソースとの対応が分かるブラウザーテストへ分離・集約し、一つの必須入口から実行する。
+- 重複整理案: 毎回のテストで必要な条件を十分保証できる対象の追加検証は削除候補とする。Nodeとブラウザーで同じ状態判定を繰り返している部分と、実DOM・Canvas/GPU・CSS・入力・資源解放等の独自条件を分け、移管前後の対応を確認してから削除する。`checkBoardMotionReview`・`checkStockReview`・`checkPaintingSizeReview`は他の追加検証との重複が大きい確認ページ用スモークの候補だが、重複先も現状は毎回実行ではないため、現時点で削除可能と決めたものではない。確認ページ自体の維持要否も判断する。
+- 毎回化の検討例: ダイス結果アニメーション、ダイスリスト・カード詳細、画像合成・キャッシュ、日誌準備・共有PNG、ランキング／ギャラリーの安全領域、アイコン監視の所有・解放、タイトルの項目数別配置。既存Nodeテストと必須ブラウザー検証の保証範囲を照合し、機能群ごとに必要条件の毎回化から旧スクリプト整理まで完結する粒度へ分割する。優先順と対象範囲は着手時の計画で定める。
+- 実行時期の設計案: 基本条件は毎回実行する。多数の画像・寸法等の網羅条件は所要時間を測り、毎回から外す必要があるものだけ「必須検証5回ごと」「実装フェーズ終了前」等の時期を明文化し、回数・実行結果・対象変更との対応を管理して実行漏れを検出できるようにする。実行時期を定めない任意実行の資産を残さない。旧基準画像との比較、比較器自身の回帰、実クリップボード／端末共有は条件・副作用を分離して扱う。
+- 完了条件案: 対象ソースと保証条件・実行テストの対応が確認できること。必要な基本条件が必須入口から毎回実行され、重い条件も定めた時期の未実行を検出できること。移管・統合・削除で必要な保証が失われず、古い入口・生成ページ依存・利用手順が整理されていること。`docs/02.verification_workflow.md`・`scripts/verification.md`と実行設定を一致させ、成功・失敗・未実施を区別して記録すること。
+- 今回の対応範囲: 現状調査と本項目への理由・方針案の記載まで。実行体系の変更、追加テストの新設・移管・削除、周期の確定は別開発で扱う。
 
 ### 4. アチーブメント（最後に対応）
 

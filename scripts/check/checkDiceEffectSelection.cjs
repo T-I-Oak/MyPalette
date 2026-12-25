@@ -8,7 +8,7 @@ const base = process.argv[2] || 'http://127.0.0.1:3000/MyPalette/';
 const output = 'tmp_dice_effect_selection';
 fs.mkdirSync(output,{recursive:true});
 (async () => {
-    const browser = await chromium.launch({channel:'msedge',headless:true});
+    const browser = await chromium.launch({channel:process.env.MYPALETTE_BROWSER_CHANNEL || 'msedge',headless:true});
     try {
         for (const reducedMotion of (process.env.MYPALETTE_EFFECT_MOTION ? [process.env.MYPALETTE_EFFECT_MOTION] : ['reduce','no-preference'])) {
             const page = await browser.newPage({viewport:{width:1200,height:900},reducedMotion});

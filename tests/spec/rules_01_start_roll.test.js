@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { Game } from '../../../src/game/engine.js';
-const settings = JSON.parse(readFileSync(new URL('../../../public/data/cards.json', import.meta.url)));
+import { Game } from '../../src/game/engine.js';
+const settings = JSON.parse(readFileSync(new URL('../../public/data/cards.json', import.meta.url)));
 const make = () => new Game(settings, () => .4, { manualStartRoll: true });
 const results = game => game.state.rollRequest.ids.map((id, index) => ({ id, status: 'settled', index: index % 6 }));
 

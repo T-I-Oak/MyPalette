@@ -2,7 +2,7 @@ const {chromium}=require(process.env.MYPALETTE_PLAYWRIGHT_MODULE||'playwright');
 const assert=require('node:assert/strict');
 const {diceListReviewFixture}=require('../lib/diceListReviewFixture.cjs');
 (async()=>{
- const browser=await chromium.launch({channel:'chrome'});
+ const browser=await chromium.launch({channel:process.env.MYPALETTE_BROWSER_CHANNEL || 'msedge'});
  try {for(const width of [1200,390]) {
   const page=await browser.newPage({viewport:{width,height:844},reducedMotion:'reduce',hasTouch:true});
   const errors=[];page.on('pageerror',e=>errors.push(e.message));

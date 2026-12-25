@@ -3,7 +3,7 @@ const {chromium}=require(process.env.MYPALETTE_PLAYWRIGHT_MODULE||'playwright');
 const assert=require('node:assert/strict'),fs=require('node:fs');
 const source=JSON.parse(fs.readFileSync('public/data/cards.json','utf8'));
 const base=process.argv[2]||'http://127.0.0.1:3000/MyPalette/';
-(async()=>{const browser=await chromium.launch({channel:'msedge',headless:true});try{
+(async()=>{const browser=await chromium.launch({channel:process.env.MYPALETTE_BROWSER_CHANNEL || 'msedge',headless:true});try{
  const requested=process.argv.slice(3).map(Number);
  for(const count of requested.length?requested:[13,20,30]){
   const settings=structuredClone(source);
