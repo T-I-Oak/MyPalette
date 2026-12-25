@@ -1,3 +1,4 @@
+import { createElement, createButton, makeInert } from './ui/dom.js';
 import { applyFormTextures } from './devtools/formTextures.js';
 import { japaneseCardName } from './cardNames.js';
 import { COLORS, MATERIALS, EFFECTS, displayLabel } from './effectCatalog.js';
@@ -13,9 +14,7 @@ import { goalChoices, goalMetadataIssues } from './goalChoices.js';
 import { effectChoices } from './effectChoices.js';
 
 function el(tag, text, className) {
-    const item = document.createElement(tag); if (tag === 'button') item.tabIndex = -1;
-    if (text !== undefined) item.textContent = text;
-    if (className) item.className = className;
+    const item = createElement(tag, className, text); if (tag === 'button') item.tabIndex = -1;
 
     const tones = { Draft: 'draft', Step: 'section-rule', EditorNotice: 'notice', CardDifficulty: 'link', CardScore: 'link', Probability: 'link', OverviewCardLink: 'link', OverviewTable: 'striped', 'step-start': 'group-start' };
     for (const token of item.className.split(' ')) if (tones[token]) item.classList.add('texture-' + tones[token]);
@@ -26,8 +25,9 @@ function el(tag, text, className) {
     return item;
 }
 function button(text, action) {
-    const item = el('button', text, 'Button texture-raised texture-bordered'); item.type = 'button';
-    item.addEventListener('click', action); return item;
+    const item = createButton(text, action);
+    applyFormTextures(item);
+    return item;
 }
 function select(label, options, value, update, numeric = false) {
     const wrapper = el('label', label, 'Field'); const input = el('select');
@@ -100,7 +100,7 @@ export function mountEditor(root, savedDocument, savedRevision, savedEvaluation)
         return output;
     }
     const save = button('ゲーム設定を保存', async () => {
-        toolbar.inert = true; layout.inert = true; overview.inert = true; views.inert = true; evaluationScreen.inert = true;
+        const restoreInert = makeInert([toolbar, layout, overview, views, evaluationScreen]);
         message.textContent = 'ゲーム設定を保存しています…';
         let cardsSaved = false;
         const written = [];
@@ -129,7 +129,7 @@ export function mountEditor(root, savedDocument, savedRevision, savedEvaluation)
             message.textContent = `${cardsSaved ? 'カード設定は保存済みですが、効果の評価設定を保存できませんでした。' : '保存できませんでした。'}編集内容は保持しています。\n${error.message}`;
             if (cardsSaved) saveState.textContent = 'カード保存済み・評価設定未保存';
         }
-        finally { toolbar.inert = false; layout.inert = false; overview.inert = false; views.inert = false; evaluationScreen.inert = false; }
+        finally { restoreInert(); }
     });
     save.disabled = !import.meta.env.DEV;
     if (save.disabled) message.textContent = 'ゲーム設定の編集・保存はローカル開発サーバーで行ってください。';

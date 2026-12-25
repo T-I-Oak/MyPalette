@@ -1,3 +1,4 @@
+import { createElement } from './ui/dom.js';
 import { bindLocalized, bindText, bindAttribute } from './ui/localization.js';
 import { effectIconCanvas, goalIconCanvas, iconAspect } from './icons/render.js';
 import { effectIconPlan, goalIconPlan } from './icons/iconPlan.js';
@@ -9,11 +10,7 @@ import { paintingBlockIcon } from './game/paintingBlockIcon.js';
 import { createIconPopovers } from './iconPopovers.js';
 import { cardIconPlans, releaseCardIconLayers } from './game/cardIconLayer.js';
 
-const el = (text, className) => {
-    const node = document.createElement('span'); node.className = className;
-    if (text !== undefined) node.textContent = text;
-    return node;
-};
+const el = (text, className) => createElement('span', className, text);
 let tooltip;
 let active;
 const iconPopovers = createIconPopovers({

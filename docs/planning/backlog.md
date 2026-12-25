@@ -16,11 +16,6 @@
 
 ### 3. 実装基盤の改善
 
-#### MP90-01: 小ヘルパー共通化の取り残しを寄せる
-
-- 改善（v0.90定期見直し S-1）: v0.89で共通化された `src/ui/dom.js` の `createElement` は text を受け取らず、同一実装の `el(tag, text, className)` が `src/game/view.js`、`src/editor.js`、`src/evaluationEditor.js` に残る。`button(text, action)` も view.js と editor.js に同型で残り、`src/cardIcons.js` の span 専用 `el`、`src/game/diceList.js` の `button(label, className)` も別形で残る。editor.js の inert 一括設定・無条件復元も共通の `makeInert` へ寄せられていない。
-- `createElement` に text の任意引数を足すか別ヘルパーを用意し、上記を寄せる。`tabIndex=-1` の共通規約が片方だけ変わる事故を防ぐ。
-
 #### MP96-01: ソースごとの保証を基準に検証を毎回実行へ集約する
 
 - 背景・問題: `npm run verify`で毎回実行されるブラウザー検証は本番起動・入力制御の2本で、ほかは担当者が変更内容から選ぶ運用になっている。実行周期・期限・実行漏れの検出がなく、既存の`checkPaletteArea`・`checkAutomaticRolls`・`checkDayStart`には日末確認ダイアログ導入への追従漏れが残っていた。これら3件の操作漏れは補完済みだが、実行体系の問題は残る。未実行の検証は、失敗しても製品障害と検証側の陳腐化を切り分ける調査負担が生じ、必要な保証として信頼できない。

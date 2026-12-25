@@ -1,3 +1,4 @@
+import { createElement, createButton } from '../ui/dom.js';
 import { bindText } from '../ui/localization.js';
 import { gameText } from './gameMessages.js';
 import { cardName } from '../cardNames.js';
@@ -17,11 +18,8 @@ import { createEffectNotices } from './effectNotices.js';
 import { cardLocations } from './cardLocations.js';
 import './view.css';
 
-const el = (tag, text, className) => { const node = document.createElement(tag); if (tag === 'button') node.tabIndex = -1; if (text !== undefined) node.textContent = text; if (className) node.className = className; return node; };
-function button(text, action, disabled = false) {
-    const node = el('button', text, 'Button texture-raised texture-bordered'); node.type = 'button'; node.disabled = disabled;
-    node.addEventListener('click', action); return node;
-}
+const el = (tag, text, className) => { const node = createElement(tag, className, text); if (tag === 'button') node.tabIndex = -1; return node; };
+const button = createButton;
 export function mountGame(root, settings, presentation, onFinished = null, { onEnding } = {}) {
     if (!presentation) throw new TypeError('mountGame requires a presentation');
     const session = createGameSession(settings, {
