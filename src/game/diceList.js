@@ -1,3 +1,4 @@
+import { createButton } from '../ui/dom.js';
 import { bindText, bindAttribute } from '../ui/localization.js';
 import { gameText } from './gameMessages.js';
 import { DiceAcquisitionState } from './diceAcquisitionState.js';
@@ -13,8 +14,7 @@ import { loadDiceListPreferences, saveDiceListPreferences } from './diceListPref
 import './diceList.css';
 
 function button(label, className) {
-    const node = document.createElement('button');
-    node.type = 'button'; node.tabIndex = -1; node.className = className;
+    const node = createButton(undefined, undefined, false, className);
     node.setAttribute('aria-label',label); return node;
 }
 function faceExplanation(face) {

@@ -126,3 +126,28 @@ test('固定名は一覧・サイドバー・詳細で一致し、保存デー�
     await x.editMaterial(false); await x.save();
     for (const card of JSON.parse(x.writes[0].body).cards) assert.equal(Object.hasOwn(card, 'name'), false);
 });
+
+for (const outcome of ['success', 'network', 'conflict', 'evaluation']) test(`save restores all prior inert states: ${outcome}`, async t => {
+    const x = await setup(t), gate = deferred();
+    await x.editMaterial(false);
+    if (outcome === 'evaluation') {
+        const input = x.root.querySelector('.EvaluationScreen').querySelector('input');
+        input.value = '2'; await input.emit('input');
+    }
+    const regions = [...x.root.querySelectorAll('.Toolbar'), x.root.querySelector('.EditorLayout'), x.root.querySelector('.Overview'), x.root.querySelector('.EvaluationScreen')];
+    assert.ok(regions.every(Boolean));
+    regions.forEach((node, index) => { node.inert = index % 2 === 0; });
+    const previous = regions.map(node => node.inert);
+    x.respond(async url => {
+        await gate.promise;
+        if (outcome === 'network') throw new Error('offline');
+        if (outcome === 'conflict' || outcome === 'evaluation' && url.includes('effect-evaluation'))
+            return { ok: false, headers: new Headers({ 'content-type': 'application/json' }), json: async () => ({ error: 'conflict' }) };
+        return { ok: true, json: async () => ({ revision: 'new' }) };
+    });
+    const saving = x.save();
+    assert.ok(regions.every(node => node.inert));
+    gate.resolve(); await saving;
+    assert.deepEqual(regions.map(node => node.inert), previous);
+    if (outcome === 'evaluation') assert.equal(x.writes.length, 2);
+});
