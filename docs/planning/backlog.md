@@ -16,24 +16,6 @@
 
 ### 3. 実装基盤の改善
 
-#### MP80-13: 検証スクリプトの整理
-
-- 改善（v0.80定期見直し D-5／S-8）: `checkCardScene.cjs`／`checkCardSceneLimits.cjs` への単なるrequireである互換入口スクリプト8件の削除候補。対象は `scripts/check/checkAchievementMaterials.cjs`、`checkConsecutiveAchievements.cjs`、`checkDeckMotion.cjs`、`checkDiscardMotion.cjs`、`checkRecycleMotion.cjs`、`checkStockArea.cjs`、`checkStockDiscardMotion.cjs`、`checkStockMotion.cjs` である。
-- 選定表とspec引用は、v0.80定期見直しで実スクリプトへ向け直した。削除時は、互換入口を実行対象に含む集合入口 `checkGameConnection.cjs` と `scripts/verification.md` の互換入口表・集合入口の説明もあわせて更新する。
-- 改善（v0.80定期見直し S-10）: checkスクリプトでブラウザーチャンネル指定が混在している（`msedge` 固定31件、`chrome` 固定1件、環境変数方式でも既定値が他と違うもの1件）。Edgeのない環境では半分が動かないため、指定方式を統一する。
-
-#### MP80-14: テスト命名を対象ソース名へ寄せる（3件）
-
-- 改善: `tests/implementation` 配下で同名のsrcがないテストのうち、対象ソース名へ寄せるもの（3件）を整理する。対象は `devServer.test.js`（`cardSettingsPlugin` へ）、`verificationRunner.test.js`（`scripts/lib/verificationRunner.cjs` に対応する名前・置き場所へ）、`ui/settings.test.js`（`createSettings` へ）である。
-
-#### MP80-15: テスト命名を要求テストへ移す（10件）
-
-- 改善: `tests/implementation` 配下で同名のsrcがないテストのうち、流れの確認として要求テスト（`tests/spec`）へ移すもの（10件）を整理する。対象は `dice/readyMotion.test.js`、`dice/scaledField.test.js`、`game/achievementStaging.test.js`、`game/dayStart.test.js`、`game/deckEvents.test.js`、`game/journalEngine.test.js`、`game/largePalette.test.js`、`game/rollRequests.test.js`、`game/startRoll.test.js`、`paintingImageSizes.test.js` である。
-
-#### MP80-16: translationsの束ねを分割する
-
-- 改善: `game/translations.test.js` をカード名・ゲーム文言・カード文言のリソースごとに分割する。
-
 #### MP90-01: 小ヘルパー共通化の取り残しを寄せる
 
 - 改善（v0.90定期見直し S-1）: v0.89で共通化された `src/ui/dom.js` の `createElement` は text を受け取らず、同一実装の `el(tag, text, className)` が `src/game/view.js`、`src/editor.js`、`src/evaluationEditor.js` に残る。`button(text, action)` も view.js と editor.js に同型で残り、`src/cardIcons.js` の span 専用 `el`、`src/game/diceList.js` の `button(label, className)` も別形で残る。editor.js の inert 一括設定・無条件復元も共通の `makeInert` へ寄せられていない。
