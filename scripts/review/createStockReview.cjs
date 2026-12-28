@@ -18,6 +18,7 @@ main.LayoutScreen{flex:1;min-height:0;width:100%;height:0}
 <aside class="review-guide"><p>確認用 ${version}：①自動開始を待つ → ②任意の手札で「着手」 → ③「返却」 → ④ストックの「取得」。全カードに手札交換を設定しています。保存済み設定には影響しません。</p><button onclick="location.reload()">最初から確認</button></aside>
 <main class="LayoutScreen"><button id="panel-toggle" class="PanelToggle" type="button"></button></main>
 <script type="module">
+import {initializeAppVersion} from './src/version.js'; initializeAppVersion();
 import {createLayoutScreen} from './src/ui/screenLayout/createLayoutScreen.js';
 import {createLayoutPresentation} from './src/game/layoutPresentation.js';
 import {mountGame} from './src/game/view.js';

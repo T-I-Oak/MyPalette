@@ -16,6 +16,7 @@ main.LayoutScreen{flex:1;min-height:0;height:0;width:min(100%,460px)}body[data-w
 <button id="restart">初日から（閉）</button><button id="restart-open">初日から（開）</button><button id="wide">A/B幅切替</button><button id="stock" disabled>公開切替</button><button id="recycle" disabled>再構成＋ドロー</button><span id="status">自動開始を待っています</span></aside>
 <main class="LayoutScreen"><button id="panel-toggle" class="PanelToggle" type="button"></button></main>
 <script type="module">
+import {initializeAppVersion} from './src/version.js'; initializeAppVersion();
 import {createLayoutScreen} from './src/ui/screenLayout/createLayoutScreen.js';
 import {createLayoutPresentation} from './src/game/layoutPresentation.js';
 import {createCardSceneTimeline} from './src/game/cardSceneTimeline.js';

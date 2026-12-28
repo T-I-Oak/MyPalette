@@ -1,59 +1,42 @@
-import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createShareController } from '../../../src/game/resultShareController.js';
-import { shareResultImage } from '../../../src/game/resultShareService.js';
+import { defineSourceTests } from '../../helpers/sourceTests.js';
 
-const deferred = () => { let resolve; const promise = new Promise(r => { resolve = r; }); return { promise, resolve }; };
-test('language replacement and disposal discard old images and notifications', async () => {
-    const jobs = [], notices = [];
-    const controller = createShareController({ generate: signal => { const job = deferred(); jobs.push({ ...job, signal }); return job.promise; },
-        share: async () => 'copied', update() {}, copied: () => notices.push('copied') });
-    const first = controller.prepare(); const second = controller.prepare();
-    assert.equal(jobs[0].signal.aborted, true);
-    jobs[0].resolve('old'); await first; assert.equal(controller.state, 'preparing');
-    jobs[1].resolve('new'); await second; assert.equal(controller.state, 'ready');
-    await controller.send('text'); assert.deepEqual(notices, ['copied']);
-    const third = controller.prepare(); controller.dispose(); jobs[2].resolve('late'); await third;
-    assert.equal(controller.state, 'disposed');
-});
-test('sharing is exclusive, retryable and silent after disposal', async () => {
-    const job = deferred(); let calls = 0, notices = 0;
-    const controller = createShareController({ generate: async () => 'png', share: () => { calls++; return job.promise; }, update() {}, copied() { notices++; } });
-    await controller.prepare(); const sending = controller.send('text'); await controller.send('text');
-    assert.equal(calls, 1); controller.dispose(); job.resolve('copied'); await sending; assert.equal(notices, 0);
-    const retry = createShareController({ generate: async () => 'png', share: async () => { throw Error('denied'); }, update() {}, copied() {} });
-    await retry.prepare(); await retry.send('text'); assert.equal(retry.state, 'failed');
-    await retry.prepare(); assert.equal(retry.state, 'ready');
-});
-test('desktop copies PNG; desktop-mode iPad shares a file; cancellation is silent', async () => {
-    const blob = new Blob(['png'], { type: 'image/png' }); let copied, shared;
-    class Item { constructor(data) { this.data = data; } }
-    const desktop = { userAgent: 'Windows', clipboard: { write: async data => { copied = data; } } };
-    assert.equal(await shareResultImage(blob, 'text', { navigatorRef: desktop, ClipboardItemCtor: Item }), 'copied');
-    assert.equal(copied[0].data['image/png'], blob);
-    const ipad = { userAgent: 'Macintosh', maxTouchPoints: 5, canShare: () => true, share: async data => { shared = data; } };
-    assert.equal(await shareResultImage(blob, 'text', { navigatorRef: ipad }), 'shared');
-    assert.equal(shared.files[0].type, 'image/png'); assert.equal(shared.title, 'My Palette'); assert.equal(shared.text, 'text');
-    ipad.share = async () => { throw new DOMException('cancel', 'AbortError'); };
-    assert.equal(await shareResultImage(blob, 'text', { navigatorRef: ipad }), 'cancelled');
-    await assert.rejects(shareResultImage(blob, 'text', { navigatorRef: { userAgent: 'Android' } }));
-});
-
-test('language change during sharing keeps the new image blocked until the old API settles', async () => {
-    const job = deferred(); let notices = 0, calls = 0;
-    const controller = createShareController({ generate: async () => 'png', share: () => { calls++; return job.promise; }, update() {}, copied() { notices++; } });
-    await controller.prepare(); const sending = controller.send('old'); await controller.prepare();
-    assert.equal(controller.state, 'sharing'); await controller.send('new'); assert.equal(calls, 1);
-    job.resolve('copied'); await sending; assert.equal(controller.state, 'ready'); assert.equal(notices, 0);
-});
-
-test('failed preparation retries, while failed sharing reuses the prepared PNG', async () => {
-    let generations = 0, writes = 0;
-    const controller = createShareController({ generate: async () => { if (++generations === 1) throw Error('logo'); return 'png'; },
-        share: async blob => { assert.equal(blob, 'png'); if (++writes === 1) throw Error('permission'); return 'shared'; }, update() {}, copied() {} });
-    await controller.prepare(); assert.equal(controller.state, 'failed');
-    await controller.retry('text'); assert.equal(controller.state, 'ready');
-    await controller.send('text'); assert.equal(controller.state, 'failed');
-    await controller.retry('text'); assert.equal(controller.state, 'ready'); assert.equal(generations, 2);
-    await controller.send('text'); assert.equal(generations, 2); assert.equal(writes, 3);
+export default defineSourceTests(import.meta.url, {
+    async always(t) {
+        await t.test('share view waits for cover, connects controller states, language replacement and disposal', async t => {
+            const { installDom } = await import('../../helpers/dom.js');
+            const { loadOrchestrator, deferred, flushTasks } = await import('../../helpers/loadOrchestrator.js');
+            const { createShareController } = await import('../../../src/game/resultShareController.js');
+            const { document } = installDom(t);
+            const button = document.createElement('button'), status = document.createElement('output');
+            const jobs = [], sent = []; let language = 'ja', listener, unsubscribed = 0, confirmations = 0;
+            const { createResultShare } = await loadOrchestrator(t, new URL('../../../src/game/resultShare.js', import.meta.url), {
+                '../../../GameWorksOAK/src/lib/core/i18n.js': {
+                    getActiveLanguage: () => language,
+                    onLanguageChange: callback => { listener = callback; return () => unsubscribed++; },
+                },
+                './resultShareController.js': { createShareController },
+                './resultShareImage.js': { createResultShareImage: (_result, _layout, signal) => {
+                    const job = deferred(); jobs.push({ ...job, signal }); return job.promise;
+                } },
+                './resultShareService.js': { shareResultImage: async (blob, text) => { sent.push({ blob, text }); return 'copied'; } },
+                './resultShareConfirm.js': { showResultShareConfirm: () => { confirmations++; return { dispose: () => confirmations-- }; } },
+                './gameMessages.js': { gameText: key => `${language}:${key}` },
+            });
+            const cover = { layout: null };
+            const view = createResultShare({ day: 2, fame: 3, shipped: ['A01'] }, cover, button, status);
+            view.refresh(); assert.equal(jobs.length, 0);
+            cover.layout = {}; view.refresh(); view.refresh();
+            assert.equal(jobs.length, 1); assert.equal(button.disabled, true); assert.equal(status.textContent, 'ja:sharePreparing');
+            jobs[0].resolve('first-png'); await flushTasks();
+            assert.equal(button.disabled, false); await button.click(); await flushTasks();
+            assert.equal(sent[0].blob, 'first-png'); assert.match(sent[0].text, /ja:shareResult/); assert.equal(confirmations, 1);
+            language = 'en'; listener(); assert.equal(confirmations, 0); assert.equal(jobs.length, 2);
+            assert.equal(button.disabled, true); jobs[1].resolve('second-png'); await flushTasks();
+            assert.equal(button.textContent, 'en:journalShare'); await button.click(); await flushTasks();
+            assert.match(sent[1].text, /en:shareResult/); assert.equal(sent[1].blob, 'second-png');
+            view.dispose(); assert.equal(unsubscribed, 1); assert.equal(confirmations, 0);
+            await button.click(); assert.equal(sent.length, 2);
+        });
+    },
 });

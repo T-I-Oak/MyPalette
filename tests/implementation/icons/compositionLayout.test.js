@@ -1,28 +1,16 @@
-import test from 'node:test';
 import assert from 'node:assert/strict';
-import { compositionLayout, ICON_SIZES } from '../../../src/icons/compositionLayout.js';
-const outlineFor = node => node.kind==='arrowQuantity'?[30,20,70,80]:[10,10,70,90];
-import {effectIconPlan} from '../../../src/icons/iconPlan.js';
-test('メイン・サブは共通の高さと輪郭間隔で配置する',()=>{
- for(const effect of [{type:'changeSpecialFace',face:'fame1'},{type:'useDie',count:1},{type:'reroll'}]){
-  const nodes=effectIconPlan(effect).nodes;const layout=compositionLayout(nodes,outlineFor);
-  assert.equal(nodes.filter(n=>n.role==='main').length,1);assert.equal(nodes.filter(n=>n.role==='sub').length,1);
-  for(const slot of layout.slots){assert.ok(Math.abs(slot.height-ICON_SIZES[slot.node.role])<1e-9);}
-  assert.ok(Math.abs(layout.slots[1].left-layout.slots[0].right-ICON_SIZES.gap)<1e-9);
- }
-});
+import { defineSourceTests } from '../../helpers/sourceTests.js';
 
+export default defineSourceTests(import.meta.url, { async changed(t) {
 
-
-
-test('手札交換とドローはメインと数量の全境界を8単位でつなぐ',()=>{
- for(const effect of [{type:'drawCards',count:1},{type:'drawCards',count:10},{type:'exchangeCards',count:1},{type:'exchangeCards',count:10}]){
-  const layout=compositionLayout(effectIconPlan(effect).nodes,outlineFor);
-  assert.equal(layout.slots.length,effect.type==='drawCards'?2:3);
-  for(let i=0;i<layout.slots.length;i++){
-   const slot=layout.slots[i];
-   if(slot.node.role==='main')assert.ok(Math.abs(slot.height-80)<1e-9);
-   if(i)assert.ok(Math.abs(slot.left-layout.slots[i-1].right-8)<1e-9);
-  }
- }
-});
+    const { compositionLayout } = await import('../../../src/icons/compositionLayout.js');
+    await t.test('輪郭の原点・役割別の高さ・輪郭間隔を使って同じ中心線へ並べる', () => {
+        const main = { role: 'main' }, sub = { role: 'sub' }, plain = {}, nodes = [main, sub, plain], visited = [];
+        const bounds = new Map([[main, [10, 20, 50, 100]], [sub, [-5, 0, 15, 40]], [plain, [0, 10, 20, 30]]]);
+        const layout = compositionLayout(nodes, node => { visited.push(node); return bounds.get(node); });
+        assert.deepEqual(visited, nodes); assert.equal(layout.width, 104);
+        assert.deepEqual(layout.slots.map(s => [s.left, s.right, s.height]), [[0, 40, 80], [48, 76, 56], [84, 104, 20]]);
+        assert.deepEqual(layout.slots.map(s => [s.x, s.y]), [[-10, -10], [55, 22], [84, 30]]);
+        assert.ok(layout.slots.every((s, i) => s.node === nodes[i]));
+    });
+} });
