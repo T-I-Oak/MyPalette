@@ -34,7 +34,7 @@ export function createResultJournal(root, result, onExit) {
         });
     }
     for (const day of journalDays(result.journal, result.day)) {
-        const section = createElement('section', 'JournalDay texture-heading-rule'), heading = createElement('h2', '');
+        const section = createElement('section', 'JournalDay'), heading = createElement('h2', 'texture-heading-rule');
         bindText(heading, () => gameText('journalDay', { day: day.day })); section.append(heading);
         for (const event of day.events) {
             const row = createElement('div', 'JournalEvent'), label = createElement('p', '');

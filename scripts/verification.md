@@ -1,6 +1,6 @@
 # 検証ツールの利用方法
 
-[分類](../docs/testing/01.strategy.md)、[実行契約](../docs/testing/04.execution_interface.md)、[必要性の記録](../docs/testing/07.test_review.md)を参照する。
+[分類](../docs/testing/01.strategy.md)、[実行契約](../docs/testing/04.execution_interface.md)を参照する。
 
 ## 準備
 
@@ -18,7 +18,7 @@ Node.js 22.12以上、npm依存、隣接../GameWorksOAK/src/lib、Playwrightと�
 | 本番buildと全宣言の照合 | npm.cmd run verify -- --full |
 | 予定だけ保存 | npm.cmd run verify -- --full --plan |
 
-changedには複数ソースを指定できる。未知ソースは拒否する。inspectはsrcのJS、scriptsのJS/CJS、tests/helpersのJS、public/dataのJSONについて、ソース側から同名テストの存在と宣言を照合する。欠落したテストや新規未対応ソースを全件計画から黙って除外しない。Git差分の自動選定・--base・stale判定は未実装。verifyの既定も全件で、引数は--full/--planだけ。旧scripts/check、--baseline、--manual-resultsは廃止した。通常テストに実clipboard操作や5実機記録のゲートはない。
+changedには複数ソースを指定できる。未知ソースは拒否する。inspectはsrcのJS、scriptsのJS/CJS、tests/helpersのJS、public/dataのJSONについて、ソース側から同名テストの存在と宣言を照合する。欠落したテストや新規未対応ソースを全件計画から黙って除外しない。verifyの既定も全件で、引数は--full/--planだけ。通常テストに実clipboard操作や5実機記録のゲートはない。
 
 個別調査はnode --test tests/implementation/<同名>.test.js。changedを含めるときはMYPALETTE_TEST_SECTION=allを設定する。任意のケース選別で当該区分の成功と報告しない。
 
@@ -36,10 +36,10 @@ scripts/reviewの生成器は人が見た目・操作感を確認する補助。
 
 createGalleryZoomSafeAreaReviewはリポジトリ内の既存report.jsonと画像を表示する。reportはpassed=true、version/browser、casesを持つ。casesのentry/step/width/height/language/reducedMotion/insetsと対応PNGを用意する。模擬safe area画像は実機確認ではない。
 
-OS共有、Safari、実端末GPU、実clipboardは自動Edge結果と区別して記録する。それらの機能を変更する作業では必要な実機手順を定める。今回のテスト体系の整理だけを理由に、製品の変更がない実機シナリオを毎回反復する義務は設けない。機能成功をデザインの受け入れ承認とは扱わない。
+OS共有、Safari、実端末GPU、実clipboardは自動Edge結果と区別して記録する。それらの機能を変更する作業では必要な実機手順を定める。製品の変更がない実機シナリオを毎回反復する義務は設けない。機能成功をデザインの受け入れ承認とは扱わない。
 
 ## 毎回実行の費用
 
 期待値は1分以内。準備の共有と隔離Workerで起動費用を減らし、必要な接続検証を省略して合わせない。実測は実行ID・条件・成功/失敗とともに報告する。PCのsleepと重なった時間は通常の費用に算入しない。失敗後は新規Workerを起動せず、既に動いているWorkerの結果を回収して共有ホストを終了する。
 
-固定入力の検証サーバーはファイル監視を無効にする。検証中にソースを編集しない。専用buildや結果の生成を製品の変更として再読み込みしない。入力の自動stale判定は後続スコープであり、最終結果と対象入力は別途照合する。
+固定入力の検証サーバーはファイル監視を無効にする。検証中にソースを編集しない。専用buildや結果の生成を製品の変更として再読み込みしない。最終結果と対象入力は別途照合する。

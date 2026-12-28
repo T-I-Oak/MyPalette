@@ -45,7 +45,6 @@ if (import.meta.hot) import.meta.hot.dispose(() => {
     disposeGame();
     activePresentation?.dispose(); activePresentation = null;
     unsubscribeLanguage();
-    settingsUI.dispose();
     disposeGameControlFocus();
     disposeBrowserZoom();
     disposeBrowserContextMenu();

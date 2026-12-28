@@ -18,7 +18,7 @@ export default defineSourceTests(import.meta.url, {
                 './version.js': { initializeAppVersion: () => 'test' },
                 '../../GameWorksOAK/src/lib/core/i18n.js': { getActiveLanguage: () => 'ja', onLanguageChange: () => () => {} },
                 './ui/browserInteraction.js': Object.fromEntries(['preventGameControlFocus', 'preventBrowserZoom', 'preventBrowserContextMenu'].map(n => [n, () => () => {}])),
-                './ui/createSettings.js': { createSettings: () => ({ attachTo: node => calls.push(['attach', node]), dispose() {} }) },
+                './ui/createSettings.js': { createSettings: () => ({ attachTo: node => calls.push(['attach', node]) }) },
                 './ui/title/menuEntries.js': { titleMenuEntries: [{ id: 'start', unlocked: true }] },
                 './ui/createTitleScreen.js': { createTitleScreen: () => ({ screen: title, notice, setMenuItems(items) {
                     menu = items.map(item => ({ ...item, button: document.createElement('button') })); return menu;

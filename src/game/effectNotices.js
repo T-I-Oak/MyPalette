@@ -34,7 +34,7 @@ export function createEffectNotices(root) {
             if (reduced()) { remove(event); return; }
             const transform = getComputedStyle(record.node).transform;
             record.animation?.cancel();
-            record.node.classList.add('state-leaving'); record.node.setAttribute('aria-hidden', 'true');
+            record.node.setAttribute('aria-hidden', 'true');
             record.animation = record.node.animate([{ transform }, { transform: above }],
                 { duration: NOTICE_MOTION_MS, easing: 'ease-in', fill: 'forwards' });
             record.animation.finished.then(() => remove(event), () => remove(event));

@@ -2,7 +2,6 @@ import { createElement } from './ui/dom.js';
 import { bindLocalized, bindText, bindAttribute } from './ui/localization.js';
 import { effectIconCanvas, goalIconCanvas, iconAspect } from './icons/render.js';
 import { effectIconPlan, goalIconPlan } from './icons/iconPlan.js';
-import { faceCanvas } from './dice/icons.js';
 import './cardIcons.css';
 import { SPECIAL_FACE_EFFECTS } from './effectCatalog.js';
 import { cardMessages } from './game/cardMessages.js';
@@ -148,7 +147,4 @@ export function paintingIcons(values, kind, describe, shared = false) {
         }
     }
     return row;
-}
-export function dieFaceIcon(face, lifetime, description) {
-    return createCardIcon(face, description, (value, height) => faceCanvas(value, lifetime, height));
 }

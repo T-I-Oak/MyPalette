@@ -24,10 +24,6 @@ export function layoutHand(width, height, count) {
     return Array.from({ length: count }, (_, index) => ({ x: x + interval * index, y }));
 }
 
-export function handButtonCenter(slot, areaScale, fixedScale, leftOffset) {
-    return leftOffset + (slot.x + cardWidth / 2) * areaScale / fixedScale;
-}
-
 export function handActionPosition(matrix, frame, bottomOffset) {
     const slot = layoutHand(frame.logicalWidth, frame.logicalHeight, 1)[0];
     const centerY = frame.drawRect.y + (slot.y + cardHeight / 2) * frame.scale;

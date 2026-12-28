@@ -9,7 +9,6 @@ import { loadCardAlignment, saveCardAlignment } from '../game/cardAlignmentPrefe
 import { resetGalleryRecords } from '../game/galleryRecords.js';
 
 export function createSettings(host, { resetRecords = resetGalleryRecords, onRecordsReset = () => {}, isGameInProgress = () => false } = {}) {
-    const controller = new AbortController(), { signal } = controller;
     const button = document.createElement('button');
     button.type = 'button'; button.tabIndex = -1;
     button.className = 'Button SettingsButton texture-raised texture-bordered';
@@ -31,7 +30,7 @@ export function createSettings(host, { resetRecords = resetGalleryRecords, onRec
         const choice = document.createElement('button'); choice.type = 'button'; choice.tabIndex = -1;
         choice.className = 'Button SettingsLanguage texture-raised texture-bordered';
         choice.dataset.language = option.value; choice.textContent = option.textContent;
-        choice.addEventListener('click', () => setLanguage(option.value), { signal });
+        choice.addEventListener('click', () => setLanguage(option.value));
         language.append(choice); return choice;
     });
     function sync() {
@@ -40,7 +39,7 @@ export function createSettings(host, { resetRecords = resetGalleryRecords, onRec
             choice.setAttribute('aria-pressed', String(selected)); choice.classList.toggle('state-selected', selected);
         }
     }
-    const unsubscribe = onLanguageChange(sync); sync();
+    onLanguageChange(sync); sync();
     const controls = document.createElement('div');
     const alignment = document.createElement('fieldset'); alignment.className = 'SettingsChoices SettingsAlignment';
     const alignmentLegend = document.createElement('legend'); bindText(alignmentLegend, () => gameText('cardAlignment'));
@@ -54,7 +53,7 @@ export function createSettings(host, { resetRecords = resetGalleryRecords, onRec
             if (aligned === value) return;
             saveCardAlignment(value);
             aligned = value; syncAlignment(); notify('');
-        }, { signal });
+        });
         alignment.append(choice); return choice;
     });
     const syncAlignment = () => {
@@ -90,13 +89,13 @@ export function createSettings(host, { resetRecords = resetGalleryRecords, onRec
             if (!accept) { confirmReset(false); notify(''); return; }
             resetRecords();
             confirmReset(false); notify('resetRecordsSucceeded'); onRecordsReset();
-        }, { signal }); actions.append(action);
+        }); actions.append(action);
     }
     confirmation.append(warning, ongoing, actions);
-    reset.addEventListener('click', () => { notify(''); confirmReset(true); }, { signal });
+    reset.addEventListener('click', () => { notify(''); confirmReset(true); });
     const closeButton = document.createElement('button'); closeButton.type = 'button'; closeButton.tabIndex = -1;
     closeButton.className = 'Button SettingsClose texture-raised texture-bordered'; bindText(closeButton, () => gameText('close'));
-    closeButton.addEventListener('click', close, { signal });
+    closeButton.addEventListener('click', close);
     const footer = document.createElement('div'); footer.className = 'SettingsFooter texture-fine-rule'; footer.append(closeButton);
     dialog.append(heading, language, controls, confirmation, status, footer); host.append(button);
     function close() {
@@ -111,12 +110,10 @@ export function createSettings(host, { resetRecords = resetGalleryRecords, onRec
         if (closeModal) return;
         button.setAttribute('aria-expanded', 'true');
         closeModal = openGameModal(dialog);
-    }, { signal });
+    });
     function attachTo(fixedLayer) {
         button.classList.toggle('state-in-area', Boolean(fixedLayer));
         (fixedLayer ?? host).append(button);
     }
-    return { button, dialog, attachTo, dispose() {
-        close(); unsubscribe(); selector._i18nUnsubscribe(); controller.abort(); button.remove(); dialog.remove();
-    } };
+    return { button, dialog, attachTo };
 }

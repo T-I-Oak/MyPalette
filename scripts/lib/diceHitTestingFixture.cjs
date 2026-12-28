@@ -1,6 +1,6 @@
 function diceHitTestingFixture(){return `
-    <body class="theme-atelier"><div id="host"><div class="DiceViewport" id="dice"></div></div>
-    <style>body{margin:0}#host{position:absolute;left:10px;top:10px;width:536px;height:260px;transform-origin:top left}#dice{width:536px;height:260px}</style>
+    <body class="theme-atelier"><div id="host"><div id="dice"></div></div>
+    <style>body{margin:0}#host{position:absolute;left:10px;top:10px;width:536px;height:260px;transform-origin:top left}#dice{width:536px;height:260px;position:relative;overflow:hidden;min-height:0;border-radius:12px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#dice>canvas{display:block;width:100%;height:100%}</style>
     <script type="module">
     import './src/ui/theme.css';import './src/ui/textures.css';import './src/dice/layout.css';import './src/dice/states.css';
     import {DiceScene} from './src/dice/DiceScene.js';import {DiceGroup} from './src/dice/DiceGroup.js';
