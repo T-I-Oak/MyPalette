@@ -1,11 +1,15 @@
 const fs = require('node:fs');
-const evidence = 'tmp_gallery_zoom_safe_area';
+const path = require('node:path');
+const evidence = process.argv[2] || 'tmp_gallery_zoom_safe_area';
+const relative = path.relative(process.cwd(), path.resolve(evidence));
+if (!relative || relative.startsWith('..') || path.isAbsolute(relative)) throw Error('Evidence must be inside the game repository.');
 const report = JSON.parse(fs.readFileSync(`${evidence}/report.json`, 'utf8'));
-if (!report.passed) throw Error('Run checkGalleryZoomSafeArea.cjs successfully before generating the review.');
+if (!report.passed) throw Error('A passed screenshot report is required before generating the review.');
 const cases = report.cases.filter(item => item.reducedMotion === 'reduce' && item.language === 'ja' && item.insets.left > 0)
     .map(({ entry, step, width, height, insets }) => ({ entry, step, width, height, insets,
-        image: `${evidence}/${entry}-step${step}-${width}-${height}.png` }));
-for (const item of cases) if (!fs.existsSync(item.image)) throw Error(`Missing screenshot: ${item.image}; rerun checkGalleryZoomSafeArea.cjs.`);
+        image: `${relative.replaceAll('\\', '/')}/${entry}-step${step}-${width}-${height}.png` }));
+if (!cases.length) throw Error('No annotated screenshot cases in the supplied report.');
+for (const item of cases) if (!fs.existsSync(item.image)) throw Error(`Missing screenshot: ${item.image}; supply the referenced screenshot.`);
 const html = `<!doctype html>
 <html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>作品拡大 セーフエリア確認 v${report.version}</title>

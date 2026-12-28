@@ -24,6 +24,7 @@ class TestNode {
     set textContent(value) { this.replaceChildren(); this.text = String(value); }
     get valueAsNumber() { return this.value === '' ? NaN : Number(this.value); }
     get firstElementChild() { return this.children[0] ?? null; }
+    get childElementCount() { return this.children.length; }
     get parentElement() { return this.parentNode; }
     get isConnected() { return this.tagName === 'BODY' || Boolean(this.parentNode?.isConnected); }
     append(...nodes) {
@@ -40,6 +41,18 @@ class TestNode {
     remove() {
         if (this.parentNode) this.parentNode.children.splice(this.parentNode.children.indexOf(this), 1);
         this.parentNode = null;
+    }
+    before(...nodes) {
+        const parent = this.parentNode;
+        if (!parent) return;
+        for (const node of nodes) { node.remove(); node.parentNode = parent; parent.children.splice(parent.children.indexOf(this), 0, node); }
+    }
+    replaceWith(node) { this.before(node); this.remove(); }
+    insertBefore(node, reference) { if (reference) reference.before(node); else this.append(node); return node; }
+    removeAttribute(name) { this.attributes.delete(name); if (name.startsWith('data-')) delete this.dataset[dataKey(name)]; }
+    getBoundingClientRect() {
+        const { x = 0, y = 0, width = this.clientWidth ?? 100, height = this.clientHeight ?? 100 } = this.bounds ?? {};
+        return { x, y, width, height, left: x, top: y, right: x + width, bottom: y + height };
     }
     setAttribute(name, value) {
         this.attributes.set(name, String(value));
@@ -109,7 +122,7 @@ export function installDom(t) {
     const window = new TestNode('window');
     const globals = { document, window, Option: function(text, value) {
         const node = document.createElement('option'); node.textContent = text; node.value = value; return node;
-    }, matchMedia: () => ({ matches: false }), localStorage: { getItem: () => null } };
+    }, matchMedia: () => ({ matches: false, addEventListener() {}, removeEventListener() {} }), localStorage: { getItem: () => null } };
     for (const [key, value] of Object.entries(globals)) {
         const descriptor = Object.getOwnPropertyDescriptor(globalThis, key);
         Object.defineProperty(globalThis, key, { configurable: true, writable: true, value });

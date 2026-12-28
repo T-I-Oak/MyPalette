@@ -15,6 +15,7 @@ main.LayoutScreen{flex:1;min-height:0;height:0;width:100%;align-self:center}body
 <button id="restart">最初から確認</button><button id="motion">動きを減らす設定で再開始</button><button id="width">A/B幅切替</button><span id="status">ゲームを準備しています</span></aside>
 <main class="LayoutScreen"><button id="panel-toggle" class="PanelToggle" type="button"></button></main>
 <script type="module">
+import {initializeAppVersion} from './src/version.js'; initializeAppVersion();
 import {createLayoutScreen} from './src/ui/screenLayout/createLayoutScreen.js';
 import {createLayoutPresentation} from './src/game/layoutPresentation.js';
 import {mountGame} from './src/game/view.js';

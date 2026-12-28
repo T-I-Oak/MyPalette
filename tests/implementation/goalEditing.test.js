@@ -1,18 +1,18 @@
-import test from 'node:test';
 import assert from 'node:assert/strict';
-import { removeGoal } from '../../src/goalEditing.js';
-import { goalGroups } from '../../src/goalGroups.js';
+import { defineSourceTests } from '../helpers/sourceTests.js';
 
-test('ORの直後の目標を削除しても、残る組の境界を保つ', () => {
-    const goals=[{material:'brush',color:null},{material:'pastel',color:null,join:'or'},{material:'airbrush',color:null}];
-    removeGoal(goals,1);
-    assert.equal(goals[1].join,'or');
-    assert.deepEqual(goalGroups(goals).map(group=>group.length),[1,1]);
-});
-test('先頭を削除するとORの先頭化を防ぎ、区切りだけを削除するとANDの組へ結合する', () => {
-    const goals=[{material:'brush',color:null},{material:'pastel',color:null,join:'or'},{material:'airbrush',color:null,join:'or'}];
-    removeGoal(goals,0);
-    assert.equal(goals[0].join,undefined);
-    delete goals[1].join;
-    assert.deepEqual(goalGroups(goals).map(group=>group.length),[2]);
+const source = new URL("../../src/goalEditing.js", import.meta.url);
+
+export default defineSourceTests(import.meta.url, {
+
+    async changed(t) {
+        const { removeGoal } = await import(source.href);
+        await t.test('先頭・中間・末尾の削除は残るOR境界だけを補正する', () => {
+            const a = () => [{ id: 'a' }, { id: 'b', join: 'or' }, { id: 'c' }];
+            const middle = a(); removeGoal(middle, 1); assert.deepEqual(middle, [{ id: 'a' }, { id: 'c', join: 'or' }]);
+            const first = a(); removeGoal(first, 0); assert.deepEqual(first, [{ id: 'b' }, { id: 'c' }]);
+            const last = a(); removeGoal(last, 2); assert.deepEqual(last, [{ id: 'a' }, { id: 'b', join: 'or' }]);
+            const only = [{ id: 'a' }]; removeGoal(only, 0); assert.deepEqual(only, []);
+        });
+    }
 });

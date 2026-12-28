@@ -1,0 +1,8 @@
+import { defineSourceTests } from '../../../helpers/sourceTests.js';
+
+export default defineSourceTests(import.meta.url, {
+    async always(t) {
+        const { reviewGenerator } = await import('../../../helpers/reviewGenerator.js');
+        await reviewGenerator(t, "createHandActionReview", "tmp_hand_action_review.html", { markers: ["mountGame","createLayoutScreen"] });
+    },
+});
