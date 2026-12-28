@@ -7,10 +7,26 @@ import { pathToFileURL, fileURLToPath } from 'node:url';
 const execute = promisify(execFile);
 const root = fileURLToPath(new URL('../../', import.meta.url));
 
-export async function inspectSourceTests() {
-    const files = (await readdir(path.join(root, 'tests'), { recursive: true }))
+export async function inspectSourceTests({ root: projectRoot = root } = {}) {
+    projectRoot = path.resolve(projectRoot);
+    const files = (await readdir(path.join(projectRoot, 'tests'), { recursive: true }))
         .filter(file => file.endsWith('.test.js')).map(file => `tests/${file.replaceAll('\\', '/')}`).sort();
-    const urls = files.map(file => pathToFileURL(path.join(root, file)).href);
+    const groups = [['src', /\.js$/], ['scripts', /\.(?:js|cjs)$/],
+        ['tests/helpers', /\.js$/], ['public/data', /\.json$/]];
+    const sources = (await Promise.all(groups.map(async ([directory, extension]) =>
+        (await readdir(path.join(projectRoot, directory), { recursive: true }))
+            .filter(file => extension.test(file)).map(file => `${directory}/${file.replaceAll('\\', '/')}`)))).flat().sort();
+    const expected = new Map(), present = new Set(files);
+    for (const source of sources) {
+        const stem = source.replace(/\.(?:js|cjs|json)$/, '').replace(/^src\//, '');
+        const testFile = `tests/implementation/${stem}.test.js`;
+        if (expected.has(testFile)) throw Error(`blocked: ambiguous matching test: ${expected.get(testFile)}, ${source}`);
+        expected.set(testFile, source);
+    }
+    for (const [testFile, source] of expected) {
+        if (!present.has(testFile)) throw Error(`blocked: source must have exactly one matching test: ${source} -> ${testFile}`);
+    }
+    const urls = files.map(file => pathToFileURL(path.join(projectRoot, file)).href);
     const source = `const declarations = []; for (const url of ${JSON.stringify(urls)}) {
         const { default: declaration } = await import(url);
         if (!declaration) throw Error('Missing default declaration: ' + url);
@@ -21,22 +37,20 @@ export async function inspectSourceTests() {
     let stdout, stderr;
     try {
         ({ stdout, stderr } = await execute(process.execPath, ['--input-type=module', '-e', source],
-            { cwd: root, env, windowsHide: true, timeout: 30000, maxBuffer: 16 * 1024 * 1024 }));
+            { cwd: projectRoot, env, windowsHide: true, timeout: 30000, maxBuffer: 16 * 1024 * 1024 }));
     } catch (error) { throw Error(`blocked: declaration inspection failed: ${error.stderr || error.message}`); }
     if (stderr) throw Error(`blocked: inspect produced stderr: ${stderr}`);
     let declarations;
     try { declarations = JSON.parse(stdout); } catch { throw Error('blocked: inspect produced side effects or invalid metadata'); }
     if (!Array.isArray(declarations) || declarations.length !== files.length ||
         declarations.some((declaration, index) => declaration.testFile !== files[index])) throw Error('blocked: incomplete inspect');
-    const sources = (await readdir(path.join(root, 'src'), { recursive: true })).filter(file => file.endsWith('.js'));
-    for (const file of sources) {
-        const source = `src/${file.replaceAll('\\', '/')}`;
-        if (declarations.filter(declaration => declaration.source === source).length !== 1) throw Error(`blocked: source must have exactly one matching test: ${source}`);
-    }
-    const helpers = (await readdir(path.join(root, 'tests/helpers'))).filter(file => file.endsWith('.js'));
-    for (const file of helpers) {
-        const source = `tests/helpers/${file}`;
-        if (declarations.filter(d => d.source === source).length !== 1) throw Error(`blocked: helper must have exactly one matching test: ${source}`);
+    for (const declaration of declarations) {
+        const { testFile, source } = declaration;
+        if (typeof declaration.always !== 'boolean' || typeof declaration.changed !== 'boolean' ||
+            !declaration.always && !declaration.changed) throw Error(`blocked: invalid section declaration: ${testFile}`);
+        if (source === null && /^tests\/spec\/[^/]+\.test\.js$/.test(testFile)) continue;
+        if (!expected.has(testFile) || expected.get(testFile) !== source || declarations.filter(item => item.source === source).length !== 1)
+            throw Error(`blocked: invalid source/test correspondence: ${source} -> ${testFile}`);
     }
     return declarations;
 }

@@ -18,7 +18,7 @@ Node.js 22.12以上、npm依存、隣接../GameWorksOAK/src/lib、Playwrightと�
 | 本番buildと全宣言の照合 | npm.cmd run verify -- --full |
 | 予定だけ保存 | npm.cmd run verify -- --full --plan |
 
-changedには複数ソースを指定できる。未知ソースは拒否する。Git差分の自動選定・--base・stale判定は未実装。verifyの既定も全件で、引数は--full/--planだけ。旧scripts/check、--baseline、--manual-resultsは廃止した。通常テストに実clipboard操作や5実機記録のゲートはない。
+changedには複数ソースを指定できる。未知ソースは拒否する。inspectはsrcのJS、scriptsのJS/CJS、tests/helpersのJS、public/dataのJSONについて、ソース側から同名テストの存在と宣言を照合する。欠落したテストや新規未対応ソースを全件計画から黙って除外しない。Git差分の自動選定・--base・stale判定は未実装。verifyの既定も全件で、引数は--full/--planだけ。旧scripts/check、--baseline、--manual-resultsは廃止した。通常テストに実clipboard操作や5実機記録のゲートはない。
 
 個別調査はnode --test tests/implementation/<同名>.test.js。changedを含めるときはMYPALETTE_TEST_SECTION=allを設定する。任意のケース選別で当該区分の成功と報告しない。
 
