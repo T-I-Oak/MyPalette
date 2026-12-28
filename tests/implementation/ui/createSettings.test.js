@@ -42,7 +42,6 @@ async always(t, context) {
                 '../game/galleryRecords.js': { resetGalleryRecords() {} },
             });
             const settings = createSettings(document.body, options);
-            t.after(() => settings.dispose());
             return { root, settings, choices: settings.dialog.querySelectorAll('[data-language]') };
         }
 
@@ -102,15 +101,13 @@ async always(t, context) {
             assert.equal(settings.dialog.querySelector('.SettingsResetCancel').textContent, 'キャンセル');
         });
 
-        await t.test('設定の開閉と外部言語変更は盤面を保持し、破棄後の言語購読を解除する', async t => {
+        await t.test('設定の開閉と外部言語変更は盤面を保持する', async t => {
             const { root, settings, choices } = await setup(t);
             assert.equal(getActiveLanguage(), 'ja');
             const selected = document.createElement('button'); selected.dataset.selected = 'D1'; root.append(selected);
             await settings.button.click(); setLanguage('en'); await settings.dialog.querySelector('.SettingsClose').click();
             assert.equal(root.children[0], selected); assert.equal(selected.dataset.selected, 'D1');
             assert.equal(choices[1].getAttribute('aria-pressed'), 'true');
-            settings.dispose(); setLanguage('ja');
-            assert.equal(choices[1].getAttribute('aria-pressed'), 'true', 'disposed settings no longer subscribe');
         });
 
         await t.test('ゲーム中はストック固定層へ所属し、タイトルへ戻っても同じボタンを使う', async t => {

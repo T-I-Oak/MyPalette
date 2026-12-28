@@ -65,4 +65,3 @@ html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; }
 .PanelToggle[hidden] { display: none; }
 .PanelIcon { display: block; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 .PanelToggle[aria-expanded='true'] .PanelIcon { transform: rotate(180deg); }
-.texture-layout { background: transparent; }

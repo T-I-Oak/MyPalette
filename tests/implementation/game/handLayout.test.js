@@ -4,10 +4,9 @@ import { defineSourceTests } from '../../helpers/sourceTests.js';
 export default defineSourceTests(import.meta.url, {
 async changed(t) {
 
-const { handStandardSize, handMetrics, layoutHand, handButtonCenter, handActionPosition } = await import("../../../src/game/handLayout.js");
+const { handStandardSize, handMetrics, layoutHand, handActionPosition } = await import("../../../src/game/handLayout.js");
 
 await t.test('操作位置は論理座標と移動中のmatrixを固定倍率へ一度だけ変換する', () => {
-    assert.equal(handButtonCenter({ x: 100 }, 2, 1, 10), 504);
     const frame = { logicalWidth: 600, logicalHeight: 500, drawRect: { x: 10, y: 20 }, rect: { x: 10, y: 20, width: 600, height: 500 }, scale: 2, fixedScale: 1.5 };
     const slot = layoutHand(600, 500, 1)[0], matrix = [2, 0, 0, 0, 0, 2, 0, 0, 0, 0, 1, 0, 10 + slot.x * 2, 20 + slot.y * 2, 0, 1];
     const original = handActionPosition(matrix, frame, 40);

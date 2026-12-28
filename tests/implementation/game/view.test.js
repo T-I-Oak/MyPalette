@@ -39,7 +39,7 @@ export default defineSourceTests(import.meta.url, {
             const { mountGame } = await loadOrchestrator(t, new URL('../../../src/game/view.js', import.meta.url), {
                 './Card.js': { Card: CardStub },
                 './cardDetail.js': { showCardDetail() { throw new Error('Card detail belongs to browser verification'); } },
-                '../cardIcons.js': { dieFaceIcon() { throw new Error('legacy face icon generation'); }, releasePaintingIcons: node => released.push(node) },
+                '../cardIcons.js': { releasePaintingIcons: node => released.push(node) },
                 './effectNotices.js': { createEffectNotices: () => notices },
             });
             const retained = document.createElement('aside'); root.append(retained);

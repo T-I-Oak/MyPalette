@@ -54,7 +54,7 @@
 }
 .PaintingBack::before { content: ''; position: absolute; inset: 9px; border-radius: 5px; }
 .PaintingBack svg { width: 72%; }
-.PaintingCardBackOnly { height: 414px; pointer-events: none; }
+.PaintingCardBackOnly { height: 414px; pointer-events: none; --foil-edge-x: var(--edge-x); }
 .PaintingCardBackOnly .PaintingBack {
     height: 100%;
     transform: none;
