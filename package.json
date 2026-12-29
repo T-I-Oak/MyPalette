@@ -1,6 +1,6 @@
 {
   "name": "my-palette",
-  "version": "0.100.0",
+  "version": "0.101.1",
   "private": true,
   "type": "module",
   "engines": {
@@ -14,7 +14,8 @@
     "test:spec": "node scripts/test.cjs spec",
     "build": "vite build",
     "preview": "vite preview",
-    "verify": "node scripts/verify.cjs"
+    "verify": "node scripts/verify.cjs",
+    "verify:check": "node scripts/checkVerification.cjs"
   },
   "devDependencies": {
     "rollup": "^4.67.4",

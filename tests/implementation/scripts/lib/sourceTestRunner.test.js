@@ -14,6 +14,16 @@ export default defineSourceTests(import.meta.url, {
             t.after(() => rm(output, { recursive: true, force: true }));
             return output;
         }
+        await t.test('selected plans execute complete declared sections once and reject incomplete or duplicate plans', async t => {
+            const output = await fixture(t);
+            const units = ['always', 'changed'].map(section => ({ testFile: declaration.testFile, section, selected: section === 'always',
+                status: section === 'always' ? 'planned' : 'not-selected', reason: 'independent selection' }));
+            const options = { output, plannedUnits: units, planOnly: true };
+            const report = await runSourceTests(options, { inspect: async () => [declaration] });
+            assert.deepEqual(report.units.map(u => u.selected), [true, false]);
+            for (const plannedUnits of [[units[0]], [units[0], units[0]], [...units, units[0]]])
+                await assert.rejects(runSourceTests({ ...options, plannedUnits }, { inspect: async () => [declaration] }), /blocked:/);
+        });
         await t.test('execution overrides inherited section and reconciles cases for both sections', async t => {
             const output = await fixture(t), sections = [];
             const report = await runSourceTests({ output, env: { ...process.env, MYPALETTE_TEST_SECTION: 'inspect' } }, {

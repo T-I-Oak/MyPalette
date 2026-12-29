@@ -57,12 +57,14 @@ export default defineSourceTests(import.meta.url, {
             assert.notEqual(run('browser', declaration).status, 0);
             assert.notEqual(run('always', '{ async always() { throw Error("assertion failure"); } }').status, 0);
         });
-        await t.test('requirements have no source and changed requires explicit files', () => {
+        await t.test('requirements have no source and their changed section needs no dependency files', () => {
             const spec = new URL("../../../spec/rules_01_day_start.test.js", import.meta.url).href;
             const result = run('inspect', '{ always() {} }', spec);
             assert.equal(result.status, 0, result.stderr);
             assert.equal(JSON.parse(result.stdout.match(/DECLARATION:(.*)/)[1]).source, null);
-            assert.notEqual(run('inspect', '{ changed() {} }', spec).status, 0);
+            const changed = run('inspect', '{ changed() {} }', spec);
+            assert.equal(changed.status, 0, changed.stderr);
+            assert.deepEqual(JSON.parse(changed.stdout.match(/DECLARATION:(.*)/)[1]).files, ['tests/spec/rules_01_day_start.test.js']);
         });
         await t.test('helper and public JSON tests resolve their own source files', () => {
             for (const [url, expected] of [[import.meta.url, 'tests/helpers/sourceTests.js'],
