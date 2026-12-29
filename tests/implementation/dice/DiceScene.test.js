@@ -4,6 +4,7 @@ import { defineSourceTests } from '../../helpers/sourceTests.js';
 const source = new URL("../../../src/dice/DiceScene.js", import.meta.url);
 
 export default defineSourceTests(import.meta.url, {
+    files: ['public/assets/backgrounds/palette.png'],
 
     async always(t, context) {
         await t.test('単独ダイスを描画・選択し、group更新と所有GPU資源の破棄へ接続する', async t => {

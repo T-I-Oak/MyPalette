@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { defineSourceTests } from '../helpers/sourceTests.js';
 
 export default defineSourceTests(import.meta.url, {
+    files: ['index.html', 'src', 'public', 'vite.config.js', 'package.json', 'package-lock.json'],
 
     async always(t, context) {
         for (const base of ['/MyPalette/', '/MyPalette/preview/']) await t.test('03 公開baseで起動素材を解決し、正式な案内URLを保持する ' + base, async t => {

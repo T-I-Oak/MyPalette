@@ -4,6 +4,7 @@ import { defineSourceTests } from '../../helpers/sourceTests.js';
 const source = new URL("../../../src/game/playPresentation.js", import.meta.url);
 
 export default defineSourceTests(import.meta.url, {
+    files: ['package.json', 'package-lock.json'],
 
     async always(t, context) {
         await t.test('単独イーゼルへのカード接続、完成Textureの差替え、所有資源の解放', async t => {

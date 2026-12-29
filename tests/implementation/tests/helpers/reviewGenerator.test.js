@@ -3,6 +3,7 @@ import { readFile, access } from 'node:fs/promises';
 import { defineSourceTests } from '../../../helpers/sourceTests.js';
 
 export default defineSourceTests(import.meta.url, {
+    files: ['scripts/review', 'scripts/lib', 'src', 'public'],
     async always(t) {
         await t.test('生成先の書込を捕捉し、実ファイルを書き換えず不正な生成器名を拒否する', async () => {
             const { generateReview } = await import('../../../helpers/reviewGenerator.js');

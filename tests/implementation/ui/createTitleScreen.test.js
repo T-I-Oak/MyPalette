@@ -4,6 +4,7 @@ import { defineSourceTests } from '../../helpers/sourceTests.js';
 const source = new URL("../../../src/ui/createTitleScreen.js", import.meta.url);
 
 export default defineSourceTests(import.meta.url, {
+    files: ['public/assets/title', 'public/assets/my-palette-logo.png'],
 
     async always(t, context) {
         const { openSourcePage } = await import('../../helpers/sourcePage.js');

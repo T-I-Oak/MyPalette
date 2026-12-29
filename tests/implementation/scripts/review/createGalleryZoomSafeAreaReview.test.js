@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { defineSourceTests } from '../../../helpers/sourceTests.js';
 
 export default defineSourceTests(import.meta.url, {
+    files: ['src', 'public', 'scripts/lib'],
     async always(t) {
         const { reviewGenerator, generateReview } = await import('../../../helpers/reviewGenerator.js');
         const entry = { entry: 'gallery', step: 0, width: 667, height: 375, language: 'ja', reducedMotion: 'reduce',

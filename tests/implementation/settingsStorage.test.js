@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { defineSourceTests } from '../helpers/sourceTests.js';
 
 export default defineSourceTests(import.meta.url, {
+    files: ['public/data/cards.json'],
     async always(t) {
         const { createDocument, serializeDocument } = await import("../../src/cardData.js");
 

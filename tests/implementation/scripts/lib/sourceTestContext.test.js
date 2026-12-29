@@ -5,6 +5,7 @@ import path from 'node:path';
 import { defineSourceTests } from '../../../helpers/sourceTests.js';
 
 export default defineSourceTests(import.meta.url, {
+    files: ['package.json', 'package-lock.json', 'vite.config.js', 'index.html'],
     async always(t) {
         async function fixture(t, failure) {
             const output = await mkdtemp(path.join(tmpdir(), 'palette-context-'));

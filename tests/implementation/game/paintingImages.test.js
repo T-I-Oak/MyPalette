@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { defineSourceTests } from '../../helpers/sourceTests.js';
 
 export default defineSourceTests(import.meta.url, {
+    files: ['public/assets/paintings'],
 async always(t, context) {
         const { prepareImage } = await import("../../../src/game/paintingImages.js");
 

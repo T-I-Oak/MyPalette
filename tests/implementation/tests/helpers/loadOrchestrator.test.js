@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { mkdtemp, writeFile, readFile, rm } from 'node:fs/promises';
 import { defineSourceTests } from "../../../helpers/sourceTests.js";
 
-export default defineSourceTests(import.meta.url, { async always(t) {
+export default defineSourceTests(import.meta.url, { files: ['package.json', 'package-lock.json'], async always(t) {
 const { loadOrchestrator } = await import("../../../helpers/loadOrchestrator.js");
 await t.test('loader replaces declared import boundaries while preserving literals, product body and source file', async t => {
             const directory = await mkdtemp(new URL("../../../../tmp_loader-", import.meta.url));

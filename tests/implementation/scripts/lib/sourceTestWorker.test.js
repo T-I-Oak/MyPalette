@@ -8,6 +8,7 @@ import path from 'node:path';
 import { defineSourceTests } from '../../../helpers/sourceTests.js';
 
 export default defineSourceTests(import.meta.url, {
+    files: ['src/version.js', 'tests/implementation/version.test.js', 'package.json', 'package-lock.json'],
     async always(t) {
         const { executeSourceTestWorker } = await import('../../../../scripts/lib/sourceTestWorker.js');
         async function fixture(t) {

@@ -7,7 +7,7 @@ import { executeSourceTestWorker } from './sourceTestWorker.js';
 const root = fileURLToPath(new URL('../../', import.meta.url));
 
 export async function runSourceTests({ output, section = 'all', suite = 'all', sources, planOnly = false, signal,
-    concurrency = 1, shareBrowser = false,
+    concurrency = 1, shareBrowser = false, plannedUnits,
     env = process.env, timeout = 600000 }, injected = {}) {
     if (!['always', 'changed', 'all'].includes(section)) throw Error(`blocked: invalid section ${section}`);
     if (!['implementation', 'spec', 'all'].includes(suite)) throw Error(`blocked: invalid suite ${suite}`);
@@ -18,7 +18,19 @@ export async function runSourceTests({ output, section = 'all', suite = 'all', s
     await mkdir(output, { recursive: true });
     const declarations = await dependencies.inspect();
     if (sources?.some(source => !declarations.some(d => d.source === source))) throw Error('blocked: source has no declared implementation test');
-    const units = createFullPlan(declarations).map(unit => {
+    const fullUnits = createFullPlan(declarations);
+    if (plannedUnits !== undefined) {
+        if (!Array.isArray(plannedUnits) || plannedUnits.length !== fullUnits.length || section !== 'all' || suite !== 'all' || sources)
+            throw Error('blocked: incomplete or incompatible selected plan');
+        const keys = new Set();
+        for (const unit of plannedUnits) {
+            const key = `${unit.testFile}#${unit.section}`, declared = fullUnits.find(item => item.testFile === unit.testFile && item.section === unit.section);
+            if (keys.has(key) || !declared || typeof unit.selected !== 'boolean' || unit.selected && !declared.selected)
+                throw Error('blocked: duplicate or invalid selected section');
+            keys.add(key);
+        }
+    }
+    const units = plannedUnits ? plannedUnits.map(unit => ({ ...unit, status: unit.selected ? 'planned' : 'not-selected' })) : fullUnits.map(unit => {
         if (!unit.selected) return unit;
         const declaration = declarations.find(d => d.testFile === unit.testFile);
         const kind = unit.testFile.startsWith('tests/spec/') ? 'spec' : 'implementation';

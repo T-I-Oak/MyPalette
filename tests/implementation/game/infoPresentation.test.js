@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { defineSourceTests } from '../../helpers/sourceTests.js';
 
 export default defineSourceTests(import.meta.url, {
+    files: ['public/assets'],
     async always(t) {
         const { installDom } = await import("../../helpers/dom.js");
 

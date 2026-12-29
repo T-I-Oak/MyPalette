@@ -15,16 +15,31 @@ Node.js 22.12以上、npm依存、隣接../GameWorksOAK/src/lib、Playwrightと�
 | 変更時区分の全件 | npm.cmd run test:changed |
 | 要求章ごとの検証一式 | npm.cmd run test:spec |
 | 実装両区分の全件 | node scripts/test.cjs all |
+| 毎回のalwaysと累積差分の影響検証 | npm.cmd run verify |
+| 自動選定の予定だけ保存 | npm.cmd run verify -- --plan |
 | 本番buildと全宣言の照合 | npm.cmd run verify -- --full |
 | 予定だけ保存 | npm.cmd run verify -- --full --plan |
+| 保存結果と現在入力を照合 | npm.cmd run verify:check -- tmp_verification/<実行ID>/result.json |
 
-changedには複数ソースを指定できる。未知ソースは拒否する。inspectはsrcのJS、scriptsのJS/CJS、tests/helpersのJS、public/dataのJSONについて、ソース側から同名テストの存在と宣言を照合する。欠落したテストや新規未対応ソースを全件計画から黙って除外しない。verifyの既定も全件で、引数は--full/--planだけ。通常テストに実clipboard操作や5実機記録のゲートはない。
+changedには複数ソースを指定できる。未知ソースは拒否する。inspectはsrcのJS、scriptsのJS/CJS、tests/helpersのJS、public/dataのJSONについて、ソース側から同名テストの存在と宣言を照合する。欠落したテストや新規未対応ソースを全件計画から黙って除外しない。verifyの既定はimplementation always全件＋累積Git差分で影響するchangedとspecの宣言区分。引数は--full/--planだけ。通常と受け入れ前で同じ選定を使い、固定全件の暫定運用は終了する。調査用の明示入口を自動選定成功やalwaysの代替にしない。
+
+masterとHEADを解決してmerge-baseを固定し、ブランチ累積・stage・worktree・未追跡をNUL区切りで取得する。削除とrenameの旧新パス、同じパスの変更層を保存する。基準側と現行の静的依存、Worker、CSS、素材、filesを逆にたどる。未分類、同名対応の欠落、不正宣言、競合、Git取得失敗、ゲーム側の基準不明はblocked。設定・HTML・公開設定の変更、解析が検出した未解決依存、把握した関係から変更パスの対応先に到達できない場合は理由を残して全件へ広げる。共通部はHEAD/変更状態を取得し、基準不明は関連影響を全件へ、状態取得失敗はblocked。--fullも分類検査を通す。
+
+同名ソースとテスト自身は自動登録する。filesは追加の依存情報であり、空でもそれだけでは不足ではない。解析と宣言が扱う関係の完全性は保証しない。特にすべての動的資源名を未解決として検出するわけではなく、追加filesが依存全体を覆うかも自動検証しない。変更の影響把握、自動選定で検証が足りるかの判断、必要な追加検証は実装者の責務とする。
+
+共通部の基準はゲームのmerge-baseに保存されたdev-data/verification.json（schemaVersion: 1、commonBase: 共通部コミットID）を使う。作業ツリーの設定で基準をすり替えない。共通部のmasterが進んだ場合も、保存された共通基準からの累積差分を判定する。設定が基準コミットにない移行中や、共通基準のコミットを参照できない場合は理由付き全件。検証済みの共通版へ基準を更新するときは設定変更として全件検証し、レビュー後にマージする。v0.101の移行ブランチ自身は基準側にこの設定がないため全件へ広げる。
+
+docs（phase成果物を含む）とREADME/LICENSEは明示的な非実行対象、dist/tmp_/dev_は生成物として分類する。通常これらの生成物とnode_modulesは.gitignoreにより変更集合から除外される。追跡されたものは入力照合に含む。ソース内容を読んでコメントだけ等の省略特例は設けない。構築名・列挙ディレクトリ・協働・生成器の埋込み経路の宣言基準は[作成契約](../docs/testing/06.test_authoring.md#filesと自動選定)を参照する。
 
 個別調査はnode --test tests/implementation/<同名>.test.js。changedを含めるときはMYPALETTE_TEST_SECTION=allを設定する。任意のケース選別で当該区分の成功と報告しない。
 
 ## 結果と停止
 
-tmp_verification/<実行ID>/のplan.jsonとresult.jsonを照合する。全件入口はtests/result.jsonに各ファイル・区分の実績を保存。各区分のログ、条件ID、所要時間、選択外と未実行の理由を確認する。planの終了0はテスト成功ではない。正常0、失敗1、前提不足2、中断130。
+tmp_verification/<実行ID>/のschemaVersion 2のplan.jsonとresult.jsonを照合する。基準、変更集合、index/内容/共通部/環境、分類、選定経路、条件ID、command配列、時刻、所要時間、選択外と未実行の理由を確認する。tests/result.jsonの区分実績は内部schemaVersion 1。planの終了0はテスト成功ではない。正常0、失敗1、前提不足・入力失効2、中断130。保存失敗や不完全なreportを成功にしない。
+
+実行前後に入力を再取得し、変更や再取得失敗をstaleにする。originalStatusと工程・ケースの失敗情報は保持する。結果を利用する直前にも、同じPlaywright/ブラウザー環境でverify:checkを実行する。freshかつpassedだけ終了0。終了後の編集、stage変更、HEAD/master参照更新、共通部、Node/依存版/選定環境、Edge実行ファイル更新を過去の成功へ流用しない。plannedやrunningはfreshでも合格ではない。実装報告等の追記も入力を変えるため、最終編集後に再実行する。
+
+現在の宣言には変更前比較・物理端末証跡を必須責務とする区分はなく、一律の実機ゲートは追加しない。そうした責務を加える呼出し側はrunFullVerificationのevidenceRequirementsにunit（testFile#section）/conditionId/kind（comparisonまたはdevice）を与え、evidenceへstatus/base/head/inputHash/environmentと同じ識別子を対応させる。選定済み責務だけ照合し、不足・重複・入力不一致をblocked、comparisonのbaselineCommitが基準と異なる場合やHEAD自身の場合も非成功にする。未登録unitや条件の誤りを無視しない。
 
 区分のtimeoutは10分。失敗時は後続をnot-runにし、SIGINT/SIGTERMで所有する子プロセスを終了する。Windowsは所有PIDのtaskkill /T /Fを使用する。常用サーバーを停止しない。
 

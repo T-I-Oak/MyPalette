@@ -4,6 +4,7 @@ import { defineSourceTests } from '../../helpers/sourceTests.js';
 const source = new URL("../../../src/game/galleryScreen.js", import.meta.url);
 
 export default defineSourceTests(import.meta.url, {
+    files: ['public/assets/gallery/exhibition-room.png'],
 
     async always(t) {
         await t.test('記録の作品・選択サイズ・スクロール・終了を各境界へ渡し、監視を解放する', async t => {
