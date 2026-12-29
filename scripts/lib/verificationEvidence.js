@@ -3,21 +3,11 @@ import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { isDeepStrictEqual } from 'node:util';
-import { collectGitChanges, gitOutput } from './gitChanges.js';
+import { collectGitChanges } from './gitChanges.js';
 
 export async function captureVerificationInputs(root, commonRoot = path.resolve(root, '../GameWorksOAK'), env = process.env) {
     const repository = await collectGitChanges({ root });
-    const baselineFile = 'dev-data/verification.json';
-    let commonBase = null;
-    if (await gitOutput(root, ['ls-tree', '--name-only', repository.base, '--', baselineFile])) {
-        let configuration;
-        try { configuration = JSON.parse(await gitOutput(root, ['show', `${repository.base}:${baselineFile}`])); }
-        catch (error) { throw Error(`blocked: invalid verification baseline: ${error.message}`); }
-        if (configuration.schemaVersion !== 1 || !/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(configuration.commonBase)) throw Error('blocked: invalid common baseline commit');
-        commonBase = configuration.commonBase;
-    }
-    const common = await collectGitChanges({ root: commonRoot, baseRef: commonBase ?? 'master', allowUnknownBase: true });
-    if (!commonBase) common.fallback = 'common baseline is not recorded at the game merge-base';
+    const common = await collectGitChanges({ root: commonRoot, baseRef: null });
     const environment = { node: process.version, executable: process.execPath, platform: process.platform, arch: process.arch };
     for (const key of ['MYPALETTE_PLAYWRIGHT_MODULE', 'MYPALETTE_BROWSER_CHANNEL', 'NODE_OPTIONS', 'PATH', 'TZ', 'LANG', 'CI', 'DEPLOY_BASE_PATH'])
         environment[key] = env[key] ?? null;

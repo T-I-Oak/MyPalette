@@ -49,7 +49,6 @@ export function defineSourceTests(moduleUrl, declaration) {
     const files = Object.hasOwn(declaration, 'files') ? declaration.files : [];
     if (!Array.isArray(files)) blocked('files must be an array');
     files.forEach(checkedPath);
-    if (!source && declaration.changed && !files.length) blocked('Requirements with changed must declare files');
     const metadata = Object.freeze({ testFile, source,
         files: Object.freeze([...new Set([source, testFile, ...files].filter(Boolean))]),
         always: Boolean(declaration.always), changed: Boolean(declaration.changed) });

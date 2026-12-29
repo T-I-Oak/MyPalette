@@ -5,7 +5,6 @@ import path from 'node:path';
 import { defineSourceTests } from '../../../helpers/sourceTests.js';
 
 export default defineSourceTests(import.meta.url, {
-    files: ['src/version.js', 'tests/implementation/version.test.js'],
     async always(t) {
         const { runSourceTests } = await import('../../../../scripts/lib/sourceTestRunner.js');
         const declaration = { testFile: 'tests/implementation/version.test.js', source: 'src/version.js',

@@ -14,7 +14,7 @@ export default defineSourceTests(import.meta.url, {
             const calls = [];
             return { output, calls, dependencies: {
                 capture: async () => ({ repository: { base: 'before', head: 'after' }, common: {}, environment: { fixture: true } }),
-                selection: async declarations => ({ units: createFullPlan(declarations), classifications: [], fallback: [] }),
+                selection: async declarations => ({ units: createFullPlan(declarations), classifications: [] }),
                 inspect: async () => [{ testFile: 'tests/implementation/fixture.test.js', source: 'src/fixture.js', files: ['src/fixture.js'], always: true, changed: true }],
                 prerequisite: async () => { calls.push('prerequisite'); },
                 execute: async () => { calls.push('build'); },
@@ -25,6 +25,21 @@ export default defineSourceTests(import.meta.url, {
             const { output, calls, dependencies } = await fixture(t);
             const report = await runFullVerification({ output, plan: true }, dependencies);
             assert.equal(report.status, 'planned'); assert.deepEqual(calls, []);
+        });
+        await t.test('normal verification passes only direct changed plus every always to the existing runner', async t => {
+            const { output, dependencies } = await fixture(t);
+            delete dependencies.selection;
+            const declarations = ['a', 'b'].map(name => ({ source: `src/${name}.js`, testFile: `tests/implementation/${name}.test.js`, files: [], always: true, changed: true }));
+            declarations.push({ source: null, testFile: 'tests/spec/rules.test.js', files: ['src/a.js'], always: true, changed: true });
+            dependencies.inspect = async () => declarations;
+            dependencies.capture = async () => ({ repository: { base: 'before', head: 'after', paths: ['src/a.js'], presentFiles: ['src/a.js', 'src/b.js'] }, common: { head: 'common-updated', paths: ['src/library.js'], base: null }, environment: {} });
+            dependencies.sourceTests = async ({ plannedUnits }) => {
+                assert.deepEqual(plannedUnits.filter(u => u.selected && u.section === 'changed').map(u => u.testFile), ['tests/implementation/a.test.js']);
+                assert.equal(plannedUnits.filter(u => u.selected && u.section === 'always').length, 3);
+                return { status: 'passed' };
+            };
+            const report = await runFullVerification({ output }, dependencies);
+            assert.equal(report.status, 'passed'); assert.equal(report.stages.some(s => s.name === 'build'), false);
         });
         await t.test('full pipeline builds once and executes both implementation sections and requirements', async t => {
             const { output, calls, dependencies } = await fixture(t);

@@ -4,7 +4,6 @@ import { defineSourceTests } from '../../../helpers/sourceTests.js';
 const source = new URL("../../../../src/ui/screenLayout/createLayoutScreen.js", import.meta.url);
 
 export default defineSourceTests(import.meta.url, {
-    files: ['public/assets/backgrounds'],
 
     async always(t, context) {
         await t.test('専用領域・固定層を生成し、A/B切替と開閉を接続する', async t => {

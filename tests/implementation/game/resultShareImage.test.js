@@ -4,7 +4,6 @@ import { defineSourceTests } from '../../helpers/sourceTests.js';
 const source = new URL("../../../src/game/resultShareImage.js", import.meta.url);
 
 export default defineSourceTests(import.meta.url, {
-    files: ['public/assets', 'src/game/resultScreen.css', 'src/ui/textures.css', 'src/ui/theme.css'],
 
     async always(t, context) {
         await t.test('共有用DOMからPNGを生成し、正常・中断の両方で一時DOMを除去する', async t => {

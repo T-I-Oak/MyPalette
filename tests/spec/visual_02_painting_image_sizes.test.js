@@ -3,7 +3,6 @@ import {readFileSync,readdirSync} from 'node:fs';
 import { defineSourceTests } from '../helpers/sourceTests.js';
 
 export default defineSourceTests(import.meta.url, {
-    files: ['public/assets/paintings'],
     async always(t) {
         await t.test('作品の全ステップ画像はオリジナルのステップ3と同じ1536×1024で揃える',()=>{
             const directory=new URL('../../public/assets/paintings/',import.meta.url);

@@ -4,7 +4,6 @@ import { defineSourceTests } from '../../helpers/sourceTests.js';
 const source = new URL("../../../src/game/resultJournal.js", import.meta.url);
 
 export default defineSourceTests(import.meta.url, {
-    files: ['public/assets/icons/icon-credit.webp', 'public/assets/my-palette-logo.png'],
 
     async always(t) {
         await t.test('日誌のイベントと代表作品を表示し、詳細・共有・終了へ接続して解放する', async t => {

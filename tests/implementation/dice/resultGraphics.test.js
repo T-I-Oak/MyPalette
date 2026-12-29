@@ -4,7 +4,6 @@ import { defineSourceTests } from '../../helpers/sourceTests.js';
 const source = new URL("../../../src/dice/resultGraphics.js", import.meta.url);
 
 export default defineSourceTests(import.meta.url, {
-    files: ['public/assets/dice'],
 
     async always(t) {
         const { installCanvas } = await import('../../helpers/canvas.js');

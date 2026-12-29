@@ -7,7 +7,6 @@ import path from 'node:path';
 import { inspectSourceTests } from './sourceTestPlan.js';
 import { runSourceTests } from './sourceTestRunner.js';
 import { captureVerificationInputs, validateEvidence } from './verificationEvidence.js';
-import { readWorkingTree, readBaseTree } from './gitChanges.js';
 import { selectTests } from './testSelection.js';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -21,9 +20,8 @@ export async function runFullVerification(options, injected = {}) {
     await mkdir(output, { recursive: true });
     console.log(`Verification results: ${output}`);
     const dependencies = { inspect: inspectSourceTests, sourceTests: runSourceTests, execute, capture: captureVerificationInputs,
-        selection: async (declarations, inputs) => selectTests({ declarations, files: await readWorkingTree(inputs.repository),
-            baseFiles: await readBaseTree(inputs.repository), changes: inputs.repository.paths, full: Boolean(options.full),
-            commonChanged: Boolean(inputs.common.fallback || inputs.common.paths.length) }),
+        selection: async (declarations, inputs) => selectTests({ declarations, changes: inputs.repository.paths,
+            removedPaths: inputs.repository.paths.filter(file => !inputs.repository.presentFiles.includes(file)), full: Boolean(options.full) }),
         prerequisite: async () => {
             const [major, minor] = process.versions.node.split('.').map(Number);
             if (major < 22 || (major === 22 && minor < 12)) throw Error('blocked: Node.js >=22.12 is required');

@@ -7,7 +7,7 @@ import { defineSourceTests } from '../../../helpers/sourceTests.js';
 
 export default defineSourceTests(import.meta.url, {
     async always(t) {
-        const { collectGitChanges, readBaseTree, readWorkingTree } = await import('../../../../scripts/lib/gitChanges.js');
+        const { collectGitChanges } = await import('../../../../scripts/lib/gitChanges.js');
         async function fixture(t) {
             const root = await mkdtemp(path.join(tmpdir(), 'palette-git-'));
             t.after(() => rm(root, { recursive: true, force: true }));
@@ -39,9 +39,8 @@ export default defineSourceTests(import.meta.url, {
             assert.ok(result.changes.some(c => c.status === 'D' && c.paths.includes('src/deleted.js')));
             assert.ok(result.changes.some(c => c.layer === 'untracked' && c.paths.includes('src/未 追跡.js')));
             assert.ok(result.paths.includes('src/空 白.js')); assert.ok(result.paths.includes('src/新 名前.js'));
-            const before = await readBaseTree(result), after = await readWorkingTree(result);
-            assert.equal(before.get('src/空 白.js'), 'original'); assert.equal(before.get('src/deleted.js'), 'delete');
-            assert.equal(after.get('src/新 名前.js'), 'worktree'); assert.equal(after.has('src/deleted.js'), false);
+            assert.ok(result.presentFiles.includes('src/新 名前.js'));
+            assert.equal(result.presentFiles.includes('src/deleted.js'), false);
         });
         await t.test('unmerged index is blocked', async t => {
             const f = await fixture(t);
@@ -50,7 +49,7 @@ export default defineSourceTests(import.meta.url, {
             assert.throws(() => f.git('merge', 'feature'));
             await assert.rejects(collectGitChanges(f), /blocked:.*unmerged/);
         });
-        await t.test('a real small Git project selects an independently specified set through inspect, history and graph', async t => {
+        await t.test('a real small Git project selects only the changed source while every always remains', async t => {
             const { inspectSourceTests } = await import('../../../../scripts/lib/sourceTestPlan.js');
             const { selectTests } = await import('../../../../scripts/lib/testSelection.js');
             const f = await fixture(t); f.git('checkout', 'master');
@@ -67,20 +66,26 @@ export default defineSourceTests(import.meta.url, {
             f.git('add', '.'); f.git('commit', '-m', 'known fixture'); f.git('checkout', 'feature'); f.git('merge', '--ff-only', 'master');
             await f.put('src/空 白.js', 'export const value = 2;'); f.git('add', '.'); f.git('commit', '-m', 'cumulative leaf change');
             const state = await collectGitChanges(f);
-            const input = { declarations: await inspectSourceTests(f), files: await readWorkingTree(state), baseFiles: await readBaseTree(state), changes: state.paths };
+            const input = { declarations: await inspectSourceTests(f), changes: state.paths,
+                removedPaths: state.paths.filter(file => !state.presentFiles.includes(file)) };
             const plan = selectTests(input);
             assert.deepEqual(plan.units.filter(unit => unit.selected && unit.section === 'changed').map(unit => unit.testFile).sort(), [
-                'tests/implementation/entry.test.js', 'tests/implementation/空 白.test.js', 'tests/spec/rules.test.js',
+                'tests/implementation/空 白.test.js',
             ]);
             const full = selectTests({ ...input, full: true });
             assert.equal(full.units.filter(unit => unit.selected).length, 8);
-            assert.equal(plan.units.filter(unit => unit.selected).length, 7);
+            assert.equal(plan.units.filter(unit => unit.selected).length, 5);
         });
-        await t.test('shared repository without a usable base widens impact but state acquisition must succeed', async t => {
+        await t.test('common snapshots need HEAD and local state without a selection baseline', async t => {
             const f = await fixture(t);
-            const result = await collectGitChanges({ ...f, baseRef: 'missing', allowUnknownBase: true });
-            assert.equal(result.base, null); assert.match(result.fallback, /base/);
-            await assert.rejects(collectGitChanges({ root: path.join(f.root, 'absent'), allowUnknownBase: true }), /blocked:/);
+            f.git('branch', '-D', 'master');
+            const result = await collectGitChanges({ ...f, baseRef: null });
+            assert.equal(result.base, null); assert.equal(result.baseCommit, null); assert.ok(result.head);
+            await f.put('src/common.js', 'new common file');
+            const updated = await collectGitChanges({ ...f, baseRef: null });
+            assert.notEqual(updated.contentHash, result.contentHash);
+            assert.deepEqual(updated.paths, ['src/common.js']);
+            await assert.rejects(collectGitChanges({ root: path.join(f.root, 'absent'), baseRef: null }), /blocked:/);
         });
     },
 });

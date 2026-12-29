@@ -5,7 +5,6 @@ import path from 'node:path';
 import { defineSourceTests } from '../../../helpers/sourceTests.js';
 
 export default defineSourceTests(import.meta.url, {
-    files: ['src', 'scripts', 'tests', 'public/data'],
     async always(t) {
         const { inspectSourceTests } = await import('../../../../scripts/lib/sourceTestPlan.js');
         await t.test('real declarations match all product, verification, helper and public JSON sources once', async () => {

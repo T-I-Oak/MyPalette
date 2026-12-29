@@ -6,7 +6,6 @@ import { execFileSync } from 'node:child_process';
 import { defineSourceTests } from '../../../helpers/sourceTests.js';
 
 export default defineSourceTests(import.meta.url, {
-    files: ['dev-data/verification.json'],
     async changed(t) {
         const { validateEvidence } = await import('../../../../scripts/lib/verificationEvidence.js');
         await t.test('only selected responsibilities require evidence and self comparison cannot pass', () => {
@@ -33,15 +32,10 @@ export default defineSourceTests(import.meta.url, {
                 await writeFile(path.join(repo, 'input.js'), 'before'); await writeFile(path.join(repo, 'package.json'), '{"type":"module"}');
                 git(repo, 'add', '.'); git(repo, 'commit', '-m', 'base'); git(repo, 'checkout', '-b', 'feature');
             }
-            assert.match((await captureVerificationInputs(root, common)).common.fallback, /not recorded/);
-            const commonBase = git(common, 'rev-parse', 'HEAD').trim();
-            git(root, 'checkout', 'master'); await mkdir(path.join(root, 'dev-data'));
-            await writeFile(path.join(root, 'dev-data/verification.json'), JSON.stringify({ schemaVersion: 1, commonBase }));
-            git(root, 'add', '.'); git(root, 'commit', '-m', 'record shared baseline');
-            git(root, 'checkout', 'feature'); git(root, 'merge', '--ff-only', 'master');
+            git(common, 'branch', '-D', 'master');
             const env = { ...process.env }, resultFile = path.join(directory, 'result.json');
             const inputs = await captureVerificationInputs(root, common, env);
-            assert.equal(inputs.common.baseCommit, commonBase); assert.equal(inputs.common.fallback, null);
+            assert.equal(inputs.common.baseRef, null); assert.equal(inputs.common.base, null);
             await writeFile(resultFile, JSON.stringify({ schemaVersion: 2, status: 'passed', inputs }));
             assert.equal((await checkVerificationResult(resultFile, { env })).status, 'passed');
             await writeFile(path.join(root, 'input.js'), 'after');
@@ -58,6 +52,9 @@ export default defineSourceTests(import.meta.url, {
             assert.equal((await checkVerificationResult(resultFile, { env })).status, 'stale');
             git(root, 'reset', '--soft', inputs.repository.head);
             assert.equal((await checkVerificationResult(resultFile, { env: { ...env, MYPALETTE_BROWSER_CHANNEL: 'other' } })).status, 'stale');
+            git(common, 'commit', '--allow-empty', '-m', 'common head update');
+            assert.equal((await checkVerificationResult(resultFile, { env })).status, 'stale');
+            git(common, 'reset', '--soft', inputs.common.head);
             await writeFile(path.join(common, 'input.js'), 'common change');
             assert.equal((await checkVerificationResult(resultFile, { env })).status, 'stale');
         });

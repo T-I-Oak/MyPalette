@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import { defineSourceTests } from '../../helpers/sourceTests.js';
 
 export default defineSourceTests(import.meta.url, {
-    files: ['package.json', 'package-lock.json'],
     async always(t, context) {
         await t.test('real GPU preview paints dice and releases per-face textures/materials plus its renderer', async t => {
             const { openSourcePage } = await import('../../helpers/sourcePage.js');
