@@ -3,12 +3,14 @@ import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { isDeepStrictEqual } from 'node:util';
+import { availableParallelism, cpus } from 'node:os';
 import { collectGitChanges } from './gitChanges.js';
 
 export async function captureVerificationInputs(root, commonRoot = path.resolve(root, '../GameWorksOAK'), env = process.env) {
     const repository = await collectGitChanges({ root });
     const common = await collectGitChanges({ root: commonRoot, baseRef: null });
-    const environment = { node: process.version, executable: process.execPath, platform: process.platform, arch: process.arch };
+    const environment = { node: process.version, executable: process.execPath, platform: process.platform, arch: process.arch,
+        availableParallelism: availableParallelism(), cpuModel: cpus()[0]?.model };
     for (const key of ['MYPALETTE_PLAYWRIGHT_MODULE', 'MYPALETTE_BROWSER_CHANNEL', 'NODE_OPTIONS', 'PATH', 'TZ', 'LANG', 'CI', 'DEPLOY_BASE_PATH'])
         environment[key] = env[key] ?? null;
     const require = createRequire(path.join(root, 'package.json'));

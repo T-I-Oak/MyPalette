@@ -2,9 +2,8 @@ import assert from 'node:assert/strict';
 import { defineSourceTests } from '../../helpers/sourceTests.js';
 
 export default defineSourceTests(import.meta.url, {
-    async always(t) {
-        // 他ソース・実行環境・協調先とのインタフェース。
-        const { relocateSceneCards, sceneChanges } = await import("../../../src/game/cardScenePlans.js");
+    async changed(t) {
+        const { relocateSceneCards, sceneChanges, closingStockCards } = await import("../../../src/game/cardScenePlans.js");
 
         const { cardSceneSnapshot } = await import("../../../src/game/cardSceneLayout.js");
 
@@ -29,22 +28,7 @@ export default defineSourceTests(import.meta.url, {
             assert.equal(display.hand.length, 1);
         });
 
-        {
-const { relocateSceneCards, closingStockCards } = await import("../../../src/game/cardScenePlans.js");
-
-const { cardSceneSnapshot } = await import("../../../src/game/cardSceneLayout.js");
-
-function assertSceneCards(state, ids) {
-            const all = [...['deck', 'hand', 'field', 'discard', 'shipped'].flatMap(area => state[area]), ...Object.values(state.stocks).flat()].map(card => card.id);
-            if (all.length !== ids.length || new Set(all).size !== all.length || ids.some(id => !all.includes(id))) {
-                throw new Error('Every physical card must have exactly one location');
-            }
-        }
-
-const initial = () => ({ hand: [{ id: 'A01', step: 0 }], field: [{ id: 'A02', step: 1 }, { id: 'A03', step: 0 }],
-            deck: [], discard: [], shipped: [], stocks: { A: [{ id: 'A04', step: 0 }] }, public: { A: 'A04' } });
-
-await t.test('達成カードを同じIDで捨て札へ移し、残りのfieldを複製しない', () => {
+        await t.test('達成カードを同じIDで捨て札へ移し、残りのfieldを複製しない', () => {
             const before = initial(), actual = cardSceneSnapshot(before);
             actual.field.shift(); actual.discard.push({ id: 'A02', step: 2 });
             const result = relocateSceneCards(before, actual, ['A02']);
@@ -54,7 +38,7 @@ await t.test('達成カードを同じIDで捨て札へ移し、残りのfield�
             assert.equal(before.field[0].step, 1);
         });
 
-await t.test('ストック取得の到着先を確定しても、次の公開は別の動作として保持する', () => {
+        await t.test('ストック取得の到着先を確定しても、次の公開は別の動作として保持する', () => {
             const before = initial(), actual = cardSceneSnapshot(before);
             actual.stocks.A.shift(); actual.discard.push({ id: 'A04', step: 0 }); actual.public.A = null;
             const result = relocateSceneCards(before, actual, ['A04']);
@@ -63,7 +47,7 @@ await t.test('ストック取得の到着先を確定しても、次の公開は
             assert.equal(before.public.A, 'A04');
         });
 
-await t.test('出荷後もカードを同じIDで一つ保持する', () => {
+        await t.test('出荷後もカードを同じIDで一つ保持する', () => {
             const before = initial(), actual = cardSceneSnapshot(before);
             actual.field.shift(); actual.shipped.push({ id: 'A02', step: 3 });
             const result = relocateSceneCards(before, actual, ['A02']);
@@ -72,10 +56,9 @@ await t.test('出荷後もカードを同じIDで一つ保持する', () => {
             assert.deepEqual(result.field, [{ id: 'A03', step: 0 }]);
         });
 
-await t.test('1枚だけのストックでも、日末は公開カードを連続して裏返す対象にする', () => {
+        await t.test('1枚だけのストックでも、日末は公開カードを連続して裏返す対象にする', () => {
             const before = initial(), actual = cardSceneSnapshot(before); actual.public.A = null;
             assert.deepEqual(closingStockCards(before, actual), [{ id: 'A04', grade: 'A' }]);
         });
-        }
     },
 });

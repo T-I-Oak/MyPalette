@@ -29,17 +29,31 @@ export default defineSourceTests(import.meta.url, {
             await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
             t.after(() => new Promise(resolve => server.close(resolve)));
             const pidFile = path.join(config.output, 'grandchild.pid');
-            const stage = command(reason, `const {spawn}=require('node:child_process'); const child=spawn(process.execPath,['-e','setInterval(()=>{},1000)'],{stdio:'ignore'}); require('node:fs').writeFileSync(${JSON.stringify(pidFile)},String(child.pid)); setInterval(()=>{},1000);`);
-            let timer;
-            if (reason === 'interrupt') timer = setInterval(async () => {
-                try { await readFile(pidFile); controller.abort(); clearInterval(timer); } catch {}
-            }, 50);
+            const grandchild = `require('node:fs').writeFileSync(${JSON.stringify(pidFile)},String(process.pid)); setInterval(()=>{},1000);`;
+            const stage = command(reason, `require('node:child_process').spawn(process.execPath,['-e',${JSON.stringify(grandchild)}],{stdio:'ignore'}); setInterval(()=>{},1000);`);
+            const delay = globalThis.setTimeout;
+            let fireTimeout;
+            if (reason === 'timeout') t.mock.method(globalThis, 'setTimeout', (callback, ms, ...args) => {
+                if (ms === 1500) { fireTimeout = callback; return delay(() => {}, 10000); }
+                return delay(callback, ms, ...args);
+            });
+            const running = execute(stage, { ...config, signal: controller.signal, timeout: reason === 'timeout' ? 1500 : 10000 });
+            const rejected = assert.rejects(running, reason === 'timeout' ? /Timeout after 1500ms/ : /Interrupted/);
             try {
-                await assert.rejects(execute(stage, { ...config, signal: controller.signal, timeout: reason === 'timeout' ? 1500 : 10000 }), reason === 'timeout' ? /Timeout/ : /Interrupted/);
-                const pid = Number(await readFile(pidFile, 'utf8'));
+                let pid;
+                const deadline = performance.now() + 10000;
+                while (!pid) {
+                    try { pid = Number(await readFile(pidFile, 'utf8')); }
+                    catch (error) { if (error.code !== 'ENOENT') throw error; }
+                    if (performance.now() >= deadline) assert.fail('孫プロセスの準備が10秒以内に成立しない');
+                    if (!pid) await new Promise(resolve => delay(resolve, 25));
+                }
+                if (reason === 'timeout') { assert.equal(typeof fireTimeout, 'function'); fireTimeout(); }
+                else controller.abort();
+                await rejected;
                 assert.throws(() => process.kill(pid, 0), /ESRCH/);
                 assert.equal(await (await fetch(`http://127.0.0.1:${server.address().port}`)).text(), 'unrelated');
-            } finally { clearInterval(timer); }
+            } finally { controller.abort(); await rejected; t.mock.restoreAll(); }
         });
     },
 });

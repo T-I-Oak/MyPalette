@@ -78,13 +78,13 @@ export async function createResultShareImage(result, layout, signal) {
             const ready = await paintingReady(item, signal); check(signal); drawables.set(item, ready.image);
         }));
         const ready = await prepareImage(logo, { signal }); check(signal);
-        if (ready.status !== 'success') throw Error('Share logo unavailable');
+        if (ready.status !== 'success') throw new Error(`Share logo unavailable: ${ready.status}`, { cause: ready });
         cover.draw();
         const markup = await bounded(serialize(image, drawables, signal), signal); check(signal);
         const raster = new Image();
         raster.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${shareSize.width}" height="${shareSize.height}"><foreignObject width="100%" height="100%">${markup}</foreignObject></svg>`)}`;
         const decoded = await prepareImage(raster, { signal }); check(signal);
-        if (decoded.status !== 'success') throw Error('Share raster unavailable');
+        if (decoded.status !== 'success') throw new Error(`Share raster unavailable: ${decoded.status}`, { cause: decoded });
         const canvas = document.createElement('canvas'); Object.assign(canvas, shareSize);
         canvas.getContext('2d').drawImage(raster, 0, 0);
         return await bounded(new Promise((resolve, reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(Error('PNG encoding failed')), 'image/png')), signal);

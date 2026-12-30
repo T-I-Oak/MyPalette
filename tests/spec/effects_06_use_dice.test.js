@@ -24,6 +24,9 @@ export default defineSourceTests(import.meta.url, {
             assert.deepEqual(effects.filter(effect=>effect.type==='useDie'),Array.from({length:6},()=>({type:'useDie',count:1})));
             assert.equal(effects.some(effect=>effect.type==='discardDice'),false);
         });
+    },
+    async changed(t) {
+        const { createDocument, validateDocument } = await import("../../src/cardData.js");
 
         await t.test('06.5 個数は未設定または1以上の安全な整数とする', () => {
             for (const count of [null,1,2,10]) {

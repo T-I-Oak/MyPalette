@@ -3,7 +3,6 @@ import { defineSourceTests } from '../helpers/sourceTests.js';
 
 export default defineSourceTests(import.meta.url, {
     async always(t) {
-        // 他ソース・実行環境・協調先とのインタフェース。
         const { sortGoals, sortDocumentGoals } = await import("../../src/goalOrdering.js");
 
         const { createDocument, readDocument, serializeDocument } = await import("../../src/cardData.js");
@@ -33,22 +32,22 @@ export default defineSourceTests(import.meta.url, {
             for(const n of [2,3,4]) assert.ok(Math.abs(goalProbability(goals,n)-goalProbability(sorted,n))<1e-10);
             assert.deepEqual(sortGoals([]),[]);
         });
+    },
+    async changed(t) {
+        const { sortGoals } = await import("../../src/goalOrdering.js");
 
-        {
-const { sortGoals } = await import("../../src/goalOrdering.js");
+        const { MATERIALS, COLORS } = await import("../../src/effectCatalog.js");
 
-const { MATERIALS, COLORS } = await import("../../src/effectCatalog.js");
+        const { goalGroups } = await import("../../src/goalGroups.js");
 
-const { goalGroups } = await import("../../src/goalGroups.js");
-
-await t.test('画材を第1キー、色を第2キーとし、未指定を各キーの末尾に置く', () => {
+        await t.test('画材を第1キー、色を第2キーとし、未指定を各キーの末尾に置く', () => {
             const expected = [...MATERIALS,null].flatMap(material => [...COLORS,null].map(color => ({material,color})));
             const input = [...expected].reverse();
             assert.deepEqual(sortGoals(input), expected);
             assert.deepEqual(input, [...expected].reverse());
         });
 
-await t.test('ANDブロック内を先に並べ替え、ORブロックを辞書順・短い接頭辞優先で並べる', () => {
+        await t.test('ANDブロック内を先に並べ替え、ORブロックを辞書順・短い接頭辞優先で並べる', () => {
             const input = [
                 {material:'pastel',color:'red'}, {material:'brush',color:'blue'},
                 {material:'brush',color:'blue',join:'or'},
@@ -64,6 +63,5 @@ await t.test('ANDブロック内を先に並べ替え、ORブロックを辞書�
             assert.deepEqual(sortGoals(sortGoals(input)), sortGoals(input));
             assert.deepEqual(goalGroups(sortGoals(input)).map(group=>group.length),[1,1,2,1]);
         });
-        }
     },
 });

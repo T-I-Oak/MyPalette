@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { defineSourceTests } from '../../../helpers/sourceTests.js';
 
-const source = new URL("../../../../src/ui/screenLayout/createLayoutScreen.js", import.meta.url);
 
 export default defineSourceTests(import.meta.url, {
 

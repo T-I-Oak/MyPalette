@@ -4,7 +4,13 @@
 
 ## 準備
 
-Node.js 22.12以上、npm依存、隣接../GameWorksOAK/src/lib、Playwrightとブラウザーを用意する。MYPALETTE_PLAYWRIGHT_MODULEはPlaywrightモジュール名または絶対パス。MYPALETTE_BROWSER_CHANNELは既定msedge。既存の依存があれば再インストールしない。
+Node.js 22.12以上、npm 10以上、隣接../GameWorksOAK/src/libを用意し、`npm.cmd ci`でPlaywrightを含む依存を復元する。Playwrightは開発依存で、ゲーム利用者には不要。既存の依存がロックファイルと一致していれば再インストールしない。
+
+ブラウザー本体はnpmモジュールと別に用意する。既定はインストール済みMicrosoft EdgeのStable channel `msedge`を使う。未導入の環境ではEdgeを準備する。Playwright CLIによる`npx.cmd playwright install msedge`も利用できるが、OSの標準インストール先へ配置されるため既存Edgeの置換を伴う。詳細は[Playwright公式のブラウザー準備](https://playwright.dev/docs/browsers#google-chrome--microsoft-edge)を参照する。
+
+別の実行先では、対応するChromium系ブラウザーを用意し、PowerShellで`$env:MYPALETTE_BROWSER_CHANNEL='chrome'`などを指定してから同じコマンドを実行する。Playwright管理のChromiumを選ぶ場合は`npx.cmd playwright install chromium`で用意し、channelを`chromium`にする。実行器は`chromium` APIを使うため、Firefox/WebKitへの切替ではない。実行後は`Remove-Item Env:MYPALETTE_BROWSER_CHANNEL`で解除できる。起動可能なOS環境・ブラウザーと、専用ローカルHTTP/WebSocket接続が必要。企業ポリシー等で起動できない場合は実行環境を確認する。
+
+MYPALETTE_PLAYWRIGHT_MODULEは互換用のモジュール名または絶対パス。未指定はプロジェクトの開発依存を解決し、外部モジュールの個別配置を標準手順にしない。npm testとverifyは、不在・不正APIを起動前にblocked・終了2として記録する。モジュールが正常に利用できた後のブラウザー起動失敗は従来どおりfailed・終了1。予定保存のみではモジュールやブラウザーを起動しない。
 
 ## コマンド
 
@@ -46,6 +52,8 @@ tmp_verification/<実行ID>/のschemaVersion 2のplan.jsonとresult.jsonを照�
 区分のtimeoutは10分。失敗時は後続をnot-runにし、SIGINT/SIGTERMで所有する子プロセスを終了する。Windowsは所有PIDのtaskkill /T /Fを使用する。常用サーバーを停止しない。
 
 実ブラウザーは実行単位で共有する専用空きポート・ブラウザー本体、テストごとの分離context、空HTMLまたは専用本番buildを使う。resources.jsonに実URL、ブラウザー版、起動・終了、cleanupを記録する。ファイル・区分ごとに独立したWorkerを最大16並列で実行する。globals・環境・module cacheは分離し、同じ実行内のViteとブラウザー本体だけを共有する。保存済みデータとブラウザーcontextは共有しない。配信は読取専用。レビュー生成や共有distの更新を並行しない。
+
+npm testとverifyの既定並列数は`os.availableParallelism()`に追随し、下限1・上限16。tests/result.json（npm testでは出力直下のresult.json）のenvironmentへCPUモデル、availableParallelism、設定concurrency、実行中区分数の最大peakConcurrencyを記録する。実行時間durationMsも保存する。内部APIの明示並列数1〜16は維持する。
 
 ## UX確認ページと実機
 

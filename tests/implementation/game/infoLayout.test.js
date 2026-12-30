@@ -2,8 +2,7 @@ import assert from 'node:assert/strict';
 import { defineSourceTests } from '../../helpers/sourceTests.js';
 
 export default defineSourceTests(import.meta.url, {
-    async always(t) {
-        // 他ソース・実行環境・協調先とのインタフェース。
+    async changed(t) {
         const { creditAtRisk } = await import("../../../src/game/infoLayout.js");
 
         await t.test('日末に減る信用は使用済み・特殊面・未確定のダイスを除いて求める', () => {
@@ -16,9 +15,7 @@ export default defineSourceTests(import.meta.url, {
             assert.equal(creditAtRisk({ ...state, phase: 'awaitingStart' }), 0);
             assert.equal(creditAtRisk({ ...state, rollRequest: {} }), 0);
         });
-    },
-    async changed(t) {
-        // 対象ソース内の計算・状態・形式。外部との結合はalwaysで検証する。
+
         const { flyerCounts, flyerIconWidth, iconRunWidth, infoFormats, infoStandardSize, shippedRect } = await import("../../../src/game/infoLayout.js");
 
         await t.test('チラシは横幅に応じて未作成のみ、完成済みのみ、両方の順で集約する', () => {

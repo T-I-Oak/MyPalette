@@ -2,10 +2,11 @@ import assert from 'node:assert/strict';
 import { defineSourceTests } from '../../helpers/sourceTests.js';
 
 export default defineSourceTests(import.meta.url, {
-    async always(t) {
+    async changed(t) {
         const { matchingDice, satisfiesSelection } = await import("../../../src/game/goals.js");
 
         const die = (id, color, material, used = false) => ({ id, faces: [{ color, material }], current: 0, used });
+
         await t.test('AND uses distinct unused dice; OR alternatives and exact selections', () => {
             const goals = [{ color: 'red', material: null }, { color: 'red', material: null },
                 { color: null, material: 'brush', join: 'or' }];

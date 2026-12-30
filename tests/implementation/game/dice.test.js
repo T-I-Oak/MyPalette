@@ -2,8 +2,7 @@ import assert from 'node:assert/strict';
 import { defineSourceTests } from '../../helpers/sourceTests.js';
 
 export default defineSourceTests(import.meta.url, {
-    async always(t) {
-
+    async changed(t) {
         const { initialFaces, normalCandidates } = await import("../../../src/game/dice.js");
 
         const die = (id, color, material, used = false) => ({ id, faces: [{ color, material }], current: 0, used });

@@ -16,14 +16,6 @@
 
 ### 3. 実装基盤の改善
 
-#### MP100-01: テスト実行の安定性と区分・宣言を整理する
-
-- 並列実行下で時間依存の失敗が毎回1件出て全件ゲートが完走しない。resultShareImageの失敗文言が理由（timeout/load-error/decode-error）を捨てる、verificationRunnerテストがtimeout 1500msの間に孫プロセス起動とpidファイル書き込みが終わる前提、並列数16固定でCPU数に追随しない、の3点を確認する。まずオーナーPCでverify --fullが完走するか確認し、完走するなら優先度を下げる。
-- Playwright不在が前提不足（exit 2）でなく失敗（exit 1）になる。npm test側で起動前にplaywrightModuleの解決を確認してblockedにするか、PlaywrightをdevDependenciesに入れて前提自体を無くすか、どちらかに寄せる。後者はブラウザー取得方法（channel msedge前提）との整合を先に決める。
-- always区分に、対象内で完結する計算だけを検証するテストが混ざっている疑いがある。alwaysのみのNodeテストを「接続を検証しているか」で一巡し、対象内で完結するものをchangedへ移す。移す判断は1件ずつ根拠を示す。
-- filesは任意の関連情報として保持する。MP96-01は同名対応による直接選定とし、依存解析やfilesによる選定拡大を行わない。宣言の省略・空配列だけでは不足としない。既存宣言を整理する場合は用途を個別に確認し、依存や宣言の網羅性証明を自動テストの責務にしない。
-- 軽微な整理: 未使用の`const source = new URL(...)`が8テストに残っている。テスト名の言語混在（日本語387・英語166）は規定を置くか現状維持かを決める。毎回実行の期待値1分以内に対し、オーナーPCでnpm testとverify --fullの実測を1回記録する。
-
 #### MP100-02: 不要コードと置き場所を整理する
 
 - 未使用テーマ変数`--ui-alternative-text`／`--ui-alternative-border`／`--ui-invalid-surface`／`--ui-inactive-text`は定義のみで参照がない。変数を消してspec/11の表から外すか、区切り側をこの変数へ寄せるか（色が変わる）を決める。

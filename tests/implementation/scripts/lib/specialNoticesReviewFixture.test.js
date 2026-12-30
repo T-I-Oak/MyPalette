@@ -2,8 +2,9 @@ import assert from 'node:assert/strict';
 import { defineSourceTests } from '../../../helpers/sourceTests.js';
 
 export default defineSourceTests(import.meta.url, {
-    async always(t) {
+    async changed(t) {
         const { createSpecialNoticeCases } = await import('../../../../scripts/lib/specialNoticesReviewFixture.js');
+
         await t.test('catalog fixture includes aggregation, used exclusions and independent case data', () => {
             const cases = createSpecialNoticeCases();
             assert.equal(cases.length, 90);

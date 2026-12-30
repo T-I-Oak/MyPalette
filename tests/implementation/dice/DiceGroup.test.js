@@ -43,18 +43,25 @@ export default defineSourceTests(import.meta.url, {
             } finally { group.dispose(); await pending; }
         });
 
-        await t.test('群は全対象の停止を待ち、順序とIDを維持する', async () => {
+        await t.test('一部確定では完了せず、全対象の確定後に順序とIDを保って結果を返す', async () => {
             const group = new DiceGroup();
             const a = add(group, 'a'), b = add(group, 'b'), c = add(group, 'c');
-            const promise = group.roll(['b', 'a']);
-            assert.equal(c.state, 'ready');
-            b.settle(4);
-            await Promise.resolve();
-            assert.equal(group.rolling, true);
-            a.settle(1);
-            assert.deepEqual((await promise).map(result => [result.id, result.index]), [['b', 4], ['a', 1]]);
-            assert.equal(group.rolling, false);
-            group.dispose();
+            let completed = false;
+            const promise = group.roll(['b', 'a']).then(results => { completed = true; return results; });
+            try {
+                assert.equal(c.state, 'ready');
+                b.settle(4);
+                await new Promise(resolve => setImmediate(resolve));
+                assert.equal(completed, false);
+                assert.equal(group.rolling, true);
+                a.settle(1);
+                const results = await promise;
+                assert.ok(results.every(result => result.status === 'settled'));
+                assert.deepEqual(results.map(result => [result.id, result.index]), [['b', 4], ['a', 1]]);
+                assert.equal(completed, true);
+                assert.equal(group.rolling, false);
+                assert.equal(c.state, 'ready');
+            } finally { group.dispose(); await promise; }
         });
 
         await t.test('物理シミュレーションで停止し、上面・返却結果が一致する', async () => {
@@ -136,18 +143,46 @@ export default defineSourceTests(import.meta.url, {
             } finally { group.dispose(); }
         });
 
-        await t.test('中心が1.45の水平な静止は確定せず再投入する',async()=>{
-         const group=new DiceGroup({random:()=>.37}),die=add(group,'raised');
-         const pending=group.roll();group.world.step=()=>{};
-         try{
-          die.body.position.set(0,1.45,0);die.body.quaternion.set(0,0,0,1);
-          die.body.velocity.setZero();die.body.angularVelocity.setZero();
-          for(let i=0;i<33;i++)group.step(1/60);
-          assert.equal(die.state,'rolling');assert.equal(die.result,null);
-          for(let i=0;i<30&&die.attempts===0;i++)group.step(1/60);
-          assert.equal(die.attempts,1);
-         }finally{group.dispose();await pending;}
-        });
+        for (const condition of ['moving', 'raised']) await t.test(
+            condition === 'moving' ? '12秒を超えて未停止の対象だけを再投入し、確定済み対象を保持する' :
+                '高さ1.45の不適切な静止が0.8秒を超えた対象だけを再投入する', async () => {
+                const group = new DiceGroup({ random: () => .37 });
+                const retry = add(group, 'retry'), fixed = add(group, 'fixed');
+                const pending = group.roll();
+                // 再投入条件を保つため物理更新だけを止める。再投入・拡大は実処理を使う。
+                group.world.step = () => {};
+                fixed.settle(2);
+                const before = { result: fixed.result, position: fixed.body.position.clone(), quaternion: fixed.body.quaternion.clone() };
+                try {
+                    retry.body.position.set(0, condition === 'moving' ? 3 : 1.45, 0);
+                    retry.body.quaternion.set(0, 0, 0, 1);
+                    retry.body.velocity.set(condition === 'moving' ? 1 : 0, 0, 0);
+                    retry.body.angularVelocity.setZero();
+                    // 1/32秒は二進数で正確に表せ、12秒の直前/直後を丸め誤差なしで検査できる。
+                    const step = 1 / 32, beforeThreshold = condition === 'moving' ? 12 : 25 / 32;
+                    for (let i = 0; i < beforeThreshold / step; i++) group.step(step);
+                    assert.equal(retry.attempts, 0);
+                    assert.equal(retry.state, 'rolling');
+                    assert.equal(retry.result, null);
+                    assert.equal(group.fieldScale, 1);
+                    group.step(step);
+                    assert.equal(retry.attempts, 1);
+                    assert.equal(retry.elapsed, 0);
+                    assert.equal(retry.quiet, 0);
+                    assert.ok(retry.body.position.y >= 5 && retry.body.position.y <= 7);
+                    assert.ok(retry.body.velocity.length() > 0);
+                    assert.equal(retry.state, 'rolling');
+                    assert.equal(retry.result, null);
+                    assert.equal(group.fieldScale, 1.03);
+                    assert.equal(group.rolling, true);
+                    assert.equal(fixed.attempts, 0);
+                    assert.deepEqual(fixed.result, before.result);
+                    assert.equal(fixed.body.position.x, before.position.x * group.fieldScale);
+                    assert.equal(fixed.body.position.z, before.position.z * group.fieldScale);
+                    assert.equal(fixed.body.position.y, before.position.y);
+                    assert.deepEqual(fixed.body.quaternion, before.quaternion);
+                } finally { group.dispose(); await pending; }
+            });
 
         {
 const { DiceGroup } = await import("../../../src/dice/DiceGroup.js");
