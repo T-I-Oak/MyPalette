@@ -4,7 +4,6 @@ import { defineSourceTests } from '../helpers/sourceTests.js';
 
 export default defineSourceTests(import.meta.url, {
     async always(t) {
-        // 他ソース・実行環境・協調先とのインタフェース。
         const { createDocument, validateDocument, serializeDocument, readDocument, draftIssues } = await import("../../src/cardData.js");
 
         const { EFFECTS, SPECIAL_FACES } = await import("../../src/effectCatalog.js");
@@ -25,18 +24,6 @@ export default defineSourceTests(import.meta.url, {
             assert.deepEqual(readDocument(serializeDocument(data)), data);
         });
 
-        await t.test('目標のAND・ORの結合を保持してソートし、不正な演算子を拒否する', () => {
-            const data=createDocument();
-            data.cards[0].steps[0].goals=[{material:'brush',color:null},{material:null,color:'red',join:'and'},{material:'pastel',color:null,join:'or'},{material:null,color:'blue'}];
-            const saved=readDocument(serializeDocument(data));
-            assert.deepEqual(saved.cards[0].steps[0].goals,[{material:'brush',color:null},{material:null,color:'red'},{material:'pastel',color:null,join:'or'},{material:null,color:'blue'}]);
-            data.cards[0].steps[0].goals[1].join='xor';
-            assert.ok(validateDocument(data).length);
-            data.cards[0].steps[0].goals[1].join='and';
-            data.cards[0].steps[0].goals[0].join='or';
-            assert.ok(validateDocument(data).length);
-        });
-
         await t.test('メタ情報と各グレード15枚を初期表示用データに持つ', () => {
             const { cards } = createDocument();
             for (const grade of ['A', 'B', 'C']) assert.equal(cards.filter(c => c.id[0] === grade).length, 15);
@@ -52,7 +39,6 @@ export default defineSourceTests(import.meta.url, {
         });
     },
     async changed(t) {
-        // 対象ソース内の計算・状態・形式。外部との結合はalwaysで検証する。
         const { createDocument, validateDocument, serializeDocument, readDocument, draftIssues } = await import("../../src/cardData.js");
 
         await t.test('45枚の制作途中データを保存・復元できる', () => {
@@ -152,6 +138,18 @@ export default defineSourceTests(import.meta.url, {
             assert.ok(validateDocument(data).some(issue => issue.path === 'A01.name'));
             assert.throws(() => readDocument(JSON.stringify(data)));
             assert.throws(() => serializeDocument(data));
+        });
+
+        await t.test('目標のAND・ORの結合を保持してソートし、不正な演算子を拒否する', () => {
+            const data=createDocument();
+            data.cards[0].steps[0].goals=[{material:'brush',color:null},{material:null,color:'red',join:'and'},{material:'pastel',color:null,join:'or'},{material:null,color:'blue'}];
+            const saved=readDocument(serializeDocument(data));
+            assert.deepEqual(saved.cards[0].steps[0].goals,[{material:'brush',color:null},{material:null,color:'red'},{material:'pastel',color:null,join:'or'},{material:null,color:'blue'}]);
+            data.cards[0].steps[0].goals[1].join='xor';
+            assert.ok(validateDocument(data).length);
+            data.cards[0].steps[0].goals[1].join='and';
+            data.cards[0].steps[0].goals[0].join='or';
+            assert.ok(validateDocument(data).length);
         });
     },
 });

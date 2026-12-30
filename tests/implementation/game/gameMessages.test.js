@@ -24,6 +24,9 @@ export default defineSourceTests(import.meta.url, {
                 assert.equal(gameMessages().settings, lang === 'ja' ? '設定' : 'Settings');
             }
         });
+    },
+    async changed(t) {
+        const { gameMessageResources } = await import("../../../src/game/gameMessages.js");
 
         await t.test('all journal sentences end with language-specific punctuation', () => {
             for (const key of ['journalOpen', 'journalClose', 'journalRequest', 'journalProgress1', 'journalProgress2',

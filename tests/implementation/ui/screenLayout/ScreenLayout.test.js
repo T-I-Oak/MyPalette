@@ -2,48 +2,7 @@ import assert from 'node:assert/strict';
 import { defineSourceTests } from '../../../helpers/sourceTests.js';
 
 export default defineSourceTests(import.meta.url, {
-async always(t, context) {
-        // 他ソース・実行環境・協調先とのインタフェース。
-        const { ScreenLayout, fitArea, calculateFixedScale, areaDefinitions } = await import("../../../../src/ui/screenLayout/ScreenLayout.js");
-
-        await t.test('算出した共通倍率を両端オフセットへ一度適用してから描画倍率を計算する', () => {
-            const rect = { x: 100, y: 200, width: 610, height: 225 };
-            const standard = { width: 600, height: 200, fixedSize: { width: 1220, height: 450 },
-                topLeftOffset: { x: 10, y: 20 }, bottomRightOffset: { x: 10, y: 30 } };
-            const fixedScale = calculateFixedScale({ area: { rect } }, { area: standard });
-            const frame = fitArea(rect, standard, true, fixedScale);
-            assert.deepEqual(frame.rect, rect);
-            assert.deepEqual(frame.drawRect, { x: 105, y: 210, width: 600, height: 200 });
-            assert.equal(frame.scale, 1);
-            assert.equal(frame.fixedScale, .5);
-            assert.equal(frame.logicalWidth, 600);
-            assert.equal(frame.logicalHeight, 200);
-        });
-
-        await t.test('実際の割当矩形の制約を全エリアへ一度適用し低い画面でも内容を残す', () => {
-            const layout = new ScreenLayout();
-            for (const [width, height] of [[1200, 800], [390, 844], [844, 390], [540, 540], [539, 540],
-                [1200, 40], [1, 1], [135, 180], [2400, 1400]]) {
-                const frame = layout.calculate(width, height);
-                assert.equal(frame.height, height);
-                const expected = calculateFixedScale(frame.areas, areaDefinitions);
-                assert.ok(expected > 0 && expected <= 1 && Number.isFinite(expected));
-                for (const [id, area] of Object.entries(frame.areas)) {
-                    assert.equal(area.fixedScale, expected);
-                    assert.equal(area.drawable, true, id);
-                    assert.ok(area.drawRect.width > 0 && area.drawRect.height > 0, id);
-                    assert.ok(area.rect.width / expected >= areaDefinitions[id].fixedSize.width - 1e-9, id);
-                    assert.ok(area.rect.height / expected >= areaDefinitions[id].fixedSize.height - 1e-9, id);
-                }
-                const open = layout.calculate(width, height, 1);
-                for (const id of Object.keys(frame.areas)) assert.equal(open.areas[id].fixedScale, expected);
-            }
-        });
-
-
-},
 async changed(t) {
-        // 対象ソース内の計算・状態・形式。外部との結合はalwaysで検証する。
         const { ScreenLayout, fitArea, calculateFixedScale, areaDefinitions } = await import("../../../../src/ui/screenLayout/ScreenLayout.js");
 
         await t.test('オフセットが領域を使い切っても停止せず、領域が戻れば描画を再開できる', () => {
@@ -125,6 +84,40 @@ async changed(t) {
             const before = layout.calculate(390, 844).areas.play.fixedScale;
             definitions.play.width *= 20; definitions.palette.height *= 3;
             assert.equal(layout.calculate(390, 844).areas.play.fixedScale, before);
+        });
+
+        await t.test('算出した共通倍率を両端オフセットへ一度適用してから描画倍率を計算する', () => {
+            const rect = { x: 100, y: 200, width: 610, height: 225 };
+            const standard = { width: 600, height: 200, fixedSize: { width: 1220, height: 450 },
+                topLeftOffset: { x: 10, y: 20 }, bottomRightOffset: { x: 10, y: 30 } };
+            const fixedScale = calculateFixedScale({ area: { rect } }, { area: standard });
+            const frame = fitArea(rect, standard, true, fixedScale);
+            assert.deepEqual(frame.rect, rect);
+            assert.deepEqual(frame.drawRect, { x: 105, y: 210, width: 600, height: 200 });
+            assert.equal(frame.scale, 1);
+            assert.equal(frame.fixedScale, .5);
+            assert.equal(frame.logicalWidth, 600);
+            assert.equal(frame.logicalHeight, 200);
+        });
+
+        await t.test('実際の割当矩形の制約を全エリアへ一度適用し低い画面でも内容を残す', () => {
+            const layout = new ScreenLayout();
+            for (const [width, height] of [[1200, 800], [390, 844], [844, 390], [540, 540], [539, 540],
+                [1200, 40], [1, 1], [135, 180], [2400, 1400]]) {
+                const frame = layout.calculate(width, height);
+                assert.equal(frame.height, height);
+                const expected = calculateFixedScale(frame.areas, areaDefinitions);
+                assert.ok(expected > 0 && expected <= 1 && Number.isFinite(expected));
+                for (const [id, area] of Object.entries(frame.areas)) {
+                    assert.equal(area.fixedScale, expected);
+                    assert.equal(area.drawable, true, id);
+                    assert.ok(area.drawRect.width > 0 && area.drawRect.height > 0, id);
+                    assert.ok(area.rect.width / expected >= areaDefinitions[id].fixedSize.width - 1e-9, id);
+                    assert.ok(area.rect.height / expected >= areaDefinitions[id].fixedSize.height - 1e-9, id);
+                }
+                const open = layout.calculate(width, height, 1);
+                for (const id of Object.keys(frame.areas)) assert.equal(open.areas[id].fixedScale, expected);
+            }
         });
     }
 });

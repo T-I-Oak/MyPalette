@@ -2,8 +2,7 @@ import assert from 'node:assert/strict';
 import { defineSourceTests } from '../helpers/sourceTests.js';
 
 export default defineSourceTests(import.meta.url, {
-    async always(t) {
-        // 他ソース・実行環境・協調先とのインタフェース。
+    async changed(t) {
         const { goalProbability } = await import("../../src/goalProbability.js");
 
         const close = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-10, `${actual} != ${expected}`);
@@ -14,12 +13,6 @@ export default defineSourceTests(import.meta.url, {
             // 個数不足の組があっても、別の1目標の組で達成できる。
             close(goalProbability([{color:'red',material:null},{color:'red',material:null},{color:'blue',material:null,join:'or'}],1),1-(5/6)**2);
         });
-    },
-    async changed(t) {
-        // 対象ソース内の計算・状態・形式。外部との結合はalwaysで検証する。
-        const { goalProbability } = await import("../../src/goalProbability.js");
-
-        const close = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-10, `${actual} != ${expected}`);
 
         await t.test('単一目標は全個の振り直しを選び、2N回に1回以上当たる確率となる', () => {
             for (const n of [1,3,4,5]) {

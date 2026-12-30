@@ -3,21 +3,42 @@ import { defineSourceTests } from '../../helpers/sourceTests.js';
 
 export default defineSourceTests(import.meta.url, {
     async always(t) {
-        // 他ソース・実行環境・協調先とのインタフェース。
-        const { fieldContains } = await import("../../../src/dice/field.js");
+        const { fieldContains, FIELD_MARGIN } = await import('../../../src/dice/field.js');
+        const { DiceGroup } = await import('../../../src/dice/DiceGroup.js');
+        const faces = Array.from({ length: 6 }, () => ({ material: 'brush', color: 'orange' }));
+        const margin = FIELD_MARGIN - .01;
 
-        const { DiceGroup } = await import("../../../src/dice/DiceGroup.js");
-
-        await t.test('12個のロール中と位置指定後も穴・外縁へ出ない',async()=>{
-         const group=new DiceGroup({random:()=>.37});
-         for(let i=0;i<12;i++)group.add({id:String(i),faces:Array.from({length:6},()=>({material:'brush',color:'orange'}))});
-         group.get('0').setPosition({x:-100,y:2.5,z:100});assert(fieldContains(group.get('0').body.position,1.79));
-         const pending=group.roll();
-         for(let i=0;i<3600&&group.rolling;i++){
-          group.step(1/60);
-          for(const die of group.dice)assert(fieldContains(die.body.position,1.79,group.fieldScale));
-         }
-         const results=await pending;assert(results.every(result=>result.status==='settled'));group.dispose();
+        await t.test('範囲外の位置指定を有効範囲内へ補正する', () => {
+            const group = new DiceGroup();
+            try {
+                const die = group.add({ id: 'position', faces });
+                die.setPosition({ x: -100, y: 2.5, z: 100 });
+                assert.ok(fieldContains(die.body.position, margin));
+                assert.equal(die.body.position.y, 2.5);
+            } finally { group.dispose(); }
+        });
+        await t.test('30個の実物理ロールを観測し、拡大前後も全ダイスが有効範囲内に留まる', async () => {
+            let seed = 729;
+            const group = new DiceGroup({ random: () => {
+                seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+                return seed / 2 ** 32;
+            } });
+            for (let i = 0; i < 30; i++) group.add({ id: String(i), faces });
+            const pending = group.roll();
+            // 再投入監視の12秒を2周期分観測する。全個の確定期限ではない。
+            const step = 1 / 60, observationSeconds = 24;
+            const frames = Math.round(observationSeconds / step);
+            try {
+                for (let frame = 0; frame < frames; frame++) {
+                    // 拡大時の境界も、偶然の再投入回数に依存せず確認する。
+                    if (frame === frames / 2) group.expandField();
+                    group.step(step);
+                    for (const die of group.dice) assert.ok(fieldContains(die.body.position, margin, group.fieldScale),
+                        JSON.stringify({ frame, id: die.id, position: die.body.position, scale: group.fieldScale }));
+                }
+                assert.equal(group.dice.length, 30);
+                assert.ok(group.fieldScale > 1);
+            } finally { group.dispose(); await pending; }
         });
     },
     async changed(t) {

@@ -14,6 +14,18 @@ export default defineSourceTests(import.meta.url, {
             t.after(() => rm(output, { recursive: true, force: true }));
             return output;
         }
+        await t.test('不在・不正PlaywrightはホストとWorkerを起動せずblockedを保存する', async t => {
+            for (const name of ['missing-mypalette-playwright', 'node:path']) {
+                const output = await fixture(t);
+                const report = await runSourceTests({ output, shareBrowser: true, env: { ...process.env, MYPALETTE_PLAYWRIGHT_MODULE: name } }, {
+                    inspect: async () => [declaration],
+                    createHost: () => assert.fail('host must not start'), execute: () => assert.fail('worker must not start'),
+                });
+                assert.equal(report.status, 'blocked'); assert.equal(report.exitCode, 2);
+                assert.ok(report.units.every(unit => unit.status === 'not-run' && /Playwright/.test(unit.reason)));
+                assert.equal(JSON.parse(await readFile(path.join(output, 'result.json'))).status, 'blocked');
+            }
+        });
         await t.test('selected plans execute complete declared sections once and reject incomplete or duplicate plans', async t => {
             const output = await fixture(t);
             const units = ['always', 'changed'].map(section => ({ testFile: declaration.testFile, section, selected: section === 'always',
@@ -105,7 +117,29 @@ export default defineSourceTests(import.meta.url, {
             assert.equal(report.status, 'passed'); assert.equal(maximum, 3); assert.equal(created, 1); assert.equal(closed, 1);
             const persisted = JSON.parse(await readFile(path.join(output, 'result.json')));
             assert.equal(persisted.units.filter(u => u.status === 'passed').length, 5);
+            assert.equal(persisted.environment.concurrency, 3); assert.equal(persisted.environment.peakConcurrency, 3);
             await assert.rejects(runSourceTests({ output, concurrency: 0 }), /blocked/);
+        });
+        await t.test('並列失敗後は新規起動せず、既に実行中の区分を回収してホストを閉じる', async t => {
+            const { deferred } = await import('../../../helpers/loadOrchestrator.js');
+            const output = await fixture(t), failed = deferred(), released = deferred();
+            let calls = 0, completed = false;
+            const report = await runSourceTests({ output, section: 'always', concurrency: 2, shareBrowser: true }, {
+                inspect: async () => Array.from({ length: 4 }, (_, i) => ({ ...declaration, testFile: `tests/implementation/f${i}.test.js`, changed: false })),
+                createHost: async () => ({ connection: async () => ({}), close: async () => { assert.equal(completed, true); } }),
+                execute: async (command, { env }) => {
+                    const index = calls++;
+                    if (index === 0) { await released.promise; failed.resolve(); throw Error('fixture failure'); }
+                    assert.equal(index, 1); released.resolve(); await failed.promise;
+                    await new Promise(resolve => setImmediate(resolve));
+                    await writeFile(env.MYPALETTE_TEST_REPORT, JSON.stringify({ complete: true, tests: [
+                        { name: `${command.args.at(-1)} [always]`, nesting: 0, status: 'passed' },
+                        { name: 'collected assertion', nesting: 1, status: 'passed' },
+                    ] })); completed = true; return 0;
+                },
+            });
+            assert.equal(calls, 2); assert.equal(report.status, 'failed'); assert.equal(report.cleanup, 'passed');
+            assert.deepEqual(report.units.filter(u => u.selected).map(u => u.status), ['failed', 'passed', 'not-run', 'not-run']);
         });
         await t.test('共有ホストの準備・終了失敗を成功にしない', async t => {
             const output = await fixture(t);

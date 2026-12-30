@@ -17,6 +17,9 @@ export default defineSourceTests(import.meta.url, {
                 assert.ok(describeEffect(data.cards[0].steps[0].playEffects[0]).includes(displayLabel(color)));
             }
         });
+    },
+    async changed(t) {
+        const { createDocument, validateDocument } = await import("../../src/cardData.js");
 
         await t.test('06.4.2 単色未設定は制作途中として許可し、補色指定・未知の色・項目欠落は拒否する', () => {
             const data=createDocument();

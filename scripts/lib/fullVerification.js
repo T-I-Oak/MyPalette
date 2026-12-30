@@ -8,6 +8,7 @@ import { inspectSourceTests } from './sourceTestPlan.js';
 import { runSourceTests } from './sourceTestRunner.js';
 import { captureVerificationInputs, validateEvidence } from './verificationEvidence.js';
 import { selectTests } from './testSelection.js';
+import { requirePlaywright, testConcurrency } from './testRuntime.js';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const require = createRequire(import.meta.url);
@@ -25,8 +26,7 @@ export async function runFullVerification(options, injected = {}) {
         prerequisite: async () => {
             const [major, minor] = process.versions.node.split('.').map(Number);
             if (major < 22 || (major === 22 && minor < 12)) throw Error('blocked: Node.js >=22.12 is required');
-            try { require.resolve(process.env.MYPALETTE_PLAYWRIGHT_MODULE || 'playwright'); }
-            catch { throw Error('blocked: Playwright module is required for browser interface tests'); }
+            requirePlaywright();
         }, ...injected };
     const report = { schemaVersion: 2, runId: path.basename(output), startedAt: new Date().toISOString(), status: 'running', stages: [] };
     const save = () => writeFile(path.join(output, 'result.json'), JSON.stringify(report, null, 2));
@@ -80,7 +80,7 @@ export async function runFullVerification(options, injected = {}) {
                         await dependencies.execute(command, { output, cwd: root, env: { ...env, DEPLOY_BASE_PATH: '/MyPalette/' }, signal: options.signal, timeout: 600000 });
                     } else {
                         const result = await dependencies.sourceTests({ output: path.join(output, 'tests'), env, signal: options.signal,
-                            section: 'all', suite: 'all', plannedUnits: units, concurrency: 16, shareBrowser: selected.length > 0 },
+                            section: 'all', suite: 'all', plannedUnits: units, concurrency: testConcurrency(), shareBrowser: selected.length > 0 },
                         { inspect: async () => declarations });
                         stage.result = 'tests/result.json'; stage.status = result.status;
                         if (result.units) report.units = result.units;

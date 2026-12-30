@@ -2,9 +2,8 @@ import assert from 'node:assert/strict';
 import { defineSourceTests } from '../helpers/sourceTests.js';
 
 export default defineSourceTests(import.meta.url, {
-    async always(t) {
-        // 他ソース・実行環境・協調先とのインタフェース。
-        const { createEvaluation, evaluationRows, readEvaluation, serializeEvaluation } = await import("../../src/effectEvaluation.js");
+    async changed(t) {
+        const { createEvaluation, evaluationRows, cardEvaluation, readEvaluation, serializeEvaluation } = await import("../../src/effectEvaluation.js");
 
         await t.test('効果別と特殊面別にプレイ時・達成時を独立設定し、小数を保存する', () => {
             const settings = createEvaluation();
@@ -19,12 +18,9 @@ export default defineSourceTests(import.meta.url, {
             assert.throws(() => serializeEvaluation({...settings, extra:1}));
         });
 
-        {
-const { createEvaluation, cardEvaluation, readEvaluation, serializeEvaluation } = await import("../../src/effectEvaluation.js");
+        const { createDocument } = await import("../../src/cardData.js");
 
-const { createDocument } = await import("../../src/cardData.js");
-
-await t.test('通常・色指定・画材指定の獲得を一時／永続と時機で分け、数量倍する', () => {
+        await t.test('通常・色指定・画材指定の獲得を一時／永続と時機で分け、数量倍する', () => {
             const card = createDocument().cards[0], settings = createEvaluation();
             for (const type of ['gainNormalDice', 'gainColorDice', 'gainMaterialDice']) {
                 settings.playEffects[`${type}.temporary`] = 1.25;
@@ -40,7 +36,7 @@ await t.test('通常・色指定・画材指定の獲得を一時／永続と時
             assert.deepEqual(readEvaluation(serializeEvaluation(settings)), settings);
         });
 
-await t.test('各ステップの時機別点に数量と符号付き名声量を掛け、ステップ倍率を掛けて合計する', () => {
+        await t.test('各ステップの時機別点に数量と符号付き名声量を掛け、ステップ倍率を掛けて合計する', () => {
             const card = createDocument().cards[0], settings = createEvaluation();
             settings.playEffects.drawCards = 1.5;
             settings.achievementEffects.changeFame = 2;
@@ -55,7 +51,7 @@ await t.test('各ステップの時機別点に数量と符号付き名声量を
             assert.equal(cardEvaluation(card, settings), (3-6)*.5 + 4.25*1.5 + 3*2);
         });
 
-await t.test('空の効果は0点、未設定の効果・数量・評価点・倍率は0で補完しない', () => {
+        await t.test('空の効果は0点、未設定の効果・数量・評価点・倍率は0で補完しない', () => {
             const card = createDocument().cards[0], settings = createEvaluation();
             assert.equal(cardEvaluation(card, settings), 0);
             card.steps[0].playEffects = [{type:null}]; assert.equal(cardEvaluation(card, settings), null);
@@ -65,6 +61,5 @@ await t.test('空の効果は0点、未設定の効果・数量・評価点・�
             settings.playEffects.drawCards = 1; settings.stepMultipliers[1] = null;
             assert.equal(cardEvaluation(card, settings), null);
         });
-        }
     },
 });

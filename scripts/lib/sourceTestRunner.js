@@ -3,6 +3,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
 import { inspectSourceTests, createFullPlan, reconcileSection } from './sourceTestPlan.js';
 import { executeSourceTestWorker } from './sourceTestWorker.js';
+import { requirePlaywright } from './testRuntime.js';
+import { availableParallelism, cpus } from 'node:os';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 
@@ -83,6 +85,7 @@ export async function runSourceTests({ output, section = 'all', suite = 'all', s
             Object.assign(unit, reconcileSection(unit, execution, unit.exitCode));
             stopped ||= unit.status !== 'passed';
         } catch (error) {
+            stopped = true;
             let execution;
             try { execution = JSON.parse(await readFile(eventFile, 'utf8')); } catch {}
             const reconciled = reconcileSection(unit, execution, error.exitCode ?? null);
@@ -91,7 +94,6 @@ export async function runSourceTests({ output, section = 'all', suite = 'all', s
             if (execution?.tests) unit.cases = execution.tests.filter(test => test.nesting > 0)
                 .map(test => ({ ...test, conditionId: `${unit.testFile}#${unit.section}#${test.name}` }));
             if (!signal?.aborted && reconciled.status === 'blocked') Object.assign(unit, reconciled);
-            stopped = true;
         } finally {
             unit.durationMs = performance.now() - started;
             unit.finishedAt = new Date().toISOString();
@@ -99,7 +101,12 @@ export async function runSourceTests({ output, section = 'all', suite = 'all', s
         }
     }
     report.environment.concurrency = concurrency;
+    report.environment.availableParallelism = availableParallelism();
+    report.environment.cpuModel = cpus()[0]?.model;
+    let active = 0, peak = 0;
+    const started = performance.now();
     try {
+        if (units.some(unit => unit.selected)) requirePlaywright(env);
         if (shareBrowser && units.some(unit => unit.selected)) {
             const { createSourceTestContext } = await import('./sourceTestContext.js');
             host = await (dependencies.createHost ?? (config => createSourceTestContext({ ...config, host: true })))(configuration);
@@ -108,12 +115,18 @@ export async function runSourceTests({ output, section = 'all', suite = 'all', s
             report.environment.sharedHost = configuration.connection.url;
         }
         await Promise.all(Array.from({ length: concurrency }, async () => {
-            while (next < report.units.length) await runUnit(next++);
+            while (next < report.units.length) {
+                const index = next++;
+                if (report.units[index].selected && !stopped && !signal?.aborted) {
+                    active++; peak = Math.max(peak, active);
+                    try { await runUnit(index); } finally { active--; }
+                } else await runUnit(index);
+            }
         }));
     } catch (error) {
         setupError = error;
         report.error = error.message;
-        for (const unit of report.units) if (unit.status === 'planned') { unit.status = 'not-run'; unit.reason = 'run setup failed'; }
+        for (const unit of report.units) if (unit.status === 'planned') { unit.status = 'not-run'; unit.reason = error.message; }
     } finally {
         try { if (host) await host.close(); report.cleanup = 'passed'; }
         catch (error) { report.cleanup = 'failed'; report.cleanupError = error.message; setupError = error; }
@@ -122,6 +135,8 @@ export async function runSourceTests({ output, section = 'all', suite = 'all', s
         report.units.some(unit => unit.status === 'interrupted') || signal?.aborted ? 'interrupted' :
         report.units.some(unit => unit.status === 'blocked') ? 'blocked' : 'passed';
     report.finishedAt = new Date().toISOString();
+    report.durationMs = performance.now() - started;
+    report.environment.peakConcurrency = peak;
     report.exitCode = report.status === 'passed' ? 0 : report.status === 'interrupted' ? 130 : report.status === 'blocked' ? 2 : 1;
     await save(true);
     return report;
